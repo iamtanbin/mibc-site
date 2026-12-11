@@ -1,6 +1,6 @@
 # Setting up mibc-site
 
-Everything runs on Cloudflare account "your own Cloudflare account (the one behind tanbinislam35.workers.dev)" and deploys from GitHub `iamtanbin/mibc-site`.
+Everything runs on your own Cloudflare account (the one behind tanbinislam35.workers.dev) and deploys from GitHub `iamtanbin/mibc-site`.
 
 ## What is where
 
