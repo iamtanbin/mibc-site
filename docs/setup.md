@@ -18,11 +18,9 @@ Organizer pages: `/ticketmanagement/`, `/admin/`, `/casemanagement/`, and `/case
 ## First-time setup (do once)
 
 1. **Make a Cloudflare API token.** Cloudflare dashboard, My Profile, API Tokens, Create Token, "Edit Cloudflare Workers" template. Add D1 Edit and Account Analytics Read. Limit it to Tanbinislam35@gmail.com's Account.
-2. **Give it to GitHub:** `gh secret set CLOUDFLARE_API_TOKEN --repo iamtanbin/mibc-site` and paste the token.
-3. **Deploy:** GitHub, Actions, Deploy, Run workflow. This creates the three Workers and the database tables.
-4. **Put `CLOUDFLARE_API_TOKEN=<token>` in a `.env` file** in the repo folder (it is gitignored), so Docker can use Wrangler.
-5. **Set the other secrets:** `powershell -ExecutionPolicy Bypass -File scripts/setup-secrets.ps1`. It asks for the Cloudflare token, the Hostinger mailbox password and a dashboard key, and makes the internal tokens itself.
-6. **Make organizer logins:** campaign admins with `docker compose run --rm site node scripts/campaigns.mjs user`, ticket desk logins with `docker compose run --rm site node scripts/tickets.mjs` (see docs/email-campaigns.md).
+2. **Run the setup script:** `powershell -ExecutionPolicy Bypass -File scripts/setup-secrets.ps1`. It asks for the token, the Hostinger mailbox password and a dashboard key. It sets the GitHub secrets, runs the first deploy, then sets the Cloudflare secrets. It makes the internal tokens itself.
+3. **For Wrangler commands in Docker later,** put `CLOUDFLARE_API_TOKEN=<token>` in a `.env` file in the repo folder (it is gitignored).
+4. **Make organizer logins:** campaign admins with `docker compose run --rm site node scripts/campaigns.mjs user`, ticket desk logins with `docker compose run --rm site node scripts/tickets.mjs` (see docs/email-campaigns.md).
 
 ## Email senders
 
