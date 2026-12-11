@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  // Main site: the club website (site/) plus the organizer tools. Account: Tanbinislam35@gmail.com's Account.
+  // Main site: the club website (site/) plus the organizer tools..
   "name": "mibc-site",
   "main": "worker.mjs",
   "account_id": "c56a37fca8b10eaf67f25e3c60bd0e7b",

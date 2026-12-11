@@ -1,6 +1,6 @@
 # Setting up mibc-site
 
-Everything runs on Cloudflare account "Tanbinislam35@gmail.com's Account" and deploys from GitHub `iamtanbin/mibc-site`.
+Everything runs on Cloudflare account "your own Cloudflare account (the one behind tanbinislam35.workers.dev)" and deploys from GitHub `iamtanbin/mibc-site`.
 
 ## What is where
 
@@ -17,7 +17,7 @@ Organizer pages: `/ticketmanagement/`, `/admin/`, `/casemanagement/`, and `/case
 
 ## First-time setup (do once)
 
-1. **Make a Cloudflare API token.** Cloudflare dashboard, My Profile, API Tokens, Create Token, "Edit Cloudflare Workers" template. Add D1 Edit and Account Analytics Read. Limit it to Tanbinislam35@gmail.com's Account.
+1. **Make a Cloudflare API token.** Cloudflare dashboard, My Profile, API Tokens, Create Token, "Edit Cloudflare Workers" template. Add D1 Edit and Account Analytics Read. Limit it to that account.
 2. **Run the setup script:** `powershell -ExecutionPolicy Bypass -File scripts/setup-secrets.ps1`. It asks for the token, the Hostinger mailbox password and a dashboard key. It sets the GitHub secrets, runs the first deploy, then sets the Cloudflare secrets. It makes the internal tokens itself.
 3. **For Wrangler commands in Docker later,** put `CLOUDFLARE_API_TOKEN=<token>` in a `.env` file in the repo folder (it is gitignored).
 4. **Make organizer logins:** campaign admins with `docker compose run --rm site node scripts/campaigns.mjs user`, ticket desk logins with `docker compose run --rm site node scripts/tickets.mjs` (see docs/email-campaigns.md).
