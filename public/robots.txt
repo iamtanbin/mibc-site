@@ -1,0 +1,3 @@
+# Test address: keep search engines out until the site moves to its real domain.
+User-agent: *
+Disallow: /

@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Partners | NSU Marketing &amp; International Business Club</title>
+<meta name="description" content="The sponsors, media partners, venues and vendors who back the Marketing and International Business Club of North South University, season by season, and how to partner with the club.">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="a/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<link rel="stylesheet" href="a/lp.css">
+<link rel="stylesheet" href="a/site.css">
+<link rel="stylesheet" href="a/partners.css">
+<!-- Partners page for Concept 10. Every season's sponsors, media partners, venues and vendors, from one list in a/partners.js.
+     Filters live in the URL (?season=2025&event=innovade&type=media), so an event page can link straight to its own partners.
+     CONTENT SLOTS: every partner name is a placeholder until the club supplies its list and logos. -->
+<style>
+.page { padding: 8.2rem var(--gutter) 0; }
+.page p { text-wrap: pretty; }
+
+/* Hero: what this page is, in one line, with the season in numbers */
+.hero { display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem clamp(2.4rem, 6vw, 6rem); align-items: end; padding: 2.2rem 0 clamp(2.4rem, 5vh, 3.4rem); }
+.hero h1 { font-size: clamp(3.2rem, 7.4vw, 7rem); font-weight: 500; line-height: .92; letter-spacing: -.05em; }
+.hero h1 .serif { color: var(--rose); }
+.hero-r p { color: #cfc2bf; font-size: 1.1rem; max-width: 42ch; }
+.hero-r .acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1.6rem; }
+.facts { display: flex; flex-wrap: wrap; gap: 1rem 3rem; padding-top: 1.6rem; border-top: 1px solid var(--rule); grid-column: 1 / -1; }
+.facts dt { font-size: .8rem; color: var(--mute); }
+.facts dd { margin-top: .2rem; font: 500 1.9rem/1.1 var(--grot); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+
+/* Directory */
+.dir { padding: clamp(3.4rem, 8vh, 5rem) 0 clamp(5rem, 12vh, 7rem); border-top: 1px solid var(--rule); }
+.dir-h { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 1.4rem 3rem; }
+.dir-h h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 500; }
+.seasons { display: flex; gap: .2rem; padding: .3rem; border-radius: 999px; background: var(--ink-2); box-shadow: inset 0 0 0 1px var(--rule); }
+.seasons button { min-height: 44px; padding: 0 1.15rem; border-radius: 999px; font: 500 1.05rem var(--grot); color: var(--mute); font-variant-numeric: tabular-nums; transition-property: background-color, color, scale; transition-duration: .2s; }
+.seasons button:hover { color: var(--cream); }
+.seasons button[aria-pressed="true"] { background: var(--cream); color: var(--ink); }
+.seasons button .now { margin-left: .4rem; font: 600 .72rem var(--sans); letter-spacing: .02em; color: inherit; opacity: .8; }
+
+.filters { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem 2rem; margin: 2rem calc(var(--gutter) * -1) 0; padding: .8rem var(--gutter); background: rgb(23 13 18 / .97); border-block: 1px solid var(--rule); }
+.chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chips button { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .95rem; border-radius: 999px; font-size: .88rem; color: #e2d6d3; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .16); transition-property: background-color, color, box-shadow, scale; transition-duration: .2s; }
+.chips button:hover { color: var(--cream); box-shadow: inset 0 0 0 1px rgb(244 239 228 / .4); }
+.chips button[aria-pressed="true"] { background: var(--cream); color: var(--ink); box-shadow: none; }
+.chips button.ev-dot[aria-pressed="true"]::before { background: var(--c); box-shadow: 0 0 0 1.5px var(--ink); }
+.count { margin-top: 1.4rem; font-size: .9rem; color: var(--mute); }
+.count b { color: var(--cream); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+.results { display: grid; gap: clamp(3rem, 7vh, 4.4rem); margin-top: clamp(2.4rem, 5vh, 3.2rem); }
+.grp-h { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.1rem; }
+.grp-h h3 { font-size: 1.3rem; font-weight: 500; letter-spacing: -.02em; }
+.grp-h span { font-size: .85rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+
+.tiles { display: grid; gap: 12px; list-style: none; }
+.tiles > li { min-width: 0; }
+.tile { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.2rem; height: 100%; padding: 1.3rem 1.4rem; border-radius: 20px; background: var(--ink-2); box-shadow: inset 0 0 0 1px rgb(244 239 228 / .07); transition-property: translate, box-shadow, background-color; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+a.tile:hover { translate: 0 -4px; background: var(--ink-3); box-shadow: inset 0 0 0 1px rgb(244 239 228 / .18), 0 24px 50px rgb(0 0 0 / .35); }
+a.tile:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.tile .logo-slot { flex: 1; display: flex; align-items: center; }
+.tile .cap { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .3rem 1rem; font-size: .84rem; color: var(--mute); }
+.tile .cap b { font-weight: 500; color: #e2d6d3; }
+.tile .evs { display: flex; flex-wrap: wrap; gap: .25rem .8rem; }
+.tile .visit { position: absolute; top: 1.1rem; right: 1.1rem; width: 18px; height: 18px; color: var(--mute); transition-property: rotate, color; transition-duration: .4s; }
+a.tile:hover .visit { rotate: 45deg; color: var(--cream); }
+
+.g-title .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.g-title .tile { min-height: 17rem; padding: 1.8rem 2rem; background: radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--c) 32%, transparent), transparent 60%), var(--ink-2); }
+.g-title .logo-slot { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.g-title .cap { font-size: .92rem; }
+.g-sponsor .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-sponsor .tile { min-height: 11rem; }
+.g-sponsor .logo-slot { font-size: 1.3rem; }
+.g-media .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.g-media .tile { min-height: 8.6rem; }
+.g-media .logo-slot { font-size: 1.1rem; }
+
+/* Venue and vendors: many, small, so a ledger rather than tiles */
+.g-vendor .tiles { gap: 0; border-top: 1px solid rgb(244 239 228 / .22); }
+.g-vendor .tile { display: grid; grid-template-columns: 1.3fr 1fr 1.4fr; align-items: center; gap: 1rem; min-height: 64px; padding: .9rem .4rem; border-radius: 0; background: none; box-shadow: none; border-bottom: 1px solid var(--rule); }
+.g-vendor a.tile:hover { translate: none; background: rgb(244 239 228 / .04); box-shadow: none; }
+.g-vendor .logo-slot { font-size: 1rem; }
+.g-vendor .cap { display: contents; }
+.g-vendor .visit { position: static; justify-self: end; }
+.g-vendor .tile:has(.visit) { grid-template-columns: 1.3fr 1fr 1.4fr 18px; }
+
+.results.swap .tile { animation: rise .55s cubic-bezier(.2, 0, 0, 1) both; animation-delay: calc(min(var(--i), 12) * 28ms); }
+@keyframes rise { from { opacity: 0; translate: 0 14px; } }
+.empty { padding: 3rem 0; color: #cfc2bf; }
+.empty .lnk { margin-left: .4rem; }
+
+/* Every season on record */
+.ledger { padding: clamp(5rem, 12vh, 7rem) 0 clamp(3.4rem, 8vh, 5rem); border-top: 1px solid var(--rule); }
+.ledger-h { display: grid; grid-template-columns: 1fr 2fr; gap: clamp(2rem, 6vw, 6rem); align-items: end; margin-bottom: 2.4rem; }
+.ledger-h h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); font-weight: 500; }
+.ledger-h p { color: #cfc2bf; max-width: 52ch; }
+.ledger ol { list-style: none; border-top: 1px solid rgb(244 239 228 / .22); }
+.ledger li button { display: grid; grid-template-columns: 9rem 10rem 1fr auto; align-items: center; gap: 1.4rem; width: 100%; min-height: 84px; padding: 1rem .4rem; text-align: left; border-bottom: 1px solid var(--rule); transition-property: background-color; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.ledger li button > * { transition-property: translate; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.ledger li button:hover { background: rgb(244 239 228 / .04); }
+.ledger li button:hover > * { translate: .6rem 0; }
+.ledger .yr { font: 500 2.4rem/1 var(--grot); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.ledger .n { color: #e2d6d3; font-variant-numeric: tabular-nums; }
+.ledger .names { color: var(--mute); font-size: .92rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ledger .go { display: inline-flex; align-items: center; gap: .45rem; font-size: .9rem; font-weight: 500; }
+.ledger .go .ico { transition-property: translate; transition-duration: .4s; }
+.ledger li button:hover .go .ico { translate: 4px 0; }
+.ledger li.cur .yr { color: var(--rose); }
+
+/* Partner with us */
+/* Form styles, the same as the home page updates form */
+.join-copy h2 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); font-weight: 500; line-height: .98; }
+.join-copy > p { margin-top: 1.1rem; color: #cfc2bf; font-size: 1.05rem; max-width: 42ch; }
+.join-form { position: relative; display: grid; gap: 1.1rem; padding: clamp(1.4rem, 2.6vw, 2rem); border-radius: 24px; background: var(--ink-2); box-shadow: 0 30px 60px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(244 239 228 / .08); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.fl { display: grid; gap: .35rem; font-size: .82rem; font-weight: 600; color: #d9cdca; }
+.fl input { min-height: 50px; padding: 0 1rem; border-radius: 14px; border: 1px solid rgb(244 239 228 / .16); background: var(--ink); color: var(--cream); font: 400 .98rem var(--sans); transition-property: border-color; transition-duration: .2s; }
+.fl input:focus { outline: none; border-color: var(--rose); }
+.fl input:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+.fl input[aria-invalid="true"] { border-color: #ff8a8a; }
+.join-form .err { min-height: 1.2em; margin-top: -.4rem; font-size: .86rem; color: #ff9a9a; }
+.join-btn { justify-content: center; min-height: 54px; background: var(--crimson); color: var(--cream); }
+.join-btn:hover { background: #8f222c; }
+.fine { font-size: .8rem; color: var(--mute); text-align: center; }
+.done { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 1.2rem; padding: 2rem; border-radius: inherit; background: var(--ink-2); }
+.done[hidden] { display: none; }
+.done > .ico { flex: none; width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: var(--crimson); color: var(--cream); stroke-width: 2.4; }
+.done > .ico path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick .6s .15s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes tick { to { stroke-dashoffset: 0; } }
+.done b { display: block; font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; }
+.done p { margin: .3rem 0 .4rem; color: #cfc2bf; font-size: .95rem; }
+.done .lnk { font-size: .9rem; }
+.pw { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2.4rem, 6vw, 6rem); align-items: start; padding: clamp(5rem, 12vh, 7rem) 0 clamp(6rem, 14vh, 8rem); border-top: 1px solid var(--rule); }
+.pw .perks { list-style: none; display: grid; gap: 1.2rem; margin-top: 2rem; }
+.pw .perks li { display: grid; grid-template-columns: 40px 1fr; gap: 1rem; align-items: start; color: #cfc2bf; }
+.pw .perks b { display: block; color: var(--cream); font-weight: 500; }
+.pw .perks .ico { width: 40px; height: 40px; padding: 9px; border-radius: 12px; background: rgb(240 163 163 / .12); color: var(--rose); }
+.pw .deck { margin-top: 1.8rem; }
+.fields .wide { grid-column: 1 / -1; }
+.fl select, .fl textarea { width: 100%; min-height: 50px; padding: .8rem 1rem; border-radius: 14px; border: 1px solid rgb(244 239 228 / .16); background: var(--ink); color: var(--cream); font: 400 .98rem var(--sans); transition-property: border-color; transition-duration: .2s; }
+.fl select { appearance: none; padding-right: 2.6rem; background: var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23b39fa4' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='m7 10 5 5 5-5'/%3E%3C/svg%3E") no-repeat right .9rem center / 18px; }
+.fl textarea { min-height: 120px; resize: vertical; line-height: 1.5; }
+.fl select:focus, .fl textarea:focus { outline: none; border-color: var(--rose); }
+.fl select:focus-visible, .fl textarea:focus-visible { outline: 2px solid var(--rose); outline-offset: 2px; }
+
+@media (max-width: 1100px) {
+  .page { padding-top: 6.6rem; }
+  .filters { top: 70px; }
+  .g-sponsor .tiles, .g-media .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 860px) {
+  .hero, .ledger-h, .pw { grid-template-columns: 1fr; }
+  .g-title .tiles { grid-template-columns: minmax(0, 1fr); }
+  .g-sponsor .tiles, .g-media .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .g-vendor .tile, .g-vendor .tile:has(.visit) { grid-template-columns: 1fr auto; gap: .3rem 1rem; }
+  .g-vendor .cap { display: flex; grid-column: 1; }
+  .g-vendor .visit { grid-row: 1; grid-column: 2; }
+  .ledger li button { grid-template-columns: 5.4rem 1fr auto; }
+  .ledger .names { display: none; }
+  .ledger .yr { font-size: 1.9rem; }
+}
+@media (max-width: 640px) {
+  .filters { flex-direction: column; flex-wrap: nowrap; align-items: stretch; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; min-width: 0; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); scrollbar-width: none; }
+  .chips button { flex: none; }
+  .g-sponsor .tile { min-height: 9rem; }
+  .fields { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .results.swap .tile { animation: none; }
+}
+</style>
+<link rel="stylesheet" href="a/nav-dd.css">
+</head>
+<body>
+<script>document.documentElement.classList.add("js"); if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("is-capture");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="stage" viewBox="0 0 24 24"><path d="M3 20h18M5 20v-5h14v5M8 15V9l4-4 4 4v6"/></symbol>
+  <symbol id="reach" viewBox="0 0 24 24"><path d="M4 10v4h3l6 4V6L7 10H4ZM17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0M16 5.5a3 3 0 0 1 0 5.6M17.5 14a5 5 0 0 1 3 5"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="10-home.html" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <nav aria-label="Main"><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><div class="dd"><a href="people.html">People</a><div class="dd-menu"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i><span>Executive Body<small>The seven who lead</small></span></a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i><span>Senior Members<small>The honour roll</small></span></a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i><span>General Members<small>The whole community</small></span></a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html" aria-current="page">Partners</a><a href="#contact">Contact</a></nav>
+  <button class="burger press" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu"><a href="10-home.html">Home</a><a href="about.html">About us</a><a href="events.html">Events</a><a href="people.html">People</a><div class="sheet-sub"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i>Executive Body</a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i>Sub Executives</a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i>Senior Members</a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i>General Members</a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i>Hall of Fame</a></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html" aria-current="page">Partners</a><a href="#contact">Contact</a></nav>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="10-home.html">Home</a><svg class="ico" aria-hidden="true"><use href="#chev"/></svg><span aria-current="page">Partners</span></nav>
+
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">The brands behind <span class="serif">our stages.</span></h1>
+    <div class="hero-r">
+      <p>Every season, companies, media houses, venues and vendors help us run MarXcellence, Innovade, Amelior and Intra-Ignite. This is everyone who has backed the club, season by season.</p>
+      <div class="acts"><a class="btn press" href="#partner-with-us">Partner with us<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="#seasons">Past seasons<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <dl class="facts" id="facts" data-assumed></dl>
+  </section>
+
+  <section class="dir" id="directory" aria-labelledby="dir-h">
+    <div class="dir-h">
+      <h2 id="dir-h">Partners of the <span id="dir-season">2026</span> season</h2>
+      <div class="seasons" id="seasons-tabs" role="group" aria-label="Season"></div>
+    </div>
+    <div class="filters">
+      <div class="chips" id="ev-chips" role="group" aria-label="Event"></div>
+      <div class="chips" id="ty-chips" role="group" aria-label="Partner type"></div>
+    </div>
+    <p class="count" id="count" role="status" aria-live="polite"></p>
+    <div class="results" id="results" data-assumed></div>
+  </section>
+
+  <section class="ledger" id="seasons" aria-labelledby="led-h">
+    <div class="ledger-h"><h2 id="led-h">Every season on record</h2><p>Partners change from year to year, and every one of them stays on this page. Open a season to see who backed it.</p></div>
+    <ol id="ledger" data-assumed></ol>
+  </section>
+
+  <section class="pw" id="partner-with-us" aria-labelledby="pw-h">
+    <div class="join-copy">
+      <h2 id="pw-h">Put your brand in front of <span class="serif">North South University.</span></h2>
+      <p>Back one event or the whole season. Tell us what you have in mind and the club’s external team will reply within a week.</p>
+      <ul class="perks">
+        <li><svg class="ico"><use href="#stage"/></svg><span><b>On stage at our flagship events</b>Your name on the stage, the screens and the certificates at the events you back.</span></li>
+        <li><svg class="ico"><use href="#reach"/></svg><span><b>Across the club’s channels</b>Posts and stories on our Instagram, LinkedIn and Facebook before and after each event.</span></li>
+        <li><svg class="ico"><use href="#people"/></svg><span><b>Face to face with students</b>Meet business students at sessions, competitions and booths on campus.</span></li>
+      </ul>
+      <a class="lnk deck" href="mailto:info@nsumibc.online?subject=Partnership%20deck%20request">Ask for the partnership deck<svg class="ico"><use href="#mail"/></svg></a>
+    </div>
+    <form class="join-form" id="pf" novalidate>
+      <div class="fields">
+        <label class="fl"><span>Your name</span><input id="pn" type="text" autocomplete="name" required aria-describedby="perr"></label>
+        <label class="fl"><span>Company</span><input id="pc" type="text" autocomplete="organization" required aria-describedby="perr"></label>
+        <label class="fl wide"><span>Work email</span><input id="pe" type="email" autocomplete="email" placeholder="you@company.com" required aria-describedby="perr"></label>
+        <label class="fl"><span>Interested in</span><select id="pt"><option>Title partnership</option><option selected>Event sponsorship</option><option>Media partnership</option><option>Venue or vendor</option><option>Not sure yet</option></select></label>
+        <label class="fl"><span>Event</span><select id="pv"><option>Any event</option><option>MarXcellence</option><option>Innovade</option><option>Amelior</option><option>Intra-Ignite</option><option>The whole season</option></select></label>
+        <label class="fl wide"><span>Message (optional)</span><textarea id="pm" rows="4" placeholder="What would you like to do with the club?"></textarea></label>
+      </div>
+      <p class="err" id="perr" role="alert"></p>
+      <button class="btn press join-btn" type="submit">Send to the club<svg class="ico"><use href="#arrow"/></svg></button>
+      <p class="fine">We use these details only to reply to you.</p>
+      <div class="done" id="pdone" role="status" aria-live="polite" hidden>
+        <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>
+        <div><b id="pdt">Thank you.</b><p>Saved on this page. Requests reach the club once the form backend is live.</p><button type="button" class="lnk" id="pagain">Send another</button></div>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="close" id="contact">
+  <div class="wrap">
+    <div class="close-row">
+      <h2 id="close-h">Follow the club <span class="serif">beyond borders.</span></h2>
+      <ul class="socials" aria-labelledby="close-h">
+        <li><a href="https://www.instagram.com/nsumibc/">Instagram<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.facebook.com/NSUMIBC">Facebook<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="mailto:info@nsumibc.online">Write to us<svg class="ico"><use href="#out"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="fmeta">
+      <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
+      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="partners.html">Partners</a></div>
+      <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
+      <div><h3>Newsletter</h3><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+    </div>
+  </div>
+  <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>
+  <p class="credits">Partner names and logos are placeholders until the club supplies its list.</p>
+</footer>
+<nav class="concepts" aria-label="Pages"><span>Page</span><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="partners.html" aria-current="page">Partners</a></nav>
+
+<script src="a/partners.js"></script>
+<script>
+(() => {
+  const burger = document.querySelector('.burger'), sheet = document.getElementById('sheet');
+  const setMenu = open => { burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); sheet.classList.toggle('open', open); document.documentElement.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+
+  const { SEASONS, EVENTS, TYPES, PARTNERS, mark, esc } = window.MIBC_PARTNERS;
+  const $ = id => document.getElementById(id);
+  const q = new URLSearchParams(location.search);
+  const state = {
+    season: SEASONS.includes(q.get('season')) ? q.get('season') : SEASONS[0],
+    event: EVENTS[q.get('event')] ? q.get('event') : 'all',
+    type: TYPES[q.get('type')] ? q.get('type') : 'all',
+  };
+  const inSeason = s => PARTNERS.filter(p => p.season === s);
+  const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  // Facts: this season in numbers
+  const cur = inSeason(SEASONS[0]);
+  $('facts').innerHTML = [
+    ['This season', plural(cur.length, 'partner', 'partners')],
+    ['Events backed', new Set(cur.flatMap(p => p.events).filter(e => e !== 'club')).size],
+    ['Seasons on record', SEASONS.length],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+
+  // Filter controls
+  $('seasons-tabs').innerHTML = SEASONS.map((s, i) => `<button class="press" type="button" data-season="${s}">${s}${i === 0 ? '<span class="now">Now</span>' : ''}</button>`).join('');
+  $('ev-chips').innerHTML = `<button class="press" type="button" data-event="all">All events</button>` + Object.entries(EVENTS).map(([k, e]) => `<button class="press ev-dot" type="button" data-event="${k}" style="--c:${e.color}">${esc(e.name)}</button>`).join('');
+  $('ty-chips').innerHTML = `<button class="press" type="button" data-type="all">All types</button>` + Object.entries(TYPES).map(([k, t]) => `<button class="press" type="button" data-type="${k}">${esc(t.name)}</button>`).join('');
+
+  const evLabel = p => p.events.map(k => `<span class="ev-dot" style="--c:${EVENTS[k].color}">${esc(EVENTS[k].name)}</span>`).join('');
+  const tile = (p, i) => {
+    const tag = p.url ? 'a' : 'div';
+    const attrs = p.url ? ` href="${esc(p.url)}" target="_blank" rel="noopener" aria-label="${esc(p.name)}, ${esc(p.role)} (opens their website)"` : '';
+    const c = EVENTS[p.events[0]].color;
+    return `<li><${tag} class="tile"${attrs} style="--i:${i};--c:${c}"><span class="logo-slot">${mark(p)}</span><span class="sr-only">${esc(p.name)}</span><span class="cap"><b>${esc(p.role)}</b><span class="evs">${evLabel(p)}</span></span>${p.url ? '<svg class="ico visit" aria-hidden="true"><use href="#out"/></svg>' : ''}</${tag}></li>`;
+  };
+
+  let first = true;
+  const render = () => {
+    document.querySelectorAll('[data-season]').forEach(b => b.setAttribute('aria-pressed', b.dataset.season === state.season));
+    document.querySelectorAll('[data-event]').forEach(b => b.setAttribute('aria-pressed', b.dataset.event === state.event));
+    document.querySelectorAll('[data-type]').forEach(b => b.setAttribute('aria-pressed', b.dataset.type === state.type));
+    $('dir-season').textContent = state.season;
+
+    const list = inSeason(state.season).filter(p => (state.event === 'all' || p.events.includes(state.event)) && (state.type === 'all' || p.type === state.type));
+    const total = inSeason(state.season).length;
+    $('count').innerHTML = list.length === total ? `<b>${total}</b> partners this season` : `Showing <b>${list.length}</b> of ${total} partners`;
+
+    let i = 0;
+    const groups = Object.entries(TYPES).map(([k, t]) => {
+      const g = list.filter(p => p.type === k);
+      if (!g.length) return '';
+      return `<section class="grp g-${k}" aria-labelledby="g-${k}"><div class="grp-h"><h3 id="g-${k}">${esc(t.name)}</h3><span>${g.length}</span></div><ul class="tiles">${g.map(p => tile(p, i++)).join('')}</ul></section>`;
+    }).join('');
+    const res = $('results');
+    res.innerHTML = groups || `<p class="empty">No partners match these filters in ${esc(state.season)}.<button type="button" class="lnk" id="clear">Clear filters</button></p>`;
+    res.classList.remove('swap');
+    if (!first) { void res.offsetWidth; res.classList.add('swap'); }
+    first = false;
+    const clear = $('clear');
+    if (clear) clear.addEventListener('click', () => { state.event = 'all'; state.type = 'all'; update(); });
+
+    const p = new URLSearchParams();
+    if (state.season !== SEASONS[0]) p.set('season', state.season);
+    if (state.event !== 'all') p.set('event', state.event);
+    if (state.type !== 'all') p.set('type', state.type);
+    if (q.has('still')) p.set('still', '');
+    const s = p.toString().replace(/=(&|$)/g, '$1');
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  };
+  const update = () => render();
+
+  document.querySelector('.dir').addEventListener('click', e => {
+    const b = e.target.closest('button[data-season], button[data-event], button[data-type]');
+    if (!b) return;
+    if (b.dataset.season) state.season = b.dataset.season;
+    if (b.dataset.event) state.event = b.dataset.event;
+    if (b.dataset.type) state.type = b.dataset.type;
+    update();
+  });
+
+  // Every season on record
+  $('ledger').innerHTML = SEASONS.map((s, i) => {
+    const ps = inSeason(s);
+    const names = ps.filter(p => p.type === 'title' || p.type === 'sponsor').map(p => p.name).slice(0, 4).join(', ');
+    return `<li class="${i === 0 ? 'cur' : ''}"><button type="button" data-open="${s}"><span class="yr">${s}</span><span class="n">${plural(ps.length, 'partner', 'partners')}</span><span class="names">${esc(names)}${ps.length > 4 ? ' and more' : ''}</span><span class="go">Open season<svg class="ico"><use href="#arrow"/></svg></span></button></li>`;
+  }).join('');
+  $('ledger').addEventListener('click', e => {
+    const b = e.target.closest('[data-open]');
+    if (!b) return;
+    Object.assign(state, { season: b.dataset.open, event: 'all', type: 'all' });
+    update();
+    $('directory').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    $('dir-h').setAttribute('tabindex', '-1'); $('dir-h').focus({ preventScroll: true });
+  });
+
+  render();
+
+  // Partner with us
+  const pf = $('pf'), err = $('perr');
+  pf.addEventListener('submit', e => {
+    e.preventDefault();
+    const f = { pn: 'your name', pc: 'your company', pe: 'a work email' };
+    const missing = Object.keys(f).filter(id => !$(id).value.trim() || (id === 'pe' && !/^\S+@\S+\.\S+$/.test($(id).value.trim())));
+    Object.keys(f).forEach(id => $(id).setAttribute('aria-invalid', missing.includes(id)));
+    if (missing.length) { err.textContent = `Please add ${missing.map(id => f[id]).join(', ').replace(/, ([^,]*)$/, ' and $1')}.`; $(missing[0]).focus(); return; }
+    err.textContent = '';
+    $('pdt').textContent = `Thank you, ${$('pn').value.trim().split(/\s+/)[0]}.`;
+    $('pdone').hidden = false;
+  });
+  $('pagain').addEventListener('click', () => { pf.reset(); $('pdone').hidden = true; $('pn').focus(); });
+
+  const wm = $('wordmark'), ft = $('contact');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const rise = () => { const r = ft.getBoundingClientRect(); wm.style.setProperty('--w', Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height * .9))).toFixed(3)); }; let rq = 0; addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; rise(); }); }, { passive: true }); rise(); }
+  $('nf').addEventListener('submit', e => { e.preventDefault(); $('nmsg').textContent = /^\S+@\S+\.\S+$/.test($('nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
+})();
+</script>
+</body>
+</html>

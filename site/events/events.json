@@ -1,0 +1,149 @@
+{
+  "_note": "Data for the four event pages. Any value left as null shows as a TBA placeholder. Run `node build-events.mjs` after editing.",
+  "events": [
+    {
+      "slug": "marxcellence",
+      "no": "01",
+      "name": "MarXcellence",
+      "kind": "competition",
+      "accent": "#c8404a",
+      "soft": "#f0a3a3",
+      "logo": "a/img/marxcellence-480.webp",
+      "logoDark": true,
+      "photo": "photo-f31955593",
+      "photoAlt": "A full audience at a competition finale",
+      "tags": ["Digital marketing", "Case competition"],
+      "focus": "digital marketing strategy built on a real brand brief.",
+      "intro": "The nation’s premier and largest international business case competition, run by MIBC. University teams take on a real brand problem and answer it with a digital campaign, then defend it in front of people who do this work for a living.",
+      "status": "Next edition: dates to be announced",
+      "facts": [["Format", "Team case competition"], ["Who it’s for", "University student teams"], ["You leave with", "A pitched campaign and judge feedback"]],
+      "history": null,
+      "milestones": [
+        { "year": null, "title": "The idea", "text": null },
+        { "year": null, "title": "First edition", "text": null },
+        { "year": null, "title": "Opened to international teams", "text": null },
+        { "year": null, "title": "Latest edition", "text": null }
+      ],
+      "rounds": [
+        ["Read the audience", "Study the brand’s customers and find the insight the campaign rests on."],
+        ["Build the campaign", "Turn the insight into a plan: channels, content and budget."],
+        ["Pitch it", "Present to industry judges and answer their questions."]
+      ],
+      "totals": { "editions": null, "participants": null, "universities": null, "prizePool": null },
+      "editions": [
+        { "label": "Edition 03", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f31955593" },
+        { "label": "Edition 02", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f148954824" },
+        { "label": "Edition 01", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f154281318" }
+      ],
+      "gallery": ["photo-f31955593", "photo-f148954824", "photo-f154281318", "photo-f52242649", "photo-f151126781"]
+    },
+    {
+      "slug": "innovade",
+      "no": "02",
+      "name": "Innovade",
+      "kind": "competition",
+      "accent": "#b5596b",
+      "soft": "#e8bdb8",
+      "logo": "a/img/innovade-480.webp",
+      "logoDark": false,
+      "photo": "photo-f202377417",
+      "photoAlt": "Speakers and attendees in a conference room",
+      "tags": ["International business", "Case competition"],
+      "focus": "how businesses grow across borders.",
+      "intro": "The country’s inaugural international enterprise-focused business competition. Teams work through international business cases with strategic analysis and presentations, with workshops along the way.",
+      "status": "Next edition: dates to be announced",
+      "facts": [["Format", "Cases, presentations and workshops"], ["Who it’s for", "University student teams"], ["You leave with", "Practice in cross-border strategy"]],
+      "history": null,
+      "milestones": [
+        { "year": null, "title": "The idea", "text": null },
+        { "year": null, "title": "First edition", "text": null },
+        { "year": null, "title": "Workshops added", "text": null },
+        { "year": null, "title": "Latest edition", "text": null }
+      ],
+      "rounds": [
+        ["Analyse the market", "Break down an international business case and its context."],
+        ["Shape the strategy", "Decide how the enterprise should enter, grow or compete abroad."],
+        ["Present and defend", "Make the case to judges, sharpened by the workshops."]
+      ],
+      "totals": { "editions": null, "participants": null, "universities": null, "prizePool": null },
+      "editions": [
+        { "label": "Edition 03", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f202377417" },
+        { "label": "Edition 02", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f151126781" },
+        { "label": "Edition 01", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f52242649" }
+      ],
+      "gallery": ["photo-f202377417", "photo-f151126781", "photo-f52242649", "photo-f148954824", "photo-f154281318"]
+    },
+    {
+      "slug": "amelior",
+      "no": "03",
+      "name": "Amelior",
+      "kind": "sessions",
+      "accent": "#d98f93",
+      "soft": "#e5b6b5",
+      "logo": "a/img/amelior-480.webp",
+      "logoDark": false,
+      "photo": "photo-f202761611",
+      "photoAlt": "A speaker in an on-stage conversation",
+      "tags": ["Industry insights", "Session series"],
+      "focus": "closing the gap between the classroom and industry.",
+      "intro": "Expert-led sessions that bridge academic theory and industry expectations. Amelior has covered corporate grooming and career skills, and its 2025 edition focused on sales.",
+      "status": "Next edition: dates to be announced",
+      "facts": [["Format", "Expert-led sessions"], ["Who it’s for", "North South University students"], ["You leave with", "Skills employers expect"]],
+      "history": null,
+      "milestones": [
+        { "year": null, "title": "The idea", "text": null },
+        { "year": null, "title": "First sessions", "text": null },
+        { "year": null, "title": "Corporate grooming and career skills", "text": null },
+        { "year": "2025", "title": "A season on sales", "text": null }
+      ],
+      "rounds": [
+        ["Learn from practitioners", "Professionals share how the work is really done."],
+        ["Practise the skill", "From presenting yourself to selling an idea."],
+        ["Ask the room", "Bring your questions straight to the people in the industry."]
+      ],
+      "totals": { "editions": null, "participants": null, "speakers": null, "sessions": null },
+      "editions": [
+        { "label": "2025", "year": "2025", "theme": "Sales", "dates": null, "venue": null, "participants": null, "speakers": null, "sessions": null, "speakerList": [null, null, null], "photo": "photo-f202761611" },
+        { "label": "Earlier", "year": null, "theme": "Career skills", "dates": null, "venue": null, "participants": null, "speakers": null, "sessions": null, "speakerList": [null, null, null], "photo": "photo-f148954824" },
+        { "label": "Earlier", "year": null, "theme": "Corporate grooming", "dates": null, "venue": null, "participants": null, "speakers": null, "sessions": null, "speakerList": [null, null, null], "photo": "photo-f52242649" }
+      ],
+      "gallery": ["photo-f202761611", "photo-f148954824", "photo-f52242649", "photo-f202377417", "photo-f151126781"]
+    },
+    {
+      "slug": "intra-ignite",
+      "no": "04",
+      "name": "Intra-Ignite",
+      "kind": "competition",
+      "accent": "#ef6a72",
+      "soft": "#fbe3dc",
+      "logo": "a/img/intra-ignite-480.webp",
+      "logoDark": false,
+      "photo": "photo-f125372511",
+      "photoAlt": "Students working together in teams",
+      "tags": ["Intra-NSU", "Marketing competition"],
+      "focus": "a first competition stage inside North South University.",
+      "intro": "An intra-university marketing competition for NSU undergraduates that fosters a culture of innovation and creative enterprise on campus. For many students it is the first time they pitch an idea to judges.",
+      "status": "Next edition: dates to be announced",
+      "facts": [["Format", "Intra-university competition"], ["Who it’s for", "NSU undergraduates"], ["You leave with", "Your first pitch on a real stage"]],
+      "history": null,
+      "milestones": [
+        { "year": null, "title": "The idea", "text": null },
+        { "year": null, "title": "First edition", "text": null },
+        { "year": null, "title": "Milestone", "text": null },
+        { "year": null, "title": "Latest edition", "text": null }
+      ],
+      "rounds": [
+        ["Form a team", "Bring together classmates with different strengths."],
+        ["Spark the idea", "Find a creative marketing answer to the brief."],
+        ["Take the stage", "Pitch it and learn what judges look for."]
+      ],
+      "totals": { "editions": null, "participants": null, "universities": null, "prizePool": null },
+      "editions": [
+        { "label": "Edition 03", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f125372511" },
+        { "label": "Edition 02", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f154281318" },
+        { "label": "Edition 01", "year": null, "theme": null, "dates": null, "venue": null, "participants": null, "teams": null, "universities": null, "prizePool": null, "podium": [null, null, null], "photo": "photo-f151126781" }
+      ],
+      "gallery": ["photo-f125372511", "photo-f154281318", "photo-f151126781", "photo-f52242649", "photo-f31955593"]
+    }
+  ]
+}

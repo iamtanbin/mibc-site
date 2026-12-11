@@ -1,0 +1,596 @@
+{
+  "_readme": "Edit this file, then run: node build-people.mjs (from the landing-concepts folder). Executives appear in the order listed. Sub executives appear in the order listed and carry one or more team tags from 'teams'; add an optional 'position' to show a title under their name, and 'email' / 'linkedin' for their contact buttons. Every name, title, bio and contact below is a placeholder until the club supplies the real details. Senior members are shown as names only: edit groups.senior.names (these names are placeholders). Photos: save a square or portrait JPG as a/people/<slug>.jpg (executives) or a/people/sub-01.jpg to sub-31.jpg (sub executives, numbered in list order) and rebuild; until then each card shows a colour tile.",
+  "groups": {
+    "senior": {
+      "blurb": "Members in their final years who guide projects, mentor newer members and carry the club's experience from one season to the next.",
+      "names": [
+        "Ayesha Chowdhury",
+        "Tanvir Kabir",
+        "Nusrat Tabassum",
+        "Fahim Uddin",
+        "Sadia Talukder",
+        "Rafiul Hasan",
+        "Maliha Akter",
+        "Arif Anwar",
+        "Tasnim Khan",
+        "Shafin Roy",
+        "Raisa Bhuiyan",
+        "Imran Ahmed",
+        "Farhana Mahmud",
+        "Zarif Reza",
+        "Lamia Saha",
+        "Sakib Paul",
+        "Mehjabin Islam",
+        "Nafis Haque",
+        "Anika Ali",
+        "Rizwan Bari",
+        "Sumaiya Mollah",
+        "Tahmid Jahan",
+        "Prova Siddique",
+        "Labib Alam",
+        "Nabila Sarker",
+        "Ishraq Mridha",
+        "Tahsin Rahman",
+        "Mahir Hossain",
+        "Rumana Noor",
+        "Ehsan Das",
+        "Samiha Nawaz",
+        "Adnan Akand",
+        "Jarin Karim",
+        "Mushfiq Sultana",
+        "Orin Hoque",
+        "Rafsan Faruque",
+        "Nowshin Begum",
+        "Tanjim Chowdhury",
+        "Fariha Kabir",
+        "Ashiq Tabassum",
+        "Sabrina Uddin",
+        "Yasir Talukder",
+        "Puja Hasan",
+        "Wasif Akter",
+        "Ridita Anwar",
+        "Asif Khan",
+        "Mim Roy",
+        "Shahriar Bhuiyan",
+        "Zara Ahmed",
+        "Nahid Mahmud",
+        "Tisha Reza",
+        "Abrar Saha",
+        "Afia Paul",
+        "Ramim Islam",
+        "Nuzhat Haque",
+        "Sourav Ali",
+        "Lubaba Bari",
+        "Ibrahim Mollah",
+        "Sneha Jahan",
+        "Rakib Siddique",
+        "Mahiya Alam",
+        "Junaid Sarker",
+        "Ananya Mridha",
+        "Faiyaz Rahman",
+        "Tamanna Hossain",
+        "Kowshik Noor",
+        "Elora Das",
+        "Riyad Nawaz",
+        "Sanjida Akand"
+      ]
+    },
+    "general": {
+      "photo": "a/photos/photo-f125372511-960.jpg",
+      "blurb": "The community that shows up, volunteers and makes every competition, workshop and talk happen."
+    }
+  },
+  "executives": [
+    {
+      "slug": "president",
+      "name": "Name Surname",
+      "title": "President",
+      "color": "crimson",
+      "bio": [
+        "Leads the club, sets the yearly plan and represents MIBC with North South University, partners and industry.",
+        "Chairs the executive body and makes sure every flagship event has the team and support it needs."
+      ],
+      "email": "president@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Club strategy",
+        "Partnerships",
+        "University relations"
+      ]
+    },
+    {
+      "slug": "general-secretary",
+      "name": "Name Surname",
+      "title": "General Secretary",
+      "color": "rose",
+      "bio": [
+        "Keeps the club's records, minutes and official communication in order.",
+        "First point of contact for members and the university administration."
+      ],
+      "email": "gs@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Records",
+        "Official letters",
+        "Member queries"
+      ]
+    },
+    {
+      "slug": "treasurer",
+      "name": "Name Surname",
+      "title": "Treasurer",
+      "color": "amber",
+      "bio": [
+        "Manages the club's budget, sponsorship funds and event spending.",
+        "Prepares financial reports for the executive body and the university."
+      ],
+      "email": "treasurer@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Budget",
+        "Sponsorship funds",
+        "Reports"
+      ]
+    },
+    {
+      "slug": "vp-internal",
+      "name": "Name Surname",
+      "title": "Vice President, Internal",
+      "color": "coral",
+      "bio": [
+        "Looks after the club from the inside: members, sub executives and how the teams work together.",
+        "Makes sure every member knows where they fit and has something to work on."
+      ],
+      "email": "vp.internal@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Members",
+        "Teams",
+        "Culture"
+      ]
+    },
+    {
+      "slug": "vp-external",
+      "name": "Name Surname",
+      "title": "Vice President, External",
+      "color": "plum",
+      "bio": [
+        "Builds the club's relationships outside campus: sponsors, partner clubs, companies and guests.",
+        "The person partners talk to when they want to work with MIBC."
+      ],
+      "email": "vp.external@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Sponsors",
+        "Partner clubs",
+        "Industry"
+      ]
+    },
+    {
+      "slug": "vp-publications",
+      "name": "Name Surname",
+      "title": "Vice President, Publications",
+      "color": "cream",
+      "bio": [
+        "Owns everything the club puts out: posts, articles, design and the stories behind each event.",
+        "Keeps the MIBC voice and look consistent across every channel."
+      ],
+      "email": "vp.publications@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Content",
+        "Design",
+        "Social media"
+      ]
+    },
+    {
+      "slug": "vp-operations",
+      "name": "Name Surname",
+      "title": "Vice President, Operations",
+      "color": "blush",
+      "bio": [
+        "Oversees the delivery of every event, from planning timelines to the day itself.",
+        "Works closely with the teams on the ground so each flagship runs on schedule."
+      ],
+      "email": "vp.operations@nsumibc.example",
+      "linkedin": "#",
+      "focus": [
+        "Event delivery",
+        "Timelines",
+        "Logistics"
+      ]
+    }
+  ],
+  "teams": [
+    {
+      "slug": "events",
+      "name": "Events",
+      "color": "crimson"
+    },
+    {
+      "slug": "creative",
+      "name": "Creative",
+      "color": "coral"
+    },
+    {
+      "slug": "media",
+      "name": "Media",
+      "color": "amber"
+    },
+    {
+      "slug": "partnerships",
+      "name": "Partnerships",
+      "color": "rose"
+    },
+    {
+      "slug": "hr",
+      "name": "HR",
+      "color": "plum"
+    },
+    {
+      "slug": "research",
+      "name": "Research",
+      "color": "cream"
+    },
+    {
+      "slug": "finance",
+      "name": "Finance",
+      "color": "blush"
+    },
+    {
+      "slug": "pr",
+      "name": "Public Relations",
+      "color": "sand"
+    }
+  ],
+  "subExecutives": [
+    {
+      "name": "Sub Executive 01",
+      "teams": [
+        "events"
+      ]
+    },
+    {
+      "name": "Sub Executive 02",
+      "teams": [
+        "creative",
+        "media"
+      ]
+    },
+    {
+      "name": "Sub Executive 03",
+      "teams": [
+        "partnerships"
+      ]
+    },
+    {
+      "name": "Sub Executive 04",
+      "teams": [
+        "hr",
+        "events"
+      ]
+    },
+    {
+      "name": "Sub Executive 05",
+      "teams": [
+        "research"
+      ]
+    },
+    {
+      "name": "Sub Executive 06",
+      "teams": [
+        "finance"
+      ]
+    },
+    {
+      "name": "Sub Executive 07",
+      "teams": [
+        "pr",
+        "partnerships"
+      ]
+    },
+    {
+      "name": "Sub Executive 08",
+      "teams": [
+        "media"
+      ]
+    },
+    {
+      "name": "Sub Executive 09",
+      "teams": [
+        "events",
+        "creative"
+      ]
+    },
+    {
+      "name": "Sub Executive 10",
+      "teams": [
+        "creative"
+      ]
+    },
+    {
+      "name": "Sub Executive 11",
+      "teams": [
+        "hr"
+      ]
+    },
+    {
+      "name": "Sub Executive 12",
+      "teams": [
+        "research",
+        "pr"
+      ]
+    },
+    {
+      "name": "Sub Executive 13",
+      "teams": [
+        "partnerships",
+        "finance"
+      ]
+    },
+    {
+      "name": "Sub Executive 14",
+      "teams": [
+        "media",
+        "creative"
+      ]
+    },
+    {
+      "name": "Sub Executive 15",
+      "teams": [
+        "events"
+      ]
+    },
+    {
+      "name": "Sub Executive 16",
+      "teams": [
+        "pr"
+      ]
+    },
+    {
+      "name": "Sub Executive 17",
+      "teams": [
+        "finance",
+        "events"
+      ]
+    },
+    {
+      "name": "Sub Executive 18",
+      "teams": [
+        "creative"
+      ]
+    },
+    {
+      "name": "Sub Executive 19",
+      "teams": [
+        "research"
+      ]
+    },
+    {
+      "name": "Sub Executive 20",
+      "teams": [
+        "hr",
+        "media"
+      ]
+    },
+    {
+      "name": "Sub Executive 21",
+      "teams": [
+        "partnerships"
+      ]
+    },
+    {
+      "name": "Sub Executive 22",
+      "teams": [
+        "events",
+        "pr"
+      ]
+    },
+    {
+      "name": "Sub Executive 23",
+      "teams": [
+        "media"
+      ]
+    },
+    {
+      "name": "Sub Executive 24",
+      "teams": [
+        "creative",
+        "research"
+      ]
+    },
+    {
+      "name": "Sub Executive 25",
+      "teams": [
+        "finance"
+      ]
+    },
+    {
+      "name": "Sub Executive 26",
+      "teams": [
+        "hr"
+      ]
+    },
+    {
+      "name": "Sub Executive 27",
+      "teams": [
+        "pr",
+        "media"
+      ]
+    },
+    {
+      "name": "Sub Executive 28",
+      "teams": [
+        "events",
+        "partnerships"
+      ]
+    },
+    {
+      "name": "Sub Executive 29",
+      "teams": [
+        "research",
+        "finance"
+      ]
+    },
+    {
+      "name": "Sub Executive 30",
+      "teams": [
+        "creative"
+      ]
+    },
+    {
+      "name": "Sub Executive 31",
+      "teams": [
+        "media",
+        "hr",
+        "events"
+      ]
+    }
+  ],
+  "hallOfFame": {
+    "_readme": "Past seasons, newest first. Each season lists its executive body (title, name, optional photo) and its sub executives (a name, or {\"name\":...,\"photo\":...}). Photos: save them as a/people/hof/<season>/<role>.jpg for executives (president, general-secretary, treasurer, vp-internal, vp-external, vp-publications, vp-operations) and a/people/hof/<season>/sub-01.jpg, sub-02.jpg ... for sub executives in list order, or give any path in a photo field. Portrait 4:5 for executives, square for sub executives. Until a photo exists the card shows an empty frame. Every season label and name here is a placeholder until the club supplies the real records. Run node build-people.mjs after editing.",
+    "seasons": [
+      {
+        "season": "2025-26",
+        "executives": [
+          {
+            "title": "President",
+            "name": "Name Surname"
+          },
+          {
+            "title": "General Secretary",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Treasurer",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Internal",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, External",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Publications",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Operations",
+            "name": "Name Surname"
+          }
+        ],
+        "subExecutives": [
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname"
+        ]
+      },
+      {
+        "season": "2024-25",
+        "executives": [
+          {
+            "title": "President",
+            "name": "Name Surname"
+          },
+          {
+            "title": "General Secretary",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Treasurer",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Internal",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, External",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Publications",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Operations",
+            "name": "Name Surname"
+          }
+        ],
+        "subExecutives": [
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname"
+        ]
+      },
+      {
+        "season": "2023-24",
+        "executives": [
+          {
+            "title": "President",
+            "name": "Name Surname"
+          },
+          {
+            "title": "General Secretary",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Treasurer",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Internal",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, External",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Publications",
+            "name": "Name Surname"
+          },
+          {
+            "title": "Vice President, Operations",
+            "name": "Name Surname"
+          }
+        ],
+        "subExecutives": [
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname",
+          "Name Surname"
+        ]
+      }
+    ]
+  }
+}

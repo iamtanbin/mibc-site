@@ -1,0 +1,635 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NSU MIBC | Marketing &amp; International Business Club</title>
+<meta name="description" content="The Marketing and International Business Club of North South University: who we are, our story, four flagship events, our partners and our people.">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<link rel="stylesheet" href="a/lp.css">
+<link rel="stylesheet" href="a/partners.css">
+<!-- Concept 10: home page in the agreed order. Who we are, About and history, the four events, Sponsors, People.
+     CONTENT SLOTS: history years and milestones, partner names (a/partners.js) and member names are placeholders. Photographs are Wikimedia Commons stand-ins. -->
+<style>
+:root { --text-2: #ddd1ce; --accent: var(--rose); --gap: .75rem; --r-card: 28px; --pad-card: 1rem; }
+.grot { font-family: var(--grot); }
+.btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 50px; padding: 0 1.35rem; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: .95rem; }
+.btn:hover { background: #fff; }
+.btn.ghost { background: rgb(244 239 228 / .08); color: var(--cream); }
+.btn.ghost:hover { background: rgb(244 239 228 / .16); }
+.lnk { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(244 239 228 / .35); text-decoration-thickness: 1px; transition-property: color, text-decoration-color; transition-duration: .2s; }
+.lnk:hover { color: var(--rose); text-decoration-color: var(--rose); }
+.sec { padding: clamp(6rem, 14vh, 9rem) var(--gutter); }
+.sec-h { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 4rem; align-items: end; margin-bottom: clamp(2.6rem, 6vh, 4rem); }
+.sec-h h2 { font-size: clamp(2.4rem, 4.8vw, 4.6rem); font-weight: 500; line-height: .96; }
+.sec-h p { color: var(--text-2); max-width: 46ch; justify-self: end; }
+
+/* Header */
+.top { position: absolute; z-index: 20; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.2rem var(--gutter); }
+.top .logo { height: 38px; width: auto; }
+.top nav { display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgb(23 13 18 / .6); box-shadow: 0 0 0 1px rgb(244 239 228 / .1); }
+.top nav a { padding: .65rem 1rem; border-radius: 999px; font-size: .88rem; color: var(--text-2); transition-property: background-color, color; transition-duration: .2s; }
+.top nav a:hover { background: rgb(244 239 228 / .08); color: var(--cream); }
+.top nav a[aria-current] { background: var(--cream); color: var(--ink); }
+
+/* 1. Who we are: the name itself is the layout. Four columns, one per letter, each opens to say what it stands for. */
+.who { position: relative; height: 100svh; min-height: 680px; display: grid; grid-template-rows: 1fr auto; padding: 5.6rem var(--gutter) 1.6rem; }
+.letters { display: flex; gap: var(--gap); min-height: 0; }
+.col { position: relative; flex: 1; min-width: 0; border-radius: 22px; overflow: hidden; background: var(--ink-2); isolation: isolate; contain: layout paint; transition-property: flex-grow; transition-duration: .8s; transition-timing-function: cubic-bezier(.65, 0, .2, 1); cursor: default; }
+.col.on { flex-grow: 2.6; }
+.col img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.1) brightness(.75); opacity: .35; scale: 1.08; transition-property: opacity, filter, scale; transition-duration: .9s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.col.on img { opacity: 1; filter: grayscale(0) brightness(.7); scale: 1; }
+.col::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(23 13 18 / .1) 30%, rgb(23 13 18 / .92) 100%); }
+.col .L { position: absolute; left: 50%; top: 50%; translate: -50% -56%; font: 600 clamp(7rem, 17vw, 17rem)/.8 var(--grot); letter-spacing: -.06em; color: var(--cream); transition-property: translate, scale, color; transition-duration: .8s; transition-timing-function: cubic-bezier(.65, 0, .2, 1); }
+.col.on .L { translate: -50% -110%; scale: .52; color: var(--rose); }
+.col .say { position: absolute; left: 1.6rem; right: 1.6rem; bottom: 1.6rem; opacity: 0; translate: 0 14px; transition-property: opacity, translate; transition-duration: .5s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.col.on .say { opacity: 1; translate: 0 0; transition-delay: .3s; }
+.col .say b { display: block; font-size: clamp(1.8rem, 3vw, 2.8rem); font-weight: 500; letter-spacing: -.04em; line-height: 1; }
+.col .say span { display: block; margin-top: .6rem; color: var(--text-2); max-width: 34ch; font-size: .95rem; }
+.col:nth-child(1) { background: #2a0e17; } .col:nth-child(2) { background: #241119; } .col:nth-child(3) { background: #2d1219; } .col:nth-child(4) { background: #20121a; }
+.base { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem 4rem; align-items: end; padding-top: 1.8rem; }
+.base h1 { font-size: clamp(2.6rem, 5.2vw, 5rem); font-weight: 500; line-height: .95; margin-inline-start: -.03em; }
+.base h1 .serif { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: var(--accent); }
+.base .r { display: grid; gap: 1.2rem; justify-items: start; max-width: 34rem; }
+.base .r p { color: var(--text-2); font-size: 1.05rem; }
+.base .acts { display: flex; gap: 1.4rem; align-items: center; flex-wrap: wrap; }
+
+/* 2. About and history */
+.about { display: grid; gap: 1.4rem; justify-items: start; max-width: 50rem; }
+.about h2 { font-size: clamp(2.2rem, 4vw, 3.8rem); font-weight: 500; line-height: 1.02; }
+.about p { color: var(--text-2); font-size: 1.08rem; line-height: 1.6; max-width: 58ch; }
+.rail { position: relative; margin-top: clamp(4.4rem, 9vh, 6rem); }
+.rail h3 { font-size: 1.5rem; font-weight: 500; margin-bottom: 1.6rem; }
+.track { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1rem; position: relative; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: linear-gradient(90deg, var(--crimson), var(--rose) 60%, rgb(244 239 228 / .15)); }
+.ms { position: relative; padding-top: 2.4rem; }
+.ms::before { content: ""; position: absolute; top: 4px; left: 0; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--rose); }
+.ms:last-child::before { background: var(--rose); }
+.ms .y { font: 600 1.6rem var(--grot); letter-spacing: -.03em; color: var(--cream); font-variant-numeric: tabular-nums; }
+.ms b { display: block; margin-top: .4rem; font-weight: 500; }
+.ms span { display: block; margin-top: .3rem; color: var(--mute); font-size: .86rem; max-width: 26ch; }
+
+/* 3. Events: Synergy's expanding covers. Hover or focus opens one cover; the rest stand as coloured spines. */
+.acc { display: flex; gap: var(--gap); height: min(84svh, 780px); }
+.acc-item { --c: #a62831; --t: #f4efe4; position: relative; flex: 1; min-width: 0; border-radius: 22px; overflow: hidden; background: var(--c); color: var(--t); isolation: isolate; transition-property: flex-grow; transition-duration: 1s; transition-timing-function: cubic-bezier(.65, 0, .2, 1); }
+.acc-item:nth-child(2) { --c: #49202d; --t: #f1ddc7; }
+.acc-item:nth-child(3) { --c: #e5b6b5; --t: #3b0f1d; }
+.acc-item:nth-child(4) { --c: #ef6a72; --t: #160709; }
+.acc-item.on { flex-grow: 5; }
+.acc-item img.bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0; scale: 1.15; transition-property: opacity, scale; transition-duration: .8s, 1.4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.acc-item.on img.bg { opacity: 1; scale: 1; }
+.acc-item::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 25%, var(--c) 92%); opacity: 0; transition-property: opacity; transition-duration: .8s; }
+.acc-item.on::after { opacity: 1; }
+.acc-vert { position: absolute; left: 50%; bottom: 1.6rem; writing-mode: vertical-rl; rotate: 180deg; translate: -50% 0; font: 400 clamp(1.8rem, 2.6vw, 2.6rem)/1 var(--serif); white-space: nowrap; transition-property: opacity; transition-duration: .4s; }
+.acc-item.on .acc-vert { opacity: 0; }
+.acc-body { position: absolute; left: clamp(1.4rem, 2.6vw, 2.4rem); right: clamp(1.4rem, 2.6vw, 2.4rem); bottom: clamp(1.4rem, 2.6vw, 2.4rem); display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 1.6rem; opacity: 0; translate: 0 20px; transition-property: opacity, translate; transition-duration: .4s, .6s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); pointer-events: none; }
+.acc-item.on .acc-body { opacity: 1; translate: 0 0; transition-delay: .35s; pointer-events: auto; }
+.acc-body .tag { font-size: .8rem; font-weight: 600; }
+.acc-body h3 { font-size: clamp(3rem, 6vw, 6rem); font-weight: 500; line-height: .92; letter-spacing: -.04em; margin: .5rem 0 .7rem; }
+.acc-body p { max-width: 38ch; }
+.acc-body .logo-chip { height: 58px; width: auto; max-width: 180px; object-fit: contain; padding: .6rem .9rem; border-radius: 8px; background: #f4efe4; }
+.acc-body .logo-chip.dark { background: #170d12; }
+.more { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.2rem; padding-bottom: 3px; font-size: .92rem; font-weight: 600; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+.evfoot { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.4rem; }
+.evfoot p { color: var(--mute); }
+
+/* Event updates sign-up: leave an email, get a confirmation */
+.join { display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 5vw, 4.4rem); align-items: center; }
+.join-copy h2 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); font-weight: 500; line-height: .98; }
+.join-copy > p { margin-top: 1.1rem; color: var(--text-2); font-size: 1.05rem; max-width: 42ch; }
+.perks { list-style: none; display: grid; gap: .7rem; margin-top: 1.8rem; }
+.perks li { display: flex; align-items: center; gap: .8rem; color: var(--text-2); }
+.perks .ico { width: 36px; height: 36px; padding: 8px; border-radius: 12px; background: rgb(240 163 163 / .12); color: var(--rose); }
+.join-form { position: relative; display: grid; gap: 1.1rem; padding: clamp(1.4rem, 2.6vw, 2rem); border-radius: 24px; background: var(--ink-2); box-shadow: 0 30px 60px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(244 239 228 / .08); }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: .7rem; }
+.fl { display: grid; gap: .35rem; font-size: .82rem; font-weight: 600; color: var(--text-2); }
+.fl input { min-height: 50px; padding: 0 1rem; border-radius: 14px; border: 1px solid rgb(244 239 228 / .16); background: var(--ink); color: var(--cream); font: 400 .98rem var(--sans); transition-property: border-color; transition-duration: .2s; }
+.fl input:focus { outline: none; border-color: var(--rose); }
+.fl input[aria-invalid="true"] { border-color: #ff8a8a; }
+.join-form .err { min-height: 1.2em; margin-top: -.4rem; font-size: .86rem; color: #ff9a9a; }
+.join-btn { justify-content: center; min-height: 54px; background: var(--crimson); color: var(--cream); }
+.join-btn:hover { background: #8f222c; }
+.fine { font-size: .8rem; color: var(--mute); text-align: center; }
+.done { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 1.2rem; padding: 2rem; border-radius: inherit; background: var(--ink-2); }
+.done[hidden] { display: none; }
+.done > .ico { flex: none; width: 64px; height: 64px; padding: 14px; border-radius: 50%; background: var(--crimson); color: var(--cream); stroke-width: 2; }
+.done > .ico path { stroke-dasharray: 30; stroke-dashoffset: 30; animation: tick .6s .15s cubic-bezier(.65, 0, .35, 1) forwards; }
+@keyframes tick { to { stroke-dashoffset: 0; } }
+.done b { display: block; font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; }
+.done p { margin: .3rem 0 .4rem; color: var(--text-2); font-size: .95rem; }
+.done .lnk { font-size: .9rem; }
+
+/* 4. Sponsors: the season strip lives in a/partners.css */
+.pstrip .ev-dot::before { display: none; }
+.pstrip-pause svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; }
+.btn:has(> .ico:last-child) { padding-right: 1.1rem; }
+.btn[aria-busy="true"] { pointer-events: none; opacity: .8; }
+.btn[aria-busy="true"] > .ico { display: none; }
+.btn[aria-busy="true"]::after { content: ""; width: 1em; height: 1em; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; animation: spin .7s linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+.shake { animation: shake .4s cubic-bezier(.36, .07, .19, .97); }
+@keyframes shake { 20%, 60% { translate: -6px 0; } 40%, 80% { translate: 6px 0; } }
+.done:not([hidden]) { animation: rise .45s cubic-bezier(.2, 0, 0, 1); }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+.fmeta .msg:not(:empty) { animation: rise .35s cubic-bezier(.2, 0, 0, 1); }
+@media (prefers-reduced-motion: reduce) { .shake, .done:not([hidden]), .fmeta .msg:not(:empty) { animation: none; } .btn[aria-busy="true"]::after { animation-duration: 2s; } }
+
+/* 5. People */
+/* Four tiers, widening left to right as the club does: each one a door into its part of the People page */
+.pp-r { display: grid; gap: 1.4rem; justify-items: end; }
+.pp-r p { color: var(--text-2); max-width: 44ch; }
+.tiers { display: grid; grid-template-columns: 1fr 1.15fr 1.15fr 1.35fr; gap: var(--gap); min-height: 500px; }
+.tier { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 1.6rem; padding: var(--pad-card); border-radius: var(--r-card); overflow: hidden; background: var(--ink-2); color: var(--cream); text-decoration: none; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .07); transition-property: translate, box-shadow; transition-duration: .45s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.tier:hover { translate: 0 -6px; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .16), 0 30px 60px rgb(0 0 0 / .4); }
+.tier:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; }
+.tier:active { scale: .98; }
+.tier-ft { position: relative; z-index: 1; padding: 0 .4rem .4rem; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .9rem 1rem; }
+.tier-ft .num { grid-column: 1 / -1; }
+.tier-ft p { display: grid; gap: .25rem; }
+.tier-ft b { font-size: 1.2rem; font-weight: 600; letter-spacing: -.02em; }
+.tier-ft p span { color: var(--text-2); font-size: .92rem; line-height: 1.4; }
+.num { font-size: clamp(4rem, 6.4vw, 6.2rem); font-weight: 500; line-height: .8; letter-spacing: -.06em; color: var(--accent); font-variant-numeric: tabular-nums; margin-inline-start: -.05em; }
+.go { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .25); transition-property: background-color, color, rotate, box-shadow; transition-duration: .35s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.go .ico { width: 18px; height: 18px; rotate: -45deg; }
+.tier:hover .go { background: var(--cream); color: var(--ink); box-shadow: none; rotate: 45deg; }
+/* Executives: seven equal pillars, one per role, in each person's colour */
+.pillars { flex: 1; display: flex; align-items: flex-end; gap: 6px; min-height: 180px; }
+.pillars i { flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding-bottom: .7rem; border-radius: calc(var(--r-card) - var(--pad-card)) calc(var(--r-card) - var(--pad-card)) 6px 6px; background: var(--c); color: var(--on, #1d0f13); font: 600 .72rem var(--sans); font-style: normal; letter-spacing: .02em; transform-origin: bottom; scale: 1 0; transition: scale .9s calc(var(--d) * 70ms) cubic-bezier(.2, .8, .2, 1), translate .4s calc(var(--d) * 35ms) cubic-bezier(.2, 0, 0, 1); }
+.pillars i[style*="#5a1a2e"] { box-shadow: inset 0 0 0 1px rgb(244 239 228 / .14); }
+.in .pillars i { scale: 1 1; }
+.tier:hover .pillars i { translate: 0 -10px; }
+/* Sub executives: one dot per person, coloured by their team */
+.dots { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); align-content: center; gap: 12px; padding: .4rem .2rem 0; }
+.dots i { aspect-ratio: 1; border-radius: 50%; background: var(--c); scale: 0; transition: scale .5s calc(var(--d) * 22ms) cubic-bezier(.2, 0, 0, 1); }
+.in .dots i { scale: 1; }
+.tier:hover .dots i { animation: blink .9s calc(var(--d) * 25ms) cubic-bezier(.2, 0, 0, 1); }
+@keyframes blink { 40% { scale: .55; } }
+/* Senior members: a slow roll of names on the club's light blush */
+.t-sen { background: #e8bdb8; color: #1d0f13; box-shadow: none; }
+.t-sen .tier-ft p span { color: #4a2a30; }
+.t-sen .go { box-shadow: inset 0 0 0 1px rgb(29 15 19 / .3); }
+.t-sen:hover .go { background: #1d0f13; color: #f4efe4; }
+.names { flex: 1; position: relative; min-height: 180px; overflow: hidden; -webkit-mask: linear-gradient(transparent, #000 22%, #000 70%, transparent); mask: linear-gradient(transparent, #000 22%, #000 70%, transparent); }
+.names > div { position: absolute; inset: 0 0 auto; }
+.names ul { list-style: none; display: grid; gap: .3rem; padding-bottom: .3rem; animation: roll 28s linear infinite; }
+.names li { font: 400 clamp(1.3rem, 1.9vw, 1.7rem)/1.15 var(--serif); letter-spacing: -.01em; }
+.tier:hover .names ul { animation-play-state: paused; }
+@keyframes roll { to { translate: 0 -100%; } }
+/* General members: the crowd itself */
+.t-gen { background: #1d0f13; }
+.t-gen img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; transition: scale .9s cubic-bezier(.2, 0, 0, 1); }
+.t-gen::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(23 13 18 / 0) 35%, rgb(23 13 18 / .92)); }
+.t-gen:hover img { scale: 1.05; }
+.t-gen .tier-ft { margin-top: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .pillars i, .dots i { scale: 1; transition: none; }
+  .names ul { animation: none; }
+  .tier:hover .dots i { animation: none; }
+}
+
+/* 6. Footer: one crimson field with a dot grid. Moving the mouse draws a path from dot to dot that fades behind it. */
+.close { position: relative; isolation: isolate; overflow: clip; background: var(--crimson); color: var(--cream); }
+.fzone { position: relative; isolation: isolate; }
+/* Big MIBC: sits at the bottom of the screen for a short scroll while its letters rise into place */
+.wm-pin { --wm: min(33vw, 480px); display: flex; flex-direction: column; justify-content: flex-end; height: calc(var(--wm) * .8 + 32vh); }
+.wm-stick { position: sticky; bottom: 0; padding: 0 var(--gutter) 1.2rem; }
+.fwm { display: flex; justify-content: space-between; font: 600 var(--wm)/.76 var(--grot); letter-spacing: -.05em; color: var(--cream); }
+.fwm span { display: inline-block; transform: translateY(calc((1 - var(--p, 1)) * (45% + var(--i) * 20%))); opacity: calc(.12 + var(--p, 1) * .88); }
+.close ::selection { background: var(--ink); color: var(--cream); }
+.fgrid { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; }
+.fcta { display: grid; gap: 1.3rem; justify-items: start; max-width: 48rem; padding-block: clamp(6rem, 16vh, 10rem) clamp(5rem, 14vh, 8.5rem); }
+.close h2 { font-size: clamp(2.8rem, 6.2vw, 6rem); font-weight: 500; line-height: .94; }
+.close h2 .serif { color: #fbe3dc; }
+.fcta p { max-width: 42ch; font-size: 1.05rem; color: rgb(244 239 228 / .94); }
+.fcta .acts { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.6rem; margin-top: .4rem; }
+.close .lnk { text-decoration-color: rgb(244 239 228 / .5); }
+.close .lnk:hover { color: #fff; text-decoration-color: #fff; }
+.fbar { margin-top: 1.4rem; display: grid; grid-template-columns: minmax(0, 1.5fr) repeat(3, minmax(0, .8fr)) minmax(0, 1.5fr); gap: 2rem; align-items: start; padding-block: 2rem 2.6rem; border-top: 1px solid rgb(244 239 228 / .3); }
+.fbar h3 { margin-bottom: .7rem; font-size: .84rem; font-weight: 500; color: rgb(244 239 228 / .86); }
+.fbar a { display: block; width: fit-content; padding-block: .28rem; background: linear-gradient(currentColor, currentColor) 0 92% / 0 1px no-repeat; transition-property: background-size; transition-duration: .45s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.fbar a:hover { background-size: 100% 1px; }
+.fbase { display: grid; gap: 1rem; font-size: .88rem; }
+.fbase p { max-width: 30ch; }
+.fbase .legal { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; }
+.fbase .legal a { display: inline-block; }
+.fbase .legal i { width: 4px; height: 4px; border-radius: 50%; background: rgb(244 239 228 / .6); }
+.fnews p { font-size: .9rem; margin-bottom: .7rem; max-width: 34ch; color: rgb(244 239 228 / .94); }
+.fnews form { display: flex; gap: .4rem; }
+.fnews input { flex: 1; min-width: 0; min-height: 46px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgb(244 239 228 / .5); background: rgb(23 13 18 / .18); color: var(--cream); font: inherit; }
+.fnews input::placeholder { color: rgb(244 239 228 / .92); }
+.fnews input:focus { outline: none; border-color: var(--cream); }
+.fnews .btn { min-height: 46px; padding: 0 1.1rem; }
+.fnews .msg { min-height: 1.3em; margin-top: .5rem; font-size: .84rem; }
+.fnews .msg:not(:empty) { animation: rise .35s cubic-bezier(.2, 0, 0, 1); }
+.credits { padding: 0 var(--gutter) 6rem; font-size: .76rem; color: rgb(244 239 228 / .92); }
+@media (max-width: 1100px) {
+  .fbar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fbase, .fnews { grid-column: 1 / -1; }
+  .fbase { order: 9; }
+}
+@media (max-width: 600px) {
+  .fbar { grid-template-columns: 1fr 1fr; gap: 1.6rem 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .fnews .msg:not(:empty) { animation: none; } }
+
+/* Phone menu */
+.burger { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 46px; height: 46px; border-radius: 50%; background: rgb(23 13 18 / .7); box-shadow: 0 0 0 1px rgb(244 239 228 / .16); }
+.burger span { display: block; width: 18px; height: 1.5px; background: var(--cream); transition-property: transform; transition-duration: .35s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.burger[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.burger[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+.sheet { position: fixed; inset: 0; z-index: 19; display: flex; flex-direction: column; justify-content: center; gap: .2rem; padding: 6rem 7vw 3rem; background: var(--ink); clip-path: inset(0 0 100% 0); visibility: hidden; transition-property: clip-path, visibility; transition-duration: .6s; transition-timing-function: cubic-bezier(.76, 0, .24, 1); }
+.sheet.open { clip-path: inset(0); visibility: visible; }
+.sheet a { font-size: clamp(2.2rem, 10vw, 3.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.1; padding-block: .35rem; border-bottom: 1px solid var(--rule); }
+.sheet a[aria-current] { color: var(--rose); }
+
+@media (max-width: 1100px) {
+  .join { grid-template-columns: 1fr; }
+  .top { position: fixed; background: rgb(23 13 18 / .97); padding-block: .8rem; }
+  .burger { display: flex; }
+  .close-row { grid-template-columns: 1fr; }
+  .fmeta { grid-template-columns: 1fr 1fr; }
+  .top nav { display: none; }
+  .sec-h, .base { grid-template-columns: 1fr; }
+  .pp-r { justify-items: start; }
+  .tiers { grid-template-columns: 1fr 1fr; min-height: 0; }
+  .tier { min-height: 380px; }
+  .sec-h p { justify-self: start; }
+  .track { grid-template-columns: repeat(5, minmax(150px, 1fr)); overflow-x: auto; padding-bottom: .6rem; }
+  .acc { flex-direction: column; height: auto; }
+  .acc-item, .acc-item.on { flex: none; height: 480px; }
+  .acc-item img.bg { opacity: 1; scale: 1; }
+  .acc-item::after { opacity: 1; }
+  .acc-vert { display: none; }
+  .acc-body { opacity: 1; translate: 0 0; pointer-events: auto; }
+}
+@media (max-width: 700px) {
+  .fields { grid-template-columns: 1fr; }
+  .done { flex-direction: column; align-items: flex-start; justify-content: center; }
+  .fmeta { grid-template-columns: 1fr; gap: 1.6rem; }
+  .who { height: auto; min-height: 0; padding-top: 5rem; }
+  .letters { flex-direction: column; height: auto; }
+  .col { flex: none; height: 64px; transition-property: height; }
+  .col.on { height: 200px; }
+  .col .say { left: 1.2rem; right: 1.2rem; bottom: 1.1rem; }
+  .col .say b { font-size: 1.6rem; }
+  .col .L { font-size: 3.4rem; left: 1.4rem; translate: 0 -50%; }
+  .col.on .L { translate: 0 -150%; scale: .6; }
+  .acc-item, .acc-item.on { height: 440px; }
+  .acc-body { grid-template-columns: 1fr; }
+  .acc-item::after { background: linear-gradient(180deg, transparent 8%, var(--c) 58%); }
+  .acc-body .logo-chip { display: none; }
+  .tiers { grid-template-columns: 1fr; }
+  .tier { min-height: 320px; }
+  .pillars, .names { min-height: 150px; }
+  .dots { grid-template-columns: repeat(8, 1fr); gap: 9px; }
+}
+
+/* Scroll motion. Only runs when script adds .sm to the page and the visitor allows motion.
+   Headings rise word by word from a mask, blocks fade up in sequence, the history line draws with the scroll,
+   the event covers settle into place, and the people cards blur in from the left. */
+.sm .rv .w { display: inline-block; overflow: clip; overflow-clip-margin: .12em; vertical-align: top; }
+.sm .rv .w > span { display: inline-block; transform: translateY(110%) rotate(4deg); transform-origin: 0 100%; transition: transform 1.3s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i) * 70ms); }
+.sm .rv.on .w > span { transform: none; }
+.sm .up { opacity: 0; transform: translateY(60px); transition: opacity 1.1s cubic-bezier(.16, 1, .3, 1), transform 1.5s cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i, 0) * 120ms); }
+.sm .up.on { opacity: 1; transform: none; }
+.sm .tier.blur { opacity: 0; transform: translateX(-70px); filter: blur(14px); transition-property: opacity, transform, filter, translate, box-shadow; transition-duration: 1.2s, 1.6s, 1.2s, .45s, .45s; transition-timing-function: cubic-bezier(.16, 1, .3, 1); transition-delay: calc(var(--i) * 110ms), calc(var(--i) * 110ms), calc(var(--i) * 110ms), 0s, 0s; }
+.sm .tier.blur.on { opacity: 1; transform: none; filter: none; }
+.sm .track::before { transform-origin: 0 50%; transform: scaleX(var(--p, 0)); }
+.sm .ms::before { transition: background-color .4s, box-shadow .4s; box-shadow: 0 0 0 2px rgb(244 239 228 / .2); }
+.sm .ms.lit::before { box-shadow: 0 0 0 2px var(--rose); }
+.sm .ms.lit:last-child::before { background: var(--rose); }
+.sm .ms:last-child:not(.lit)::before { background: var(--ink); }
+.sm .acc { transform: translateY(calc((1 - var(--p, 1)) * 140px)) scale(calc(.86 + var(--p, 1) * .14)); transform-origin: 50% 0; }
+</style>
+<link rel="stylesheet" href="a/nav-dd.css">
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("is-capture");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="bell" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 1 1 12 0v5l1.5 2h-15zM10 20.5h4"/></symbol>
+  <symbol id="cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></symbol>
+  <symbol id="trophy" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="#" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <nav aria-label="Main"><a href="#" aria-current="page">Home</a><a href="about.html">About</a><a href="events.html">Events</a><div class="dd"><a href="people.html">People</a><div class="dd-menu"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i><span>Executive Body<small>The seven who lead</small></span></a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i><span>Senior Members<small>The honour roll</small></span></a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i><span>General Members<small>The whole community</small></span></a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+  <button class="burger press" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu"><a href="#" aria-current="page">Home</a><a href="about.html">About us</a><a href="events.html">Events</a><a href="people.html">People</a><div class="sheet-sub"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i>Executive Body</a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i>Sub Executives</a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i>Senior Members</a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i>General Members</a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i>Hall of Fame</a></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+
+<main id="main">
+  <section class="who" aria-labelledby="h1">
+    <div class="letters" id="letters">
+      <div class="col on" tabindex="0" aria-label="M for Marketing"><img src="a/photos/photo-f52242649-960.jpg" alt=""><span class="L" aria-hidden="true">M</span><p class="say"><b>Marketing</b><span>Campaigns, brands and the people they are for, tested on real briefs.</span></p></div>
+      <div class="col" tabindex="0" aria-label="I for International"><img src="a/photos/photo-f202377417-960.jpg" alt=""><span class="L" aria-hidden="true">I</span><p class="say"><b>International</b><span>Ideas built to travel beyond Bangladesh and beyond borders.</span></p></div>
+      <div class="col" tabindex="0" aria-label="B for Business"><img src="a/photos/photo-f148954824-960.jpg" alt=""><span class="L" aria-hidden="true">B</span><p class="say"><b>Business</b><span>Strategy, sales and enterprise, learned from people who do it for a living.</span></p></div>
+      <div class="col" tabindex="0" aria-label="C for Club"><img src="a/photos/photo-f154281318-960.jpg" alt=""><span class="L" aria-hidden="true">C</span><p class="say"><b>Club</b><span>A student community at North South University that runs it all.</span></p></div>
+    </div>
+    <div class="base">
+      <h1 id="h1">Envision beyond <span class="serif">borders.</span></h1>
+      <div class="r"><p>We are the Marketing and International Business Club of North South University: students who learn marketing and business by doing it.</p><div class="acts"><a class="btn press" href="about.html">Our story<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="people.html">Meet the people</a></div></div>
+    </div>
+  </section>
+
+  <section class="sec" id="about" aria-labelledby="ab-h">
+    <div class="about">
+      <h2 id="ab-h">We help North South University students test <span class="serif">real ideas</span> before they graduate.</h2>
+      <p>MIBC brings students together through competitions, workshops and conversations with industry professionals. The club plans and runs its own events every year, and its team learns as much from running them as from taking part.</p>
+      <a class="lnk" href="about.html">Read our full story<svg class="ico"><use href="#arrow"/></svg></a>
+    </div>
+    <div class="rail" data-assumed>
+      <h3>Our history</h3>
+      <div class="track">
+        <div class="ms"><b>The club is founded</b><span>MIBC starts at North South University.</span></div>
+        <div class="ms"><b>First MarXcellence</b><span>The digital marketing case competition begins.</span></div>
+        <div class="ms"><b>Innovade launches</b><span>An international business competition joins the calendar.</span></div>
+        <div class="ms"><b>Amelior and Intra-Ignite</b><span>Industry sessions and an intra-NSU competition.</span></div>
+        <div class="ms"><p class="y">Today</p><b>Envision beyond borders</b><span>Four flagship events and a growing team.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" id="events" aria-labelledby="ev-h" style="padding-top:0">
+    <div class="sec-h"><h2 id="ev-h">Four events the club <span class="serif">runs every year.</span></h2><p>Competitions and sessions where students test ideas in front of the people who do this work for a living.</p></div>
+    <div class="acc" id="acc">
+      <a class="acc-item on" href="events.html#marxcellence"><img class="bg" src="a/photos/photo-f31955593-960.jpg" alt="" loading="lazy"><span class="acc-vert" aria-hidden="true">MarXcellence</span><div class="acc-body"><div><span class="tag">Digital marketing</span><h3>MarXcellence</h3><p>The nation’s premier and largest international business case competition.</p><span class="more">See the event<svg class="ico"><use href="#arrow"/></svg></span></div><img class="logo-chip dark" src="a/img/marxcellence-480.webp" alt="MarXcellence logo" loading="lazy"></div></a>
+      <a class="acc-item" href="events.html#innovade"><img class="bg" src="a/photos/photo-f202377417-960.jpg" alt="" loading="lazy"><span class="acc-vert" aria-hidden="true">Innovade</span><div class="acc-body"><div><span class="tag">International business</span><h3>Innovade</h3><p>The country’s inaugural international enterprise-focused business competition.</p><span class="more">See the event<svg class="ico"><use href="#arrow"/></svg></span></div><img class="logo-chip" src="a/img/innovade-480.webp" alt="Innovade logo" loading="lazy"></div></a>
+      <a class="acc-item" href="events.html#amelior"><img class="bg" src="a/photos/photo-f148954824-960.jpg" alt="" loading="lazy"><span class="acc-vert" aria-hidden="true">Amelior</span><div class="acc-body"><div><span class="tag">Industry insights</span><h3>Amelior</h3><p>Expert-led sessions that bridge academic theory and industry expectations.</p><span class="more">See the event<svg class="ico"><use href="#arrow"/></svg></span></div><img class="logo-chip" src="a/img/amelior-480.webp" alt="Amelior logo" loading="lazy"></div></a>
+      <a class="acc-item" href="events.html#intra-ignite"><img class="bg" src="a/photos/photo-f125372511-960.jpg" alt="" loading="lazy"><span class="acc-vert" aria-hidden="true">Intra-Ignite</span><div class="acc-body"><div><span class="tag">Intra-NSU competition</span><h3>Intra-Ignite</h3><p>Fostering a culture of innovation and creative enterprise within North South University.</p><span class="more">See the event<svg class="ico"><use href="#arrow"/></svg></span></div><img class="logo-chip" src="a/img/intra-ignite-480.webp" alt="Intra-Ignite logo" loading="lazy"></div></a>
+    </div>
+    <div class="evfoot"><p>Each event has its own page for dates, results and past winners.</p><a class="btn ghost press" href="events.html">Go to Events<svg class="ico"><use href="#arrow"/></svg></a></div>
+  </section>
+
+  <section class="sec" id="updates" aria-labelledby="up-h" style="padding-top:0">
+    <div class="join">
+      <div class="join-copy">
+        <h2 id="up-h">Get event dates <span class="serif">by email.</span></h2>
+        <p>Leave your email and we will write when registration opens, dates are announced and results are out.</p>
+        <ul class="perks" aria-label="What you will get">
+          <li><svg class="ico"><use href="#bell"/></svg>Registration opening alerts</li>
+          <li><svg class="ico"><use href="#cal"/></svg>Dates as soon as they are set</li>
+          <li><svg class="ico"><use href="#trophy"/></svg>Results and winners</li>
+        </ul>
+      </div>
+      <form class="join-form" id="jf" novalidate>
+        <div class="fields">
+          <label class="fl"><span>Your name</span><input id="jn" type="text" autocomplete="name"></label>
+          <label class="fl"><span>Email</span><input id="je" type="email" autocomplete="email" placeholder="you@northsouth.edu" required aria-describedby="jerr"></label>
+        </div>
+        <p class="err" id="jerr" role="alert"></p>
+        <button class="btn press join-btn" type="submit">Keep me updated<svg class="ico"><use href="#arrow"/></svg></button>
+        <p class="fine">One email per announcement. Unsubscribe any time.</p>
+        <div class="done" id="jdone" role="status" aria-live="polite" hidden>
+          <svg class="ico" viewBox="0 0 24 24"><path d="M5 12.5 10 17 19 7"/></svg>
+          <div><b id="jdt">You’re on the list.</b><p id="jdp"></p><button type="button" class="lnk" id="jagain">Use a different email</button></div>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="sec pstrip" id="sponsors" aria-labelledby="sp-h" style="padding-top:0">
+    <div class="pstrip-h">
+      <h2 id="sp-h">Backed by this season’s <span class="serif">partners.</span></h2>
+      <div>
+        <p>The companies, media houses and vendors who help us run MarXcellence, Innovade, Amelior and Intra-Ignite.</p>
+        <div class="pstrip-acts"><a class="btn press" href="partners.html">See all partners<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="partners.html#partner-with-us">Partner with us<svg class="ico"><use href="#arrow"/></svg></a><button class="pstrip-pause" type="button" id="pstrip-pause" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12M15 6v12"/></svg><span>Pause</span></button></div>
+      </div>
+    </div>
+    <div class="pstrip-band" data-assumed><ul class="pstrip-track" id="pstrip" aria-label="This season’s partners"></ul></div>
+  </section>
+
+  <section class="sec" id="people" aria-labelledby="pp-h" style="padding-top:0">
+    <div class="sec-h">
+      <h2 id="pp-h">38 student leaders <span class="serif">run the club.</span></h2>
+      <div class="pp-r"><p>Seven executives set the plan, 31 sub executives run the teams, and senior and general members make every event happen.</p><a class="btn press" href="people.html">Meet our people<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <div class="tiers" id="tiers">
+      <a class="tier t-exec" href="people.html#executives">
+        <div class="pillars" aria-hidden="true"><i style="--c:#9e2630;--on:#f4efe4;--d:0">P</i><i style="--c:#f0a3a3;--d:1">GS</i><i style="--c:#fbe3dc;--d:2">T</i><i style="--c:#ef6a72;--d:3">VPI</i><i style="--c:#5a1a2e;--on:#f4efe4;--d:4">VPE</i><i style="--c:#f4efe4;--d:5">VPP</i><i style="--c:#e8bdb8;--d:6">VPO</i></div>
+        <div class="tier-ft"><span class="num">7</span><p><b>Executive body</b><span>Lead the club and set its plan</span></p><span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span></div>
+      </a>
+      <a class="tier t-sub" href="people.html#sub-executives">
+        <div class="dots" aria-hidden="true"><i style="--c:#ef6a72;--d:0"></i><i style="--c:#ef9d9d;--d:1"></i><i style="--c:#f0a3a3;--d:2"></i><i style="--c:#e8bdb8;--d:3"></i><i style="--c:#f4efe4;--d:4"></i><i style="--c:#e8bdb8;--d:5"></i><i style="--c:#fbe3dc;--d:6"></i><i style="--c:#fbe3dc;--d:7"></i><i style="--c:#ef6a72;--d:8"></i><i style="--c:#ef9d9d;--d:9"></i><i style="--c:#e8bdb8;--d:10"></i><i style="--c:#f4efe4;--d:11"></i><i style="--c:#f0a3a3;--d:12"></i><i style="--c:#fbe3dc;--d:13"></i><i style="--c:#ef6a72;--d:14"></i><i style="--c:#fbe3dc;--d:15"></i><i style="--c:#e8bdb8;--d:16"></i><i style="--c:#ef9d9d;--d:17"></i><i style="--c:#f4efe4;--d:18"></i><i style="--c:#e8bdb8;--d:19"></i><i style="--c:#f0a3a3;--d:20"></i><i style="--c:#ef6a72;--d:21"></i><i style="--c:#fbe3dc;--d:22"></i><i style="--c:#ef9d9d;--d:23"></i><i style="--c:#e8bdb8;--d:24"></i><i style="--c:#e8bdb8;--d:25"></i><i style="--c:#fbe3dc;--d:26"></i><i style="--c:#ef6a72;--d:27"></i><i style="--c:#f4efe4;--d:28"></i><i style="--c:#ef9d9d;--d:29"></i><i style="--c:#fbe3dc;--d:30"></i></div>
+        <div class="tier-ft"><span class="num">31</span><p><b>Sub executives</b><span>Run eight teams, from Events to Finance</span></p><span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span></div>
+      </a>
+      <a class="tier t-sen" href="people.html#senior">
+        <div class="names" aria-hidden="true" data-assumed><div><ul><li>Ayesha Chowdhury</li><li>Tanvir Kabir</li><li>Nusrat Tabassum</li><li>Fahim Uddin</li><li>Sadia Talukder</li><li>Rafiul Hasan</li><li>Maliha Akter</li><li>Arif Anwar</li><li>Tasnim Khan</li><li>Shafin Roy</li><li>Raisa Bhuiyan</li><li>Imran Ahmed</li><li>Farhana Mahmud</li><li>Zarif Reza</li></ul><ul><li>Ayesha Chowdhury</li><li>Tanvir Kabir</li><li>Nusrat Tabassum</li><li>Fahim Uddin</li><li>Sadia Talukder</li><li>Rafiul Hasan</li><li>Maliha Akter</li><li>Arif Anwar</li><li>Tasnim Khan</li><li>Shafin Roy</li><li>Raisa Bhuiyan</li><li>Imran Ahmed</li><li>Farhana Mahmud</li><li>Zarif Reza</li></ul></div></div>
+        <div class="tier-ft"><p><b>Senior members</b><span>Guide projects and mentor newer members</span></p><span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span></div>
+      </a>
+      <a class="tier t-gen" href="people.html#general">
+        <img src="a/photos/photo-f154281318-960.jpg" alt="" loading="lazy">
+        <div class="tier-ft"><p><b>General members</b><span>Show up, volunteer and make every event happen</span></p><span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span></div>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="close" id="contact">
+  <div class="fzone" id="fzone">
+  <canvas class="fgrid" id="fgrid" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="fcta">
+      <h2 id="close-h">Find MIBC <span class="serif">online.</span></h2>
+      <p>Follow the club to see event dates and results as they are announced, or write to the team directly.</p>
+      <div class="acts"><a class="btn press" href="https://www.instagram.com/nsumibc/">Follow on Instagram<svg class="ico"><use href="#out"/></svg></a><a class="lnk" href="mailto:info@nsumibc.online">info@nsumibc.online</a></div>
+    </div>
+  </div>
+  </div>
+  <div class="wm-pin" id="wmpin"><div class="wm-stick"><p class="fwm" aria-hidden="true"><span style="--i:0">M</span><span style="--i:1">I</span><span style="--i:2">B</span><span style="--i:3">C</span></p></div></div>
+  <div class="wrap">
+    <div class="fbar">
+      <div class="fbase"><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p><p class="legal"><span>© <span id="fyear">2026</span> NSU MIBC</span><i aria-hidden="true"></i><a href="#">Back to top</a></p></div>
+      <div><h3>Club</h3><a href="about.html">About</a><a href="events.html">Events</a><a href="journal.html">Journal</a><a href="partners.html">Partners</a></div>
+      <div><h3>People</h3><a href="people.html#executives">Executive body</a><a href="people.html#sub-executives">Sub executives</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
+      <div><h3>Follow</h3><a href="https://www.instagram.com/nsumibc/">Instagram</a><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn</a><a href="https://www.facebook.com/NSUMIBC">Facebook</a></div>
+      <div class="fnews"><h3>Newsletter</h3><p>One email when registration opens for an event.</p><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+    </div>
+  </div>
+  <p class="credits">Stand-in photographs via Wikimedia Commons (CC0, CC BY 4.0, CC BY-SA 3.0 and 4.0). History years and partner names are placeholders.</p>
+</footer>
+<nav class="concepts" aria-label="Pages"><span>Page</span><a href="10-home.html" aria-current="page">Home</a><a href="about.html">About</a><a href="partners.html">Partners</a></nav>
+
+<script src="a/partners.js"></script>
+<script>
+(() => {
+  // Partners this season: one slow line of the featured partners, from a/partners.js. Paused on hover, focus or the Pause button.
+  const { SEASONS, EVENTS, PARTNERS, mark, esc } = window.MIBC_PARTNERS;
+  const list = PARTNERS.filter(p => p.season === SEASONS[0] && p.featured);
+  const item = (p, copy) => `<li${copy ? ' aria-hidden="true"' : ''}><span class="logo-slot">${mark(p)}</span><span class="sr-only">${esc(p.name)}, </span><small class="ev-dot" style="--c:${EVENTS[p.events[0]].color}">${esc(p.role)}, ${esc(new Intl.ListFormat('en-GB').format(p.events.map(k => EVENTS[k].name)))}</small></li>`;
+  const track = document.getElementById('pstrip');
+  // Repeat the set until one copy is wider than a wide screen, then add a second copy so the loop is seamless.
+  let set = list; while (set.length < 10) set = set.concat(list);
+  track.innerHTML = set.map((p, i) => item(p, i >= list.length)).join('') + set.map(p => item(p, true)).join('');
+  track.style.setProperty('--dur', set.length * 5 + 's');
+  const strip = track.closest('.pstrip'), btn = document.getElementById('pstrip-pause');
+  btn.addEventListener('click', () => { const on = !strip.classList.contains('paused'); strip.classList.toggle('paused', on); btn.setAttribute('aria-pressed', on); btn.querySelector('span').textContent = on ? 'Play' : 'Pause'; btn.querySelector('path').setAttribute('d', on ? 'M8 5.5v13l10-6.5z' : 'M9 6v12M15 6v12'); });
+})();
+(() => {
+  const burger = document.querySelector('.burger'), sheet = document.getElementById('sheet');
+  const setMenu = open => { burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); sheet.classList.toggle('open', open); document.documentElement.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+})();
+(() => {
+  // Who we are: hover, focus or tap a letter to open it; the first one is open on arrival.
+  const cols = [...document.querySelectorAll('.col')];
+  const open = c => cols.forEach(x => x.classList.toggle('on', x === c));
+  cols.forEach(c => { c.addEventListener('pointerenter', () => matchMedia('(hover: hover)').matches && open(c)); c.addEventListener('focus', () => open(c)); c.addEventListener('click', () => open(c)); });
+  const items = [...document.querySelectorAll('.acc-item')];
+  const openEv = el => items.forEach(i => i.classList.toggle('on', i === el));
+  items.forEach(i => { i.addEventListener('pointerenter', () => innerWidth > 1100 && openEv(i)); i.addEventListener('focus', () => openEv(i)); });
+  const tiers = document.getElementById('tiers');
+  if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tiers.classList.add('in'); io.disconnect(); } }, { threshold: .25 }); io.observe(tiers); } else tiers.classList.add('in');
+  const jf = document.getElementById('jf'), je = document.getElementById('je'), jerr = document.getElementById('jerr'), jdone = document.getElementById('jdone');
+  jf.addEventListener('submit', e => {
+    e.preventDefault();
+    const ok = /^\S+@\S+\.\S+$/.test(je.value.trim());
+    je.setAttribute('aria-invalid', String(!ok));
+    if (!ok) { jerr.textContent = 'Enter an email like name@northsouth.edu.'; je.classList.remove('shake'); void je.offsetWidth; je.classList.add('shake'); je.focus(); return; }
+    jerr.textContent = '';
+    const jb = jf.querySelector('.join-btn'); jb.setAttribute('aria-busy', 'true'); jb.firstChild.textContent = 'Saving';
+    setTimeout(() => { jb.removeAttribute('aria-busy'); jb.firstChild.textContent = 'Keep me updated';
+    const name = document.getElementById('jn').value.trim().split(' ')[0];
+    document.getElementById('jdt').textContent = name ? 'You’re on the list, ' + name + '.' : 'You’re on the list.';
+    document.getElementById('jdp').textContent = 'We will email ' + je.value.trim() + ' about every MIBC event. (Saved on this page only until the sign-up backend is connected.)';
+    jdone.hidden = false; document.getElementById('jagain').focus();
+    }, 650);
+  });
+  document.getElementById('jagain').addEventListener('click', () => { jdone.hidden = true; je.focus(); });
+  je.addEventListener('input', () => { if (jerr.textContent) { jerr.textContent = ''; je.removeAttribute('aria-invalid'); } });
+  document.getElementById('nf').addEventListener('submit', e => {
+    e.preventDefault();
+    const nm = document.getElementById('nm'), msg = document.getElementById('nmsg'), b = e.target.querySelector('.btn');
+    msg.textContent = '';
+    if (!/^\S+@\S+\.\S+$/.test(nm.value.trim())) { nm.classList.remove('shake'); void nm.offsetWidth; nm.classList.add('shake'); msg.textContent = 'Enter an email like name@northsouth.edu.'; nm.focus(); return; }
+    b.setAttribute('aria-busy', 'true');
+    setTimeout(() => { b.removeAttribute('aria-busy'); msg.textContent = 'Saved on this page. Delivery connects when the sign-up backend is live.'; }, 650);
+  });
+  document.querySelectorAll('.shake-host, #je, #nm').forEach(i => i.addEventListener('animationend', () => i.classList.remove('shake')));
+})();
+</script>
+<script>
+(() => {
+  // Scroll motion, in the spirit of auxia.io: masked word rise, fade-up blocks, a scroll-drawn line, blur-in cards.
+  const root = document.documentElement;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || root.classList.contains('is-capture') || !('IntersectionObserver' in window)) return;
+  root.classList.add('sm');
+
+  // Headings: wrap each word in a mask so it can rise into view. The heading keeps its full text as its accessible name.
+  const split = h => {
+    let i = 0;
+    const walk = node => [...node.childNodes].forEach(n => {
+      if (n.nodeType === 3) {
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.append(part); return; }
+          const w = document.createElement('span'); w.className = 'w'; w.setAttribute('aria-hidden', 'true');
+          const inner = document.createElement('span'); inner.textContent = part; inner.style.setProperty('--i', i++);
+          w.append(inner); frag.append(w);
+        });
+        n.replaceWith(frag);
+      } else if (n.nodeType === 1) walk(n);
+    });
+    h.setAttribute('aria-label', h.textContent.replace(/\s+/g, ' ').trim());
+    walk(h); h.classList.add('rv');
+  };
+  document.querySelectorAll('main h2, .close h2').forEach(split);
+
+  // Blocks that fade up, numbered within their group so they arrive one after another.
+  const groups = ['.about > p, .about > .lnk', '.rail h3', '.ms', '.sec-h > p, .pp-r', '.evfoot', '.join-copy > p, .perks li', '.join-form', '.pstrip-h > div', '.fcta > p, .fcta .acts', '.fbar > div'];
+  groups.forEach(sel => document.querySelectorAll(sel).forEach((el, i) => { el.classList.add('up'); el.style.setProperty('--i', i); }));
+  // Timeline items sit in a row that scrolls sideways on small screens, so they follow the whole rail.
+  document.querySelectorAll('.ms').forEach(el => el.dataset.by = 'rail');
+  document.querySelectorAll('.tier').forEach((el, i) => { el.classList.add('blur'); el.style.setProperty('--i', i); });
+
+  // Reveal by position on every scroll frame. Anything already passed (after a jump link) shows at once.
+  let pending = [...document.querySelectorAll('.rv, .up, .blur')];
+  const rail = document.querySelector('.rail');
+  const reveal = h => { pending = pending.filter(el => { const r = (el.dataset.by === 'rail' ? rail : el).getBoundingClientRect(); if (r.top < h * .88) { el.classList.add('on'); return false; } return true; }); };
+
+  // Scroll-linked: the history line draws and its dots light as it passes; the event covers settle as they arrive.
+  const wmpin = document.getElementById('wmpin');
+  const track = document.querySelector('.track'), dots = track ? [...track.querySelectorAll('.ms')] : [], acc = document.getElementById('acc');
+  const clamp = v => Math.min(1, Math.max(0, v));
+  const tick = () => {
+    const h = innerHeight;
+    if (pending.length) reveal(h);
+    if (track) {
+      const p = clamp((h * .85 - track.getBoundingClientRect().top) / (h * .45));
+      track.style.setProperty('--p', p.toFixed(3));
+      dots.forEach((d, i) => d.classList.toggle('lit', p >= i / Math.max(1, dots.length - 1) - .02));
+    }
+    if (acc && innerWidth > 700) acc.style.setProperty('--p', clamp((h - acc.getBoundingClientRect().top) / (h * .65)).toFixed(3));
+    else if (acc) acc.style.setProperty('--p', 1);
+    if (wmpin) { const r = wmpin.getBoundingClientRect(); wmpin.style.setProperty('--p', clamp((h - r.top) / r.height).toFixed(3)); }
+  };
+  let rq = 0;
+  const onScroll = () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; tick(); }); };
+  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener('resize', onScroll);
+  tick();
+})();
+</script>
+<script>
+(() => {
+  // Footer dot grid: the pointer snaps to the nearest dot; the path walks there in straight steps, lights each dot, then fades.
+  const ft = document.getElementById('fzone'), cv = document.getElementById('fgrid');
+  document.getElementById('fyear').textContent = new Date().getFullYear();
+  if (!cv || !cv.getContext) return;
+  const ctx = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const GAP = 44, LIFE = still ? 500 : 1100, MAX = 18;
+  let W = 0, H = 0, ox = 0, oy = 0, trail = [], last = null, raf = 0;
+  const size = () => {
+    const r = ft.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+    W = r.width; H = r.height; cv.width = W * d; cv.height = H * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    ox = (W % GAP) / 2; oy = GAP / 2; draw(performance.now());
+  };
+  const dots = () => {
+    ctx.fillStyle = 'rgba(244, 239, 228, .2)';
+    for (let y = oy; y < H; y += GAP) for (let x = ox; x < W; x += GAP) { ctx.beginPath(); ctx.arc(x, y, 1.3, 0, 7); ctx.fill(); }
+  };
+  const draw = now => {
+    ctx.clearRect(0, 0, W, H); dots();
+    trail = trail.filter(p => now - p.t < LIFE);
+    for (let i = 1; i < trail.length; i++) {
+      const a = trail[i - 1], b = trail[i], k = 1 - (now - b.t) / LIFE;
+      ctx.strokeStyle = 'rgba(244, 239, 228, ' + (k * .75).toFixed(3) + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+    trail.forEach((p, i) => {
+      const k = 1 - (now - p.t) / LIFE, head = i === trail.length - 1;
+      ctx.fillStyle = 'rgba(251, 227, 220, ' + (k * (head ? 1 : .7)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y, head ? 5.5 : 3.6, 0, 7); ctx.fill();
+    });
+    if (trail.length) raf = requestAnimationFrame(draw); else raf = 0;
+  };
+  const node = (x, y) => ({ c: Math.round((x - ox) / GAP), r: Math.round((y - oy) / GAP) });
+  const push = (c, r, t) => { trail.push({ x: ox + c * GAP, y: oy + r * GAP, t }); if (trail.length > MAX) trail.shift(); };
+  ft.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    const r = ft.getBoundingClientRect(), n = node(e.clientX - r.left, e.clientY - r.top), t = performance.now();
+    if (last && n.c === last.c && n.r === last.r) return;
+    if (!last) push(n.c, n.r, t);
+    else {
+      // Walk one dot at a time: across first, then down, so every segment is straight.
+      let { c, r: row } = last;
+      while (c !== n.c) { c += Math.sign(n.c - c); push(c, row, t); }
+      while (row !== n.r) { row += Math.sign(n.r - row); push(c, row, t); }
+    }
+    last = n;
+    if (!raf) raf = requestAnimationFrame(draw);
+  });
+  ft.addEventListener('pointerleave', () => { last = null; });
+  new ResizeObserver(size).observe(ft);
+})();
+</script>
+</body>
+</html>

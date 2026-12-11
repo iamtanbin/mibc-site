@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIBC Cloudflare usage</title>
+<style>
+:root{--bg:#f6f5f1;--card:#fff;--ink:#1d1d1b;--mut:#6b6a65;--ok:#2f7d4f;--warn:#b7791f;--bad:#c0392b;--bar:#2b5fd9;--line:#e4e2da}
+@media(prefers-color-scheme:dark){:root{--bg:#161614;--card:#201f1d;--ink:#eeece6;--mut:#9a988f;--line:#33322e;--bar:#6f94f2}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;padding:24px;max-width:980px;margin:auto}
+h1{font-size:22px;margin:0}.sub{color:var(--mut);margin:4px 0 20px}
+.verdict{border-radius:12px;padding:16px 18px;margin-bottom:20px;border:1px solid var(--line);background:var(--card);border-left:6px solid var(--ok)}
+.verdict b{font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:0 0 8px}
+.big{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}.of{color:var(--mut);font-size:13px}
+.meter{height:8px;background:var(--line);border-radius:4px;margin:8px 0 4px;overflow:hidden}.meter i{display:block;height:100%;background:var(--ok)}
+.meter.warn i{background:var(--warn)}.meter.bad i{background:var(--bad)}
+.chart{display:flex;align-items:flex-end;gap:6px;height:90px;margin-top:10px}
+.chart div{flex:1;background:var(--bar);border-radius:3px 3px 0 0;min-height:2px;position:relative}
+.chart div.hot{background:var(--warn)}
+.days{display:flex;gap:6px;font-size:10px;color:var(--mut)}.days span{flex:1;text-align:center}
+h3{margin:26px 0 8px;font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.note{color:var(--mut);font-size:13px}
+</style></head><body>
+<h1>MIBC Cloudflare usage</h1>
+<div class="sub">Live data, updated <b id="when"></b> · Cloudflare account tanbinislam35 (campaigns Worker + database). Free-plan limits reset daily at 00:00 UTC.</div>
+
+<div class="verdict" id="verdict"></div>
+
+<h3>Busiest day so far vs free-plan daily limits</h3>
+<div class="grid" id="peak"></div>
+
+<h3>Last 8 days</h3>
+<div class="grid" id="charts"></div>
+
+<h3>Free vs Pro: when to upgrade</h3>
+<div class="card"><table>
+<tr><th>Resource</th><th>Free limit</th><th>Upgrade when</th></tr>
+<tr><td>Worker requests</td><td>100,000 / day</td><td>Regularly above ~80,000 / day</td></tr>
+<tr><td>Database rows read</td><td>5,000,000 / day</td><td>Above ~4,000,000 / day (a big campaign day)</td></tr>
+<tr><td>Database rows written</td><td>100,000 / day</td><td>Above ~80,000 / day</td></tr>
+<tr><td>Database size</td><td>5 GB total</td><td>Above ~4 GB</td></tr>
+<tr><td>Email sends (Hostinger SMTP)</td><td>900 / 24 h</td><td>Not Cloudflare; a Hostinger limit</td></tr>
+</table>
+<p class="note">Hitting a limit makes requests fail until 00:00 UTC; nothing is charged automatically on Free. Pro ($5/month Workers Paid) lifts these to 10M requests and 25B rows read per month.</p></div>
+
+<h3>Not covered</h3>
+<p class="note">The main site Worker <code>mibc-recruitment</code> and its ticket database live in the other Cloudflare account (Iaevan008). This connection has no access to it, so its numbers are missing. To add it, connect that account or give me an API token with Analytics read. Static page views on the site are not metered on the free plan.</p>
+<p class="note">Refresh: ask Claude to "update the Cloudflare dashboard" and it re-pulls the numbers.</p>
+
+<script>
+let D;const L={req:100000,read:5000000,write:100000,db:5e9};
+const n=x=>x.toLocaleString(), pct=(v,l)=>v/l*100;
+function render(){
+document.getElementById('when').textContent=D.taken+" UTC, refreshes every 5 min";
+const pk={req:Math.max(...D.req),read:Math.max(...D.read),write:Math.max(...D.write)};
+const items=[["Worker requests",pk.req,L.req],["Rows read",pk.read,L.read],["Rows written",pk.write,L.write],["Database size",D.dbBytes,L.db,"MB"]];
+const worst=Math.max(...items.map(i=>pct(i[1],i[2])));
+const v=document.getElementById('verdict');
+const cls=worst>=80?'bad':worst>=50?'warn':'ok';
+v.style.borderLeftColor=`var(--${cls==='bad'?'bad':cls==='warn'?'warn':'ok'})`;
+v.innerHTML=worst>=80?"<b>Upgrade soon.</b> A limit was nearly reached."
+ :worst>=50?`<b>Stay on Free, but watch row reads.</b> Your biggest campaign day (27-28 Nov) used ${worst.toFixed(0)}% of the daily database-read limit. A campaign about twice that size would hit the cap.`
+ :"<b>Stay on Free.</b> Everything is well under the limits.";
+if(worst>=50&&worst<80)v.insertAdjacentHTML('beforeend',"<div class='note'>Rule of thumb: buy Pro ($5/mo) before a campaign larger than ~2x the last one, or when any bar below turns red. Today you are using almost nothing.</div>");
+document.getElementById('peak').innerHTML=items.map(([t,val,lim,u])=>{const p=pct(val,lim),c=p>=80?'bad':p>=50?'warn':'';
+ const shown=u?(val/1048576).toFixed(1)+" MB":n(val), ofs=u?"of 5 GB":"of "+n(lim)+" / day";
+ return `<div class="card"><h2>${t}</h2><div class="big">${shown}</div><div class="of">${ofs} · ${p<1?p.toFixed(2):p.toFixed(0)}%</div><div class="meter ${c}"><i style="width:${Math.max(p,1)}%"></i></div></div>`}).join('');
+function chart(t,arr,lim){const m=Math.max(...arr);return `<div class="card"><h2>${t}</h2><div class="of">peak ${n(m)} · limit ${n(lim)}/day</div><div class="chart">${arr.map((x,i)=>`<div class="${x/lim>.5?'hot':''}" style="height:${Math.max(x/Math.max(m,lim*.1)*100,2)}%" title="${D.days[i]}: ${n(x)}"></div>`).join('')}</div><div class="days">${D.days.map(d=>`<span>${d}</span>`).join('')}</div></div>`}
+document.getElementById('charts').innerHTML=chart("Worker requests",D.req,L.req)+chart("Database rows read",D.read,L.read)+chart("Database rows written",D.write,L.write);
+
+}
+const key=new URLSearchParams(location.search).get('key')||localStorage.getItem('dk')||'';
+async function load(){try{const r=await fetch('/api/usage?key='+encodeURIComponent(key));if(r.status===401){const k=prompt('Dashboard key');if(k){localStorage.setItem('dk',k);location.search='?key='+encodeURIComponent(k)}return}
+const j=await r.json();if(j.error)throw new Error(j.error);D=j;render();}catch(e){document.getElementById('verdict').innerHTML='<b>Could not load live data.</b> '+e.message}}
+load();setInterval(load,300000);
+</script></body></html>

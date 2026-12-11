@@ -1,0 +1,41 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  // Main site: the club website (site/) plus the organizer tools. Account: Tanbinislam35@gmail.com's Account.
+  "name": "mibc-site",
+  "main": "worker.mjs",
+  "account_id": "c56a37fca8b10eaf67f25e3c60bd0e7b",
+  "compatibility_date": "2026-10-29",
+  "workers_dev": true,
+  "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/tm/*", "/ticketmanagement", "/ticketmanagement/*", "/api/campaigns", "/api/campaigns/*", "/admin", "/admin/*", "/api/cases/*", "/api/support/*", "/case", "/case/*", "/casemanagement", "/casemanagement/*"],
+    "directory": "./out",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "mibc-site-db",
+      "database_id": "0678186a-af31-4ef6-a238-5b4b02a5c655",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "TICKET_IMAGES",
+      "id": "fbf021536b034a029029b07091ec7212"
+    }
+  ],
+  // Both Workers live in one account, so the site reaches the campaign backend directly.
+  "services": [
+    { "binding": "CAMPAIGN_SERVICE", "service": "mibc-site-campaigns" }
+  ],
+  "triggers": {
+    "crons": []
+  },
+  "vars": {
+    "SMTP_USER": "info@nsumibc.online",
+    "CAMPAIGN_API_ORIGIN": "https://mibc-site-campaigns.tanbinislam35.workers.dev"
+  }
+}

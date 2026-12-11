@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>About MIBC | NSU Marketing &amp; International Business Club</title>
+<meta name="description" content="About the Marketing and International Business Club of North South University: who we are, our story, what we stand for and how the club works.">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<link rel="stylesheet" href="a/lp.css">
+<link rel="stylesheet" href="a/site.css">
+<!-- About page for Concept 10. Same world: dark ground, club palette and fonts, crimson footer.
+     CONTENT SLOTS: history years, milestone details and the values copy are drafts for the club to confirm. Photographs are Wikimedia Commons stand-ins. -->
+<style>
+.sec.flush { padding-top: 0; }
+.sec { padding: clamp(6rem, 14vh, 9rem) var(--gutter); }
+.sec h2 { font-size: clamp(2.4rem, 4.6vw, 4.4rem); font-weight: 500; line-height: .98; max-width: 18ch; }
+.sec .lede { margin-top: 1.2rem; color: var(--text-2); font-size: 1.08rem; max-width: 56ch; }
+
+
+/* 1. Hero: the sentence carries the club's own faces */
+.hero { position: relative; display: grid; gap: clamp(1.4rem, 3vh, 2.2rem); padding: 7.6rem var(--gutter) clamp(4rem, 9vh, 6rem); }
+.hero-top { display: flex; justify-content: space-between; align-items: center; gap: 1.6rem; }
+.hero h1 { font-size: clamp(3.6rem, 11vw, 9.5rem); font-weight: 500; line-height: .9; }
+.hero h1 .serif { font-family: inherit; font-style: normal; font-weight: inherit; letter-spacing: inherit; color: var(--rose); }
+.say { font-size: clamp(1.6rem, 3.4vw, 3.1rem); line-height: 1.3; letter-spacing: -.03em; max-width: 26ch; color: var(--text-1); }
+.say .r { color: var(--rose); }
+.pill { display: inline-block; vertical-align: middle; height: .8em; width: 1.7em; margin: -.1em .06em 0; border-radius: 999px; overflow: hidden; translate: 0 -.04em; box-shadow: 0 0 0 2px var(--ink), 0 0 0 3px rgb(244 239 228 / .25); transition-property: width; transition-duration: .5s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.pill img { width: 100%; height: 100%; object-fit: cover; }
+.pill:hover { width: 2.6em; }
+.hero .row { display: flex; justify-content: space-between; align-items: end; gap: 1.4rem 2.4rem; flex-wrap: wrap; padding-top: 1.6rem; border-top: 1px solid var(--rule); }
+.hero .row p { max-width: 46ch; color: var(--text-2); font-size: 1.02rem; }
+.onpage { display: flex; gap: .4rem; flex-wrap: wrap; }
+.onpage a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: rgb(244 239 228 / .07); font-size: .9rem; color: var(--text-1); transition-property: background-color, color; transition-duration: .2s; }
+.onpage a:hover { background: var(--cream); color: var(--ink); }
+.badge { position: relative; flex: none; width: clamp(84px, 11vw, 150px); aspect-ratio: 1; color: var(--rose); }
+.badge svg { width: 100%; height: 100%; animation: spin 26s linear infinite; }
+.badge img { position: absolute; inset: 31%; width: 38%; height: auto; }
+@keyframes spin { to { rotate: 360deg; } }
+
+/* 2. Our story: words first, then a timeline that fills as you scroll */
+.story { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: start; }
+.story .txt p + p { margin-top: 1.1rem; }
+.story .txt p { color: var(--text-2); font-size: 1.05rem; max-width: 52ch; }
+.story .ph { position: relative; border-radius: 26px; overflow: hidden; aspect-ratio: 4 / 3; }
+.story .ph img { width: 100%; height: 100%; object-fit: cover; }
+.tl { position: relative; margin-top: clamp(4rem, 9vh, 6rem); display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.2rem; }
+.tl::before, .tl::after { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; border-radius: 2px; }
+.tl::before { background: rgb(244 239 228 / .14); }
+.tl::after { background: linear-gradient(90deg, var(--crimson), var(--rose)); transform-origin: left; transform: scaleX(var(--fill, 1)); }
+.ms { position: relative; padding-top: 2.6rem; }
+.ms::before { content: ""; position: absolute; top: 3px; left: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px rgb(244 239 228 / .3); transition-property: background-color, box-shadow, scale; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.ms.lit::before { background: var(--rose); box-shadow: 0 0 0 2px var(--rose), 0 0 0 7px rgb(240 163 163 / .18); scale: 1.1; }
+.ms .y { font: 600 1.7rem var(--grot); letter-spacing: -.03em; }
+.ms b { display: block; margin-top: .4rem; font-weight: 500; }
+.ms span { display: block; margin-top: .3rem; color: var(--mute); font-size: .88rem; max-width: 26ch; }
+
+/* 3. What we stand for: four tiles, each with a doodle that draws itself on hover */
+.vals { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-top: 3rem; }
+.val { --c: var(--ink-2); position: relative; display: flex; flex-direction: column; gap: 1rem; min-height: 320px; padding: 1.5rem; border-radius: 24px; background: var(--c); transition-property: background-color, translate; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.val:hover { translate: 0 -4px; }
+.val:nth-child(1):hover { --c: var(--crimson); }
+.val:nth-child(2):hover { --c: var(--wine-1); }
+.val:nth-child(3):hover { --c: var(--wine-2); }
+.val:nth-child(4):hover { --c: var(--wine-3); }
+.val svg { width: 72px; height: 72px; color: var(--rose); fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.val svg * { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.val:hover svg * { animation: draw .9s cubic-bezier(.65, 0, .35, 1) both; }
+.val:hover svg { color: var(--cream); }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.val h3 { margin-top: auto; font-size: 1.7rem; font-weight: 500; }
+.val p { color: var(--text-1); font-size: .94rem; }
+
+/* 4. Mission and vision */
+.mv { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.mv div { padding: clamp(1.8rem, 3vw, 2.6rem); border-radius: 26px; background: var(--ink-2); }
+.mv div:last-child { background: var(--cream); color: var(--ink); }
+.mv h3 { font-size: 1.15rem; font-weight: 600; color: var(--rose); margin-bottom: .9rem; }
+.mv div:last-child h3 { color: var(--crimson); }
+.mv p { font-size: clamp(1.4rem, 2.3vw, 2.1rem); line-height: 1.32; letter-spacing: -.03em; }
+
+/* 5. What we do: rows that open a photo when you hover or focus them */
+.do { margin-top: 2.6rem; border-top: 1px solid var(--rule); }
+.do a { position: relative; display: grid; grid-template-columns: 1fr 1.1fr auto 12rem; align-items: center; gap: 2rem; padding: 1.6rem .2rem; border-bottom: 1px solid var(--rule); transition-property: padding, background-color; transition-duration: .45s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.do a:hover, .do a:focus-visible { padding-inline: 1.2rem; background: var(--ink-2); }
+.do h3 { font-size: clamp(1.8rem, 3.2vw, 3rem); font-weight: 500; line-height: 1; transition-property: color; transition-duration: .3s; }
+.do a:hover h3, .do a:focus-visible h3 { color: var(--rose); }
+.do p { color: var(--text-2); max-width: 42ch; }
+.do .go { display: inline-flex; align-items: center; gap: .4rem; font-size: .9rem; font-weight: 600; color: var(--text-1); white-space: nowrap; }
+.do .go .ico { width: 16px; height: 16px; transition-property: translate; transition-duration: .3s; }
+.do a:hover .go, .do a:focus-visible .go { color: var(--rose); }
+.do a:hover .go .ico, .do a:focus-visible .go .ico { translate: 4px 0; }
+.do .ph { justify-self: end; width: 12rem; aspect-ratio: 16 / 10; border-radius: 14px; overflow: hidden; clip-path: inset(0 0 0 100% round 14px); transition-property: clip-path; transition-duration: .6s; transition-timing-function: cubic-bezier(.65, 0, .2, 1); }
+.do a:hover .ph, .do a:focus-visible .ph { clip-path: inset(0 0 0 0 round 14px); }
+.do .ph img { width: 100%; height: 100%; object-fit: cover; }
+
+/* 6. Next steps */
+.next { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.next a { position: relative; display: grid; gap: .6rem; padding: clamp(1.8rem, 3vw, 2.6rem); min-height: 260px; border-radius: 26px; background: var(--ink-2); overflow: hidden; isolation: isolate; transition-property: translate; transition-duration: .35s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.next a:hover { translate: 0 -3px; }
+.next a img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: .35; transition-property: opacity, scale; transition-duration: .7s; }
+.next a:hover img { opacity: .55; scale: 1.03; }
+.next a::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent, rgb(23 13 18 / .85)); }
+.next h3 { margin-top: auto; font-size: clamp(2rem, 3.4vw, 3.2rem); font-weight: 500; line-height: 1; }
+.next span { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; }
+.next .ico { transition-property: translate; transition-duration: .3s; }
+.next a:hover .ico { translate: 4px 0; }
+
+
+@media (max-width: 1100px) {
+  .top { position: fixed; background: rgb(23 13 18 / .97); padding-block: .8rem; }
+  .burger { display: flex; }
+  .top nav { display: none; }
+  .story { grid-template-columns: 1fr; }
+  .do a { grid-template-columns: 1fr 1fr auto; }
+  .do .ph { display: none; }
+  .vals { grid-template-columns: 1fr 1fr; }
+  .tl { grid-template-columns: 1fr; gap: 1.6rem; padding: 0 0 0 2.2rem; }
+  .tl::before, .tl::after { left: 8px; right: auto; top: 6px; bottom: 6px; width: 2px; height: auto; }
+  .tl::after { transform-origin: top; transform: scaleY(var(--fill, 1)); }
+  .ms { padding-top: 0; }
+  .ms::before { top: 6px; left: -2.2rem; }
+}
+@media (max-width: 700px) {
+  .do a { grid-template-columns: 1fr; gap: .6rem; }
+  .hero { padding-top: 6.4rem; }
+  .badge { width: 72px; }
+  .onpage a { min-height: 40px; padding: 0 .85rem; font-size: .84rem; }
+  .vals, .mv, .next { grid-template-columns: 1fr; }
+  .val { min-height: 230px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge svg { animation: none; }
+  .val:hover svg * { animation: none; }
+  .pill, .val, .do a, .do h3, .next a, .next a img, .next .ico, .do .go .ico, .ms::before { transition-duration: .01s; }
+  .val:hover, .next a:hover { translate: none; }
+  .next a:hover img { scale: none; }
+  .do a:hover, .do a:focus-visible { padding-inline: .2rem; }
+  .do .ph { transition: none; }
+  .sheet { transition-duration: .01s; }
+}
+</style>
+<link rel="stylesheet" href="a/nav-dd.css">
+</head>
+<body id="top">
+<script>document.documentElement.classList.add("js"); if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("is-capture");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="10-home.html" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <nav aria-label="Main"><a href="10-home.html">Home</a><a href="about.html" aria-current="page">About</a><a href="events.html">Events</a><div class="dd"><a href="people.html">People</a><div class="dd-menu"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i><span>Executive Body<small>The seven who lead</small></span></a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i><span>Senior Members<small>The honour roll</small></span></a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i><span>General Members<small>The whole community</small></span></a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+  <button class="burger press" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu"><a href="10-home.html">Home</a><a href="about.html" aria-current="page">About us</a><a href="events.html">Events</a><a href="people.html">People</a><div class="sheet-sub"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i>Executive Body</a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i>Sub Executives</a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i>Senior Members</a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i>General Members</a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i>Hall of Fame</a></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+
+<main id="main">
+  <section class="hero" aria-labelledby="h1">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="10-home.html">Home</a><svg class="ico" aria-hidden="true"><use href="#chev"/></svg><span aria-current="page">About us</span></nav>
+    <div class="hero-top">
+      <h1 id="h1">About <span class="serif">us.</span></h1>
+      <div class="badge" aria-hidden="true"><svg viewBox="0 0 200 200"><defs><path id="ring" d="M100 100m-78 0a78 78 0 1 1 156 0a78 78 0 1 1-156 0"/></defs><text font-family="Space Grotesk" font-size="15" font-weight="600" letter-spacing="4.2" fill="currentColor"><textPath href="#ring">NSU · MIBC · ENVISION BEYOND BORDERS ·</textPath></text></svg><img src="a/img/mibc-logo.webp" alt=""></div>
+    </div>
+    <p class="say">We are <span class="pill" style="--d:.2s"><img src="a/photos/photo-f52242649-500.jpg" alt=""></span> students who compete, <span class="pill" style="--d:.35s"><img src="a/photos/photo-f202761611-500.jpg" alt=""></span> learn from industry and <span class="pill" style="--d:.5s"><img src="a/photos/photo-f154281318-500.jpg" alt=""></span> <span class="r">run it all ourselves.</span></p>
+    <div class="row">
+      <p>The Marketing and International Business Club of North South University. Here is our story, what we stand for and what we do.</p>
+      <nav class="onpage" aria-label="On this page"><a href="#story">Our story</a><a href="#values">What we stand for</a><a href="#mission">Mission and vision</a><a href="#what">What we do</a></nav>
+    </div>
+  </section>
+
+  <section class="sec" id="story" aria-labelledby="st-h" style="padding-top:2rem">
+    <div class="story">
+      <div class="txt">
+        <h2 id="st-h">A club built on <span class="serif">real ideas.</span></h2>
+        <p class="lede">MIBC brings North South University students together to explore marketing and international business through competitions, workshops and conversations with industry professionals.</p>
+        <p style="margin-top:1.1rem">Over the years the club has grown four flagship events: MarXcellence, Innovade, Amelior and Intra-Ignite. Each one is planned and run by students, which means the team learns as much from running an event as anyone does from taking part.</p>
+      </div>
+      <div class="ph img-line"><img src="a/photos/photo-f31955593-960.jpg" alt="A full audience at an MIBC event" loading="lazy"></div>
+    </div>
+    <div class="tl" id="tl" data-assumed>
+      <div class="ms"><b>The club is founded</b><span>MIBC starts at North South University.</span></div>
+      <div class="ms"><b>First MarXcellence</b><span>The digital marketing case competition begins.</span></div>
+      <div class="ms"><b>Innovade launches</b><span>An international business competition joins the calendar.</span></div>
+      <div class="ms"><b>Amelior and Intra-Ignite</b><span>Industry sessions and an intra-NSU competition.</span></div>
+      <div class="ms"><p class="y">Today</p><b>Envision beyond borders</b><span>Four flagship events and a growing team.</span></div>
+    </div>
+  </section>
+
+  <section class="sec flush" id="values" aria-labelledby="v-h">
+    <h2 id="v-h">What we <span class="serif">stand for.</span></h2>
+    <p class="lede">Four ideas that shape every event, session and meeting.</p>
+    <div class="vals" data-assumed>
+      <div class="val"><svg viewBox="0 0 72 72" aria-hidden="true"><circle pathLength="1" cx="30" cy="30" r="17"/><path pathLength="1" d="M43 43 60 60"/><path pathLength="1" d="M30 22v8l6 4"/></svg><h3>Curiosity</h3><p>Ask why a brand wins, why a market moves, and keep asking.</p></div>
+      <div class="val"><svg viewBox="0 0 72 72" aria-hidden="true"><circle pathLength="1" cx="36" cy="36" r="24"/><path pathLength="1" d="M12 36h48M36 12c8 7 11 15 11 24s-3 17-11 24c-8-7-11-15-11-24s3-17 11-24z"/></svg><h3>Global thinking</h3><p>Look past borders: ideas, cases and people from everywhere.</p></div>
+      <div class="val"><svg viewBox="0 0 72 72" aria-hidden="true"><path pathLength="1" d="M14 56 30 40l8 8 20-24"/><path pathLength="1" d="M46 24h12v12"/></svg><h3>Learning by doing</h3><p>Compete, present and run real events instead of only reading about them.</p></div>
+      <div class="val"><svg viewBox="0 0 72 72" aria-hidden="true"><circle pathLength="1" cx="24" cy="26" r="8"/><circle pathLength="1" cx="48" cy="26" r="8"/><path pathLength="1" d="M10 56c2-10 8-15 14-15s12 5 14 15M34 56c2-10 8-15 14-15s12 5 14 15"/></svg><h3>Community</h3><p>Every event is a team effort, and every member has a part to play.</p></div>
+    </div>
+  </section>
+
+  <section class="sec flush" id="mission" aria-labelledby="m-h">
+    <h2 id="m-h" class="sr-only">Mission and vision</h2>
+    <div class="mv" data-assumed>
+      <div><h3>Our mission</h3><p>Give North South University students real stages to test marketing and business ideas before they graduate.</p></div>
+      <div><h3>Our vision</h3><p>Students who think beyond borders and are ready for the industry from day one.</p></div>
+    </div>
+  </section>
+
+  <section class="sec flush" id="what" aria-labelledby="w-h">
+    <h2 id="w-h">What we <span class="serif">do.</span></h2>
+    <p class="lede">Four kinds of work fill the club year.</p>
+    <div class="do">
+      <a href="events.html#marxcellence"><h3>Competitions</h3><p>National and intra-university case competitions, where teams take on real briefs in front of industry judges.</p><span class="go">Our competitions<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span><span class="ph img-line"><img src="a/photos/photo-f31955593-500.jpg" alt="" loading="lazy"></span></a>
+      <a href="events.html"><h3>Workshops</h3><p>Hands-on sessions on strategy, campaigns, sales and presenting.</p><span class="go">Events<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span><span class="ph img-line"><img src="a/photos/photo-f52242649-500.jpg" alt="" loading="lazy"></span></a>
+      <a href="events.html#amelior"><h3>Industry talks</h3><p>Professionals on campus, closing the gap between theory and what the industry expects.</p><span class="go">Amelior<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span><span class="ph img-line"><img src="a/photos/photo-f202761611-500.jpg" alt="" loading="lazy"></span></a>
+      <a href="people.html"><h3>Running events</h3><p>Members plan, design and run every event themselves, from the first brief to the final applause.</p><span class="go">Meet the team<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></span><span class="ph img-line"><img src="a/photos/photo-f125372511-500.jpg" alt="" loading="lazy"></span></a>
+    </div>
+  </section>
+
+  <section class="sec flush" id="next" aria-labelledby="n-h">
+    <h2 id="n-h" style="margin-bottom:2rem">Where to <span class="serif">next?</span></h2>
+    <div class="next">
+      <a href="people.html"><img src="a/photos/photo-f154281318-960.jpg" alt="" loading="lazy"><h3>Meet the people</h3><span>The team behind every event<svg class="ico"><use href="#arrow"/></svg></span></a>
+      <a href="events.html"><img src="a/photos/photo-f202377417-960.jpg" alt="" loading="lazy"><h3>See our events</h3><span>Four flagship events<svg class="ico"><use href="#arrow"/></svg></span></a>
+    </div>
+  </section>
+</main>
+
+<footer class="close" id="contact">
+  <div class="wrap">
+    <div class="close-row">
+      <h2 id="close-h">Follow the club <span class="serif">beyond borders.</span></h2>
+      <ul class="socials" aria-labelledby="close-h">
+        <li><a href="https://www.instagram.com/nsumibc/">Instagram<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.facebook.com/NSUMIBC">Facebook<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="mailto:info@nsumibc.online">Write to us<svg class="ico"><use href="#out"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="fmeta">
+      <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
+      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
+      <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#top">Back to top</a></div>
+      <div><h3>Newsletter</h3><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+    </div>
+  </div>
+  <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>
+  <p class="credits">Stand-in photographs via Wikimedia Commons (CC0, CC BY 4.0, CC BY-SA 3.0 and 4.0). History years and values copy are drafts for the club to confirm.</p>
+</footer>
+
+<script>
+(() => {
+  const burger = document.querySelector('.burger'), sheet = document.getElementById('sheet');
+  const setMenu = open => { burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); sheet.classList.toggle('open', open); document.documentElement.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+})();
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add('ready')));
+  setTimeout(() => document.body.classList.add('ready'), 120);
+
+  // Timeline fills as it crosses the screen; milestones light up as the line reaches them.
+  const tl = document.getElementById('tl'), ms = [...tl.querySelectorAll('.ms')];
+  const fill = () => { const r = tl.getBoundingClientRect(); const t = reduce ? 1 : Math.min(1, Math.max(0, (innerHeight * .85 - r.top) / (innerHeight * .45))); tl.style.setProperty('--fill', t.toFixed(3)); ms.forEach((m, i) => m.classList.toggle('lit', t >= i / (ms.length - 1) - .02)); };
+  let q = 0; addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; fill(); }); }, { passive: true }); fill();
+
+  // Footer wordmark rises into place.
+  const wm = document.getElementById('wordmark'), ft = document.getElementById('contact');
+  if (!reduce) { const rise = () => { const r = ft.getBoundingClientRect(); wm.style.setProperty('--w', Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height * .9))).toFixed(3)); }; let q2 = 0; addEventListener('scroll', () => { if (!q2) q2 = requestAnimationFrame(() => { q2 = 0; rise(); }); }, { passive: true }); rise(); }
+
+  document.getElementById('nf').addEventListener('submit', e => { e.preventDefault(); document.getElementById('nmsg').textContent = /^\S+@\S+\.\S+$/.test(document.getElementById('nm').value.trim()) ? 'Thanks. Sign-ups are not open yet, so nothing was saved. Follow us on Instagram for news.' : 'Enter an email like name@northsouth.edu.'; });
+})();
+</script>
+</body>
+</html>

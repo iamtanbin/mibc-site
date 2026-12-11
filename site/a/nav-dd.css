@@ -1,0 +1,27 @@
+/* People dropdown in the main menu (opens on hover or keyboard focus), and the People sub-links in the phone menu. */
+.top nav .dd { position: relative; display: flex; }
+.top nav .dd > a { display: inline-flex; align-items: center; gap: .45rem; }
+.top nav .dd > a::after { content: ""; width: 6px; height: 6px; margin-top: -3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; rotate: 45deg; opacity: .7; transition-property: rotate, margin; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.top nav .dd:hover > a::after, .top nav .dd:focus-within > a::after { rotate: 225deg; margin-top: 3px; }
+.dd-menu { position: absolute; top: 100%; left: 50%; z-index: 30; display: grid; gap: .15rem; width: 18.5rem; margin-top: .7rem; padding: .45rem; border-radius: 22px; background: rgb(23 13 18 / .94); backdrop-filter: blur(16px); box-shadow: 0 0 0 1px rgb(244 239 228 / .12), 0 30px 60px -20px rgb(0 0 0 / .8); opacity: 0; visibility: hidden; translate: -50% -6px; transition-property: opacity, translate, visibility; transition-duration: .28s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.dd-menu::before { content: ""; position: absolute; inset: -.8rem 0 auto; height: .8rem; } /* hover bridge across the gap */
+.dd:hover .dd-menu, .dd:focus-within .dd-menu { opacity: 1; visibility: visible; translate: -50% 0; }
+.top nav .dd-menu a { display: flex; align-items: center; gap: .8rem; padding: .7rem .85rem; border-radius: 15px; color: var(--cream); font-size: .92rem; font-weight: 600; letter-spacing: -.01em; }
+.top nav .dd-menu a:hover, .top nav .dd-menu a:focus-visible { background: color-mix(in oklab, var(--d) 14%, transparent); }
+.dd-menu i { flex: none; width: 34px; height: 34px; border-radius: 11px; background: color-mix(in oklab, var(--d) 20%, transparent); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--d) 45%, transparent); position: relative; transition-property: border-radius, background-color; transition-duration: .3s; }
+.dd-menu i::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--d); }
+.dd-menu a:hover i { border-radius: 50%; background: color-mix(in oklab, var(--d) 32%, transparent); }
+.dd-menu small { display: block; margin-top: .1rem; color: #b9aaa7; font-size: .78rem; font-weight: 500; }
+
+.sheet-sub { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; padding: .6rem 0 .8rem; border-bottom: 1px solid var(--rule); }
+.sheet .sheet-sub a { display: flex; align-items: center; gap: .55rem; min-height: 44px; padding: .4rem .7rem; border: 0; border-radius: 12px; background: rgb(244 239 228 / .05); font-size: .95rem; font-weight: 500; letter-spacing: 0; line-height: 1.2; }
+.sheet-sub i { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--d); }
+@media (prefers-reduced-motion: reduce) { .dd-menu { transition-duration: .01s; } }
+/* One header everywhere: the full menu shows from 960px up on every page (the burger only below that). */
+@media (min-width: 960px) and (max-width: 1100px) {
+  header.top > nav { display: flex; gap: .1rem; }
+  header.top > nav a { padding: .6rem .68rem; font-size: .84rem; }
+  header.top > .burger { display: none; }
+}
+/* An odd last People link spans both columns in the phone menu. */
+.sheet-sub a:last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -1,0 +1,33 @@
+/* Shared floor for the landing-page ideas: palette, browser surfaces, icons, focus, press. */
+:root {
+  --ink: #170d12; --ink-2: #20121a; --ink-3: #2a1820; --wine: #3a1220; --crimson: #a52c35; --hi: #c8404a;
+  --rose: #f0a3a3; --blush: #e8bdb8; --cream: #f4efe4; --mute: #b39fa4; --rule: rgb(244 239 228 / .12);
+  --text-1: #e2d6d3; --text-2: #cfc2bf; --wine-1: #49202d; --wine-2: #6b2a36; --wine-3: #8a2b37;
+  --amber: #fbe3dc;
+}
+html { color-scheme: dark; scrollbar-color: #4a2a35 var(--ink); }
+body { background: var(--ink); color: var(--cream); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--crimson); color: var(--cream); }
+::-webkit-scrollbar { width: 10px; } ::-webkit-scrollbar-track { background: var(--ink); } ::-webkit-scrollbar-thumb { background: #4a2a35; border-radius: 10px; border: 2px solid var(--ink); }
+:focus-visible { outline: 2px solid var(--rose); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { letter-spacing: -.04em; text-wrap: balance; }
+p { text-wrap: pretty; }
+input { caret-color: var(--rose); }
+input::placeholder { color: rgb(244 239 228 / .45); }
+a { text-underline-offset: .25em; }
+.ico { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.press { transition-property: scale, background-color, color, box-shadow; transition-duration: .2s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.press:active { scale: .96; }
+.num { font-variant-numeric: tabular-nums; }
+.img-line { outline: 1px solid oklch(1 0 0 / .1); outline-offset: -1px; }
+.serif { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.02em; }
+.toast { position: fixed; z-index: 200; left: 50%; bottom: 1.4rem; translate: -50% 12px; padding: .85rem 1.2rem; border-radius: 1rem; background: var(--cream); color: var(--ink); font-size: .9rem; box-shadow: 0 18px 40px rgb(0 0 0 / .45); opacity: 0; pointer-events: none; transition-property: opacity, translate; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.toast.on { opacity: 1; translate: -50% 0; }
+.concepts { bottom: max(4.6rem, env(safe-area-inset-bottom)); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; } }
+/* Logos keep their proportions wherever a height is set. */
+.bar img, .rail img { width: auto; }
+html.is-capture .concepts { display: none; }
+/* One italic-serif word lives in the hero only; section headings stay roman and carry emphasis in colour. */
+h2 .serif { font-family: inherit; font-style: normal; letter-spacing: inherit; font-weight: inherit; color: var(--rose); }
+input::placeholder, textarea::placeholder { color: rgb(244 239 228 / .62); }

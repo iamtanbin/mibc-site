@@ -1,0 +1,15 @@
+node_modules/
+.next/
+out/
+.DS_Store
+*.tsbuildinfo
+.impeccable/review/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+
+# Ticketing: attendee lists, QR tickets, templates and organizer logins stay local.
+tickets/
+*.attendees.csv

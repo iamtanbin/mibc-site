@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Events | NSU MIBC</title>
+<meta name="description" content="The four flagship events of the Marketing and International Business Club, North South University: MarXcellence, Innovade, Amelior and Intra-Ignite, what each one focuses on and who it is for.">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<link rel="stylesheet" href="a/lp.css">
+<!-- Events page for Concept 10. The opening scene is the globe from Concept 5, rebuilt as a story:
+     problems come, they crack us apart, the event still runs, and MIBC keeps growing.
+     CONTENT SLOTS: editions and winners are placeholders. Photographs are Wikimedia Commons stand-ins. -->
+<style>
+html { scroll-padding-top: 8rem; }
+.grot { font-family: var(--grot); }
+.btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 50px; padding: 0 1.35rem; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: .95rem; }
+.lnk { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(244 239 228 / .35); text-decoration-thickness: 1px; transition-property: color, text-decoration-color; transition-duration: .2s; }
+.lnk .ico { transition-property: translate; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+
+/* Header, shared with the home and About pages. It hides on the way down and returns on the way up. */
+.top { position: fixed; z-index: 30; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 1.2rem var(--gutter); transition-property: translate, background-color, padding; transition-duration: .5s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.top.hide { translate: 0 -110%; }
+.top.solid { background: rgb(23 13 18 / .97); }
+.top .logo { height: 38px; width: auto; }
+.top nav { display: flex; gap: .3rem; padding: .3rem; border-radius: 999px; background: rgb(23 13 18 / .72); box-shadow: 0 0 0 1px rgb(244 239 228 / .1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.top nav a { padding: .65rem 1rem; border-radius: 999px; font-size: .88rem; color: #e2d6d3; transition-property: background-color, color; transition-duration: .2s; }
+.top nav a[aria-current] { background: var(--cream); color: var(--ink); }
+/* Phone and tablet menu */
+.burger { display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px; width: 46px; height: 46px; border-radius: 50%; background: rgb(23 13 18 / .7); box-shadow: 0 0 0 1px rgb(244 239 228 / .16); }
+.burger span { display: block; width: 18px; height: 1.5px; background: var(--cream); transition-property: transform; transition-duration: .35s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.burger[aria-expanded="true"] span:first-child { transform: translateY(3.25px) rotate(45deg); }
+.burger[aria-expanded="true"] span:last-child { transform: translateY(-3.25px) rotate(-45deg); }
+.sheet { position: fixed; inset: 0; z-index: 25; display: flex; flex-direction: column; justify-content: center; gap: .2rem; padding: 6rem 7vw 3rem; background: var(--ink); clip-path: inset(0 0 100% 0); visibility: hidden; transition-property: clip-path, visibility; transition-duration: .6s; transition-timing-function: cubic-bezier(.76, 0, .24, 1); }
+.sheet.open { clip-path: inset(0); visibility: visible; }
+.sheet a { font-size: clamp(2.2rem, 10vw, 3.4rem); font-weight: 500; letter-spacing: -.04em; line-height: 1.1; padding-block: .35rem; border-bottom: 1px solid var(--rule); }
+.sheet a[aria-current] { color: var(--rose); }
+
+/* 1. The story scene: the globe holds, cracks, breaks, comes back and grows. */
+.story { position: relative; height: 380vh; }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; padding: 5.6rem var(--gutter) 4.4rem; }
+#globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+.vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 80% at 66% 50%, transparent 40%, var(--ink) 92%); }
+/* All captions share one grid cell, so the box is always as tall as the longest one. */
+.caps { position: relative; z-index: 2; display: grid; }
+.cap { grid-area: 1 / 1; align-self: start; opacity: 0; translate: 0 18px; transition-property: opacity, translate; transition-duration: .6s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); pointer-events: none; }
+.cap:not(.on) { transition-duration: .22s; translate: 0 -12px; }
+.cap.on { opacity: 1; translate: 0 0; pointer-events: auto; transition-delay: .2s; }
+.concepts { transition: opacity .25s, translate .25s; }
+.concepts.away { opacity: 0; translate: 0 12px; pointer-events: none; }
+.cap h1, .cap h2 { font-size: clamp(2.8rem, 5.6vw, 5.6rem); font-weight: 500; line-height: .94; }
+.cap h1 .serif { color: var(--rose); }
+.cap h2 em { font-family: inherit; font-style: normal; letter-spacing: inherit; color: var(--rose); }
+.cap p { margin-top: 1.3rem; max-width: 40ch; color: #d6c9c6; font-size: 1.08rem; }
+.cap .crack-word { color: #f0a3a3; }
+.cap .skip-ev { margin-top: 1rem; }
+.acts { position: absolute; z-index: 2; left: var(--gutter); bottom: max(1.6rem, env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 1.2rem; }
+.acts ol { list-style: none; display: flex; gap: .4rem; }
+.acts li { width: 34px; height: 3px; border-radius: 3px; background: rgb(244 239 228 / .16); overflow: hidden; }
+.acts li i { display: block; height: 100%; background: var(--rose); transform-origin: left; scale: var(--f, 0) 1; }
+.acts span { font-size: .8rem; color: var(--mute); }
+
+/* 2. Event chooser. It sits under the header while the header is showing. */
+.chooser { position: sticky; top: 0; z-index: 20; display: flex; justify-content: center; padding: .7rem var(--gutter); background: rgb(23 13 18 / .97); box-shadow: 0 1px 0 var(--rule); transition-property: top; transition-duration: .5s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.hdr .chooser { top: var(--hh, 0px); }
+.chooser nav { display: flex; gap: .3rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+.chooser nav::-webkit-scrollbar { display: none; }
+.chooser a { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 1.05rem; border-radius: 999px; font-size: .9rem; color: #e2d6d3; white-space: nowrap; transition-property: background-color, color; transition-duration: .2s; }
+.chooser a i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.chooser a[aria-current="true"] { background: var(--cream); color: var(--ink); }
+
+/* 3. Event chapters */
+.ev { --c: #a62831; --hl: #f0a3a3; padding: clamp(5rem, 12vh, 8rem) var(--gutter); display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2.4rem, 5vw, 5rem); align-items: center; }
+.ev + .ev { border-top: 1px solid var(--rule); }
+.ev:nth-of-type(even) .media { order: -1; }
+.ev[data-c="2"] { --c: #6b2a3d; --hl: #e8bdb8; }
+.ev[data-c="3"] { --c: #e5b6b5; --hl: #e5b6b5; }
+.ev[data-c="4"] { --c: #ef6a72; --hl: #fbe3dc; }
+.ev .hd { display: flex; align-items: center; gap: .6rem 1rem; flex-wrap: wrap; }
+.ev .no { font: 600 .95rem var(--grot); color: var(--hl); }
+.ev .tag { padding: .4rem .8rem; border-radius: 999px; background: color-mix(in oklab, var(--c) 30%, transparent); color: var(--cream); font-size: .8rem; font-weight: 600; }
+.ev h2 { margin-top: 1.2rem; font-size: clamp(2.7rem, 6.4vw, 6rem); font-weight: 500; line-height: .9; letter-spacing: -.045em; overflow-wrap: anywhere; }
+.ev .focus { margin-top: 1.6rem; font-size: clamp(1.25rem, 2vw, 1.75rem); line-height: 1.3; letter-spacing: -.02em; max-width: 30ch; }
+.ev .focus b { font-weight: 500; color: var(--hl); }
+.ev .body { margin-top: 1rem; color: #cfc2bf; max-width: 56ch; }
+.facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.4rem; margin-top: 2.2rem; }
+.facts div { padding-top: .9rem; border-top: 2px solid var(--c); }
+.facts small { display: block; font-size: .85rem; font-weight: 600; color: var(--mute); }
+.facts b { display: block; margin-top: .4rem; font-weight: 500; font-size: 1rem; line-height: 1.35; }
+.steps { list-style: none; counter-reset: s; display: grid; gap: .7rem; margin-top: 2rem; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 2.2rem 1fr; gap: .8rem; align-items: start; }
+.steps li::before { content: counter(s); display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border-radius: 50%; background: color-mix(in oklab, var(--c) 34%, transparent); font: 600 .85rem var(--grot); }
+.steps b { display: block; font-weight: 500; }
+.steps span { color: var(--mute); font-size: .92rem; }
+.ev .row { display: flex; gap: .4rem 1.6rem; align-items: center; flex-wrap: wrap; margin-top: 2rem; }
+.ev .soon { color: var(--mute); font-size: .88rem; }
+.media { position: relative; margin: 0 14px 14px 0; }
+.media .ph { aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: var(--c); }
+.media .ph img { width: 100%; height: 100%; object-fit: cover; transition-property: scale; transition-duration: 1.2s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.media .logo { position: absolute; left: 1.2rem; bottom: 1.2rem; height: 64px; width: auto; max-width: 70%; padding: .7rem 1rem; border-radius: 14px; background: #f4efe4; box-shadow: 0 14px 30px rgb(0 0 0 / .35); }
+.media .logo.dark { background: var(--ink); }
+.media::before { content: ""; position: absolute; inset: 14px -14px -14px 14px; z-index: -1; border-radius: 26px; background: var(--c); opacity: .55; }
+
+/* Footer, shared with the home page */
+.close { position: relative; background: var(--crimson); color: var(--cream); padding-top: clamp(5rem, 12vh, 8rem); overflow: hidden; }
+.close-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 3rem; align-items: end; }
+.close h2 { font-size: clamp(2.8rem, 6.2vw, 6rem); font-weight: 500; line-height: .94; }
+.close h2 .serif { color: #fbe3dc; }
+.socials { list-style: none; border-top: 1px solid rgb(244 239 228 / .35); }
+.socials a { display: flex; justify-content: space-between; align-items: center; min-height: 56px; border-bottom: 1px solid rgb(244 239 228 / .35); font-weight: 500; transition-property: padding; transition-duration: .5s; }
+.socials .ico { width: 18px; height: 18px; }
+.fmeta { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin-top: clamp(3.6rem, 8vh, 5rem); font-size: .92rem; }
+.fmeta h3 { font-size: .95rem; font-weight: 600; color: rgb(244 239 228 / .94); margin-bottom: .6rem; }
+.fmeta a { display: block; width: fit-content; padding-block: .55rem; }
+.fmeta form { display: flex; gap: .4rem; }
+.fmeta input { flex: 1; min-width: 0; min-height: 46px; padding: 0 1rem; border-radius: 999px; border: 1px solid rgb(244 239 228 / .5); background: rgb(23 13 18 / .18); color: var(--cream); font: inherit; font-size: max(16px, 1em); }
+.fmeta input::placeholder { color: rgb(244 239 228 / .75); }
+.fmeta input:focus { outline: none; border-color: var(--cream); }
+.fmeta .btn { min-height: 46px; padding: 0 1.1rem; }
+.fmeta .msg { min-height: 1.3em; margin-top: .5rem; font-size: .84rem; }
+.wordmark { display: block; margin-top: 2.4rem; font: 600 34vw/.74 var(--grot); letter-spacing: -.04em; white-space: nowrap; text-align: center; color: var(--cream); translate: 0 calc((1 - var(--w, 1)) * 30%); }
+.wordmark .wm-b { margin-left: .06em; }
+.credits { padding: 1.1rem var(--gutter) max(6rem, calc(4.6rem + env(safe-area-inset-bottom))); font-size: .76rem; color: rgb(244 239 228 / .92); }
+
+/* Hover effects only where there is a real pointer, so they never stick after a tap. */
+@media (hover: hover) {
+  .btn:hover { background: #fff; }
+  .lnk:hover { color: var(--rose); text-decoration-color: var(--rose); }
+  .lnk:hover .ico { translate: 3px 0; }
+  .top nav a:not([aria-current]):hover { background: rgb(244 239 228 / .08); color: var(--cream); }
+  .chooser a:not([aria-current="true"]):hover { background: rgb(244 239 228 / .07); }
+  .media:hover .ph img { scale: 1.03; }
+  .socials a:hover { padding-inline: .6rem; }
+  .fmeta a:hover { text-decoration: underline; text-underline-offset: .25em; }
+}
+
+@media (max-width: 1100px) {
+  .top nav { display: none; }
+  .burger { display: flex; }
+  .top { background: rgb(23 13 18 / .97); padding-block: .7rem; }
+  .ev { grid-template-columns: minmax(0, 1fr); }
+  .ev:nth-of-type(even) .media { order: 0; }
+  .media .ph { aspect-ratio: 16 / 11; }
+  .close-row { grid-template-columns: 1fr; }
+  .fmeta { grid-template-columns: 1fr 1fr; }
+}
+/* Portrait screens (phones and upright tablets): the globe sits on top and the story reads below it. */
+@media (max-width: 600px), (max-aspect-ratio: 1/1) {
+  .story { height: 340vh; }
+  .stage { grid-template-columns: minmax(0, 1fr); align-items: end; padding-bottom: 4.6rem; }
+  .vign { background: linear-gradient(180deg, transparent 34%, rgb(23 13 18 / .9) 62%, var(--ink) 80%); }
+  .cap h1, .cap h2 { font-size: clamp(2.3rem, 8.4vw, 4.4rem); }
+  .cap p { font-size: clamp(.95rem, 2.4vw, 1.1rem); margin-top: 1rem; }
+}
+/* Phones turned sideways: keep the side-by-side layout but fit it into a short screen. */
+@media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+  .stage { padding: 4.4rem var(--gutter) 2.8rem; }
+  .cap h1, .cap h2 { font-size: clamp(1.7rem, 4.6vw, 2.6rem); }
+  .cap p { font-size: .9rem; line-height: 1.45; margin-top: .6rem; }
+  .acts { bottom: .9rem; }
+  .acts span { display: none; }
+}
+@media (max-width: 760px) {
+  .chooser { justify-content: flex-start; padding-inline: 0; }
+  .chooser nav { padding-inline: var(--gutter); scroll-padding-inline: var(--gutter); }
+  .facts { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+  .fmeta { grid-template-columns: 1fr; gap: 1.6rem; }
+  .media .logo { height: 52px; left: .9rem; bottom: .9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .story { height: auto; }
+  .stage { position: relative; height: auto; min-height: 0; grid-template-columns: 1fr 1fr; padding-block: 7rem 4rem; }
+  #globe { position: relative; height: 480px; grid-column: 2; grid-row: 1; }
+  .caps { gap: 2rem; }
+  .cap { grid-area: auto; opacity: 1; translate: none; }
+  .cap h2 { font-size: 1.8rem; }
+  .acts { display: none; }
+}
+@media (prefers-reduced-motion: reduce) and (max-width: 760px) {
+  .stage { grid-template-columns: 1fr; }
+  #globe { grid-column: 1; height: 360px; }
+}
+</style>
+<link rel="stylesheet" href="a/nav-dd.css">
+</head>
+<body>
+<script>if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("is-capture");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top">
+  <a href="10-home.html" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <nav aria-label="Main"><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html" aria-current="page">Events</a><div class="dd"><a href="people.html">People</a><div class="dd-menu"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i><span>Executive Body<small>The seven who lead</small></span></a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i><span>Senior Members<small>The honour roll</small></span></a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i><span>General Members<small>The whole community</small></span></a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+  <button class="burger press" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu"><a href="10-home.html">Home</a><a href="about.html">About us</a><a href="events.html" aria-current="page">Events</a><a href="people.html">People</a><div class="sheet-sub"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i>Executive Body</a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i>Sub Executives</a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i>Senior Members</a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i>General Members</a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i>Hall of Fame</a></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="#contact">Contact</a></nav>
+
+<main id="main">
+  <section class="story" id="story" aria-labelledby="h1">
+    <div class="stage" id="stage">
+      <canvas id="globe" aria-hidden="true"></canvas>
+      <div class="vign" aria-hidden="true"></div>
+      <div class="caps" id="caps">
+        <div class="cap on"><h1 id="h1">Four stages. <span class="serif">One club.</span></h1><p>MarXcellence, Innovade, Amelior and Intra-Ignite: the four flagship events of the Marketing and International Business Club, each orbiting the same idea.</p><a class="lnk skip-ev" href="#marxcellence">Skip to the four events<svg class="ico"><use href="#arrow"/></svg></a></div>
+        <div class="cap"><h2>Problems <span class="crack-word">come.</span></h2><p>Every season brings them: deadlines that slip, budgets that shrink, plans that fall through days before an event.</p></div>
+        <div class="cap"><h2>Some of them <span class="crack-word">break us apart.</span></h2><p>They put cracks between people who work together every day. For a while, the pieces drift.</p></div>
+        <div class="cap"><h2>But the event <em>still runs.</em></h2><p>Teams pull back together, the stage is set and the doors open on time. The work holds.</p></div>
+        <div class="cap"><h2>And MIBC <em>keeps growing.</em></h2><p>Every event that survives its problems leaves the club a little bigger and a little stronger than before. Here are the four that do it every year.</p></div>
+      </div>
+      <div class="acts" aria-hidden="true"><ol id="acts"><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li><li><i></i></li></ol><span>Scroll the story</span></div>
+    </div>
+  </section>
+
+  <div class="chooser"><nav aria-label="The four events" id="chooser">
+    <a href="#marxcellence" style="--c:#c8404a" aria-current="true"><i></i>MarXcellence</a>
+    <a href="#innovade" style="--c:#b5596b"><i></i>Innovade</a>
+    <a href="#amelior" style="--c:#e5b6b5"><i></i>Amelior</a>
+    <a href="#intra-ignite" style="--c:#ef6a72"><i></i>Intra-Ignite</a>
+  </nav></div>
+
+  <section class="ev" id="marxcellence" data-c="1" aria-labelledby="ev1">
+    <div>
+      <div class="hd"><span class="no">01</span><span class="tag">Digital marketing</span><span class="tag">Case competition</span></div>
+      <h2 id="ev1">MarXcellence</h2>
+      <p class="focus">Main focus: <b>digital marketing strategy built on a real brand brief.</b></p>
+      <p class="body">The nation’s premier and largest international business case competition, run by MIBC. University teams take on a real brand problem and answer it with a digital campaign, then defend it in front of people who do this work for a living.</p>
+      <div class="facts"><div><small>Format</small><b>Team case competition</b></div><div><small>Who it’s for</small><b>University student teams</b></div><div><small>You leave with</small><b>A pitched campaign and judge feedback</b></div></div>
+      <ol class="steps"><li><span><b>Read the audience</b><span>Study the brand’s customers and find the insight the campaign rests on.</span></span></li><li><span><b>Build the campaign</b><span>Turn the insight into a plan: channels, content and budget.</span></span></li><li><span><b>Pitch it</b><span>Present to industry judges and answer their questions.</span></span></li></ol>
+      <div class="row"><a class="btn press" href="event-marxcellence.html">Explore MarXcellence<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="#newsletter">Get updates<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <figure class="media"><div class="ph img-line"><img src="a/photos/photo-f154281318-960.jpg" srcset="a/photos/photo-f154281318-500.jpg 500w, a/photos/photo-f154281318-960.jpg 960w" sizes="(max-width: 1100px) 88vw, 42vw" alt="Student teams with their prizes at a competition" loading="lazy" decoding="async"></div><img class="logo dark" src="a/img/marxcellence-480.webp" alt="MarXcellence logo" loading="lazy" decoding="async"></figure>
+  </section>
+
+  <section class="ev" id="innovade" data-c="2" aria-labelledby="ev2">
+    <div>
+      <div class="hd"><span class="no">02</span><span class="tag">International business</span><span class="tag">Case competition</span></div>
+      <h2 id="ev2">Innovade</h2>
+      <p class="focus">Main focus: <b>how businesses grow across borders.</b></p>
+      <p class="body">The country’s inaugural international enterprise-focused business competition. Teams work through international business cases with strategic analysis and presentations, with workshops along the way.</p>
+      <div class="facts"><div><small>Format</small><b>Cases, presentations and workshops</b></div><div><small>Who it’s for</small><b>University student teams</b></div><div><small>You leave with</small><b>Practice in cross-border strategy</b></div></div>
+      <ol class="steps"><li><span><b>Analyse the market</b><span>Break down an international business case and its context.</span></span></li><li><span><b>Shape the strategy</b><span>Decide how the enterprise should enter, grow or compete abroad.</span></span></li><li><span><b>Present and defend</b><span>Make the case to judges, sharpened by the workshops.</span></span></li></ol>
+      <div class="row"><a class="btn press" href="event-innovade.html">Explore Innovade<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="#newsletter">Get updates<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <figure class="media"><div class="ph img-line"><img src="a/photos/photo-f202377417-960.jpg" srcset="a/photos/photo-f202377417-500.jpg 500w, a/photos/photo-f202377417-960.jpg 960w" sizes="(max-width: 1100px) 88vw, 42vw" alt="Speakers and attendees in a conference room" loading="lazy" decoding="async"></div><img class="logo" src="a/img/innovade-480.webp" alt="Innovade logo" loading="lazy" decoding="async"></figure>
+  </section>
+
+  <section class="ev" id="amelior" data-c="3" aria-labelledby="ev3">
+    <div>
+      <div class="hd"><span class="no">03</span><span class="tag">Industry insights</span><span class="tag">Session series</span></div>
+      <h2 id="ev3">Amelior</h2>
+      <p class="focus">Main focus: <b>closing the gap between the classroom and industry.</b></p>
+      <p class="body">Expert-led sessions that bridge academic theory and industry expectations. Amelior has covered corporate grooming and career skills, and its 2025 edition focused on sales.</p>
+      <div class="facts"><div><small>Format</small><b>Expert-led sessions</b></div><div><small>Who it’s for</small><b>North South University students</b></div><div><small>You leave with</small><b>Skills employers expect</b></div></div>
+      <ol class="steps"><li><span><b>Learn from practitioners</b><span>Professionals share how the work is really done.</span></span></li><li><span><b>Practise the skill</b><span>From presenting yourself to selling an idea.</span></span></li><li><span><b>Ask the room</b><span>Bring your questions straight to the people in the industry.</span></span></li></ol>
+      <div class="row"><a class="btn press" href="event-amelior.html">Explore Amelior<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="#newsletter">Get updates<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <figure class="media"><div class="ph img-line"><img src="a/photos/photo-f202761611-960.jpg" srcset="a/photos/photo-f202761611-500.jpg 500w, a/photos/photo-f202761611-960.jpg 960w" sizes="(max-width: 1100px) 88vw, 42vw" alt="A speaker in an on-stage conversation" loading="lazy" decoding="async"></div><img class="logo" src="a/img/amelior-480.webp" alt="Amelior logo" loading="lazy" decoding="async"></figure>
+  </section>
+
+  <section class="ev" id="intra-ignite" data-c="4" aria-labelledby="ev4">
+    <div>
+      <div class="hd"><span class="no">04</span><span class="tag">Intra-NSU</span><span class="tag">Marketing competition</span></div>
+      <h2 id="ev4">Intra-Ignite</h2>
+      <p class="focus">Main focus: <b>a first competition stage inside North South University.</b></p>
+      <p class="body">An intra-university marketing competition for NSU undergraduates that fosters a culture of innovation and creative enterprise on campus. For many students it is the first time they pitch an idea to judges.</p>
+      <div class="facts"><div><small>Format</small><b>Intra-university competition</b></div><div><small>Who it’s for</small><b>NSU undergraduates</b></div><div><small>You leave with</small><b>Your first pitch on a real stage</b></div></div>
+      <ol class="steps"><li><span><b>Form a team</b><span>Bring together classmates with different strengths.</span></span></li><li><span><b>Spark the idea</b><span>Find a creative marketing answer to the brief.</span></span></li><li><span><b>Take the stage</b><span>Pitch it and learn what judges look for.</span></span></li></ol>
+      <div class="row"><a class="btn press" href="event-intra-ignite.html">Explore Intra-Ignite<svg class="ico"><use href="#arrow"/></svg></a><a class="lnk" href="#newsletter">Get updates<svg class="ico"><use href="#arrow"/></svg></a></div>
+    </div>
+    <figure class="media"><div class="ph img-line"><img src="a/photos/photo-f125372511-960.jpg" srcset="a/photos/photo-f125372511-500.jpg 500w, a/photos/photo-f125372511-960.jpg 960w" sizes="(max-width: 1100px) 88vw, 42vw" alt="Students working together in teams" loading="lazy" decoding="async"></div><img class="logo" src="a/img/intra-ignite-480.webp" alt="Intra-Ignite logo" loading="lazy" decoding="async"></figure>
+  </section>
+</main>
+
+<footer class="close" id="contact">
+  <div class="wrap">
+    <div class="close-row">
+      <h2 id="close-h">Follow the club <span class="serif">beyond borders.</span></h2>
+      <ul class="socials" aria-labelledby="close-h">
+        <li><a href="https://www.instagram.com/nsumibc/">Instagram<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.facebook.com/NSUMIBC">Facebook<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="mailto:info@nsumibc.online">Write to us<svg class="ico"><use href="#out"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="fmeta">
+      <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
+      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
+      <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
+      <div id="newsletter"><h3>Newsletter</h3><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+    </div>
+  </div>
+  <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>
+  <p class="credits">Stand-in photographs via Wikimedia Commons (CC0, CC BY 4.0, CC BY-SA 3.0 and 4.0). Editions and winners are still to come from the club.</p>
+</footer>
+<nav class="concepts" aria-label="Pages"><span>Page</span><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html" aria-current="page">Events</a></nav>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const portraitMQ = matchMedia('(max-width: 600px), (max-aspect-ratio: 1/1)');
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const sm = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+  const $ = id => document.getElementById(id);
+
+  // ---------- The globe story ----------
+  const cv = $('globe'), ctx = cv.getContext('2d'), story = $('story'), stage = $('stage');
+  // Fewer points on phones and low-power devices keeps every frame cheap.
+  const phone = Math.min(screen.width, screen.height) < 600, weak = (navigator.hardwareConcurrency || 8) <= 4;
+  const N = phone ? 1500 : weak ? 2200 : 3000, N2 = Math.round(N * .42);
+  const DPR_MAX = phone || weak ? 1.75 : 2;
+  let W = 0, H = 0, DPR = 1, portrait = portraitMQ.matches;
+
+  // A seeded random so the crack pattern is the same on every visit.
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const fib = (n, i) => { const y = 1 - (i / (n - 1)) * 2, r = Math.sqrt(1 - y * y), t = Math.PI * (3 - Math.sqrt(5)) * i; return [Math.cos(t) * r, y, Math.sin(t) * r]; };
+
+  // Shards: the sphere is split into regions around 11 seeds; points near a border glow as cracks.
+  const K = 11, seeds = [];
+  for (let k = 0; k < K; k++) { const u = rnd() * 2 - 1, a = rnd() * Math.PI * 2, r = Math.sqrt(1 - u * u); seeds.push([Math.cos(a) * r, u, Math.sin(a) * r, rnd() - .5, rnd() - .5]); }
+  // Points live in flat typed arrays: position, shard drift, edge glow.
+  const PX = new Float32Array(N), PY = new Float32Array(N), PZ = new Float32Array(N), DX = new Float32Array(N), DY = new Float32Array(N), DZ = new Float32Array(N), EX = new Float32Array(N), EY = new Float32Array(N), EDGE = new Float32Array(N);
+  for (let i = 0; i < N; i++) {
+    const v = fib(N, i); let b1 = -2, b2 = -2, s1 = 0;
+    for (let k = 0; k < K; k++) { const s = seeds[k], d = v[0] * s[0] + v[1] * s[1] + v[2] * s[2]; if (d > b1) { b2 = b1; b1 = d; s1 = k; } else if (d > b2) b2 = d; }
+    const s = seeds[s1], f = .36 + rnd() * .05;
+    PX[i] = v[0]; PY[i] = v[1]; PZ[i] = v[2];
+    DX[i] = s[0] * f; DY[i] = s[1] * f; DZ[i] = s[2] * f;
+    EX[i] = s[3] * .12; EY[i] = s[4] * .12;
+    EDGE[i] = clamp(1 - (b1 - b2) / .028);
+  }
+
+  // Fault lines: jagged polylines along the great circles where two shards meet.
+  const cracks = [];
+  for (let a = 0; a < K; a++) for (let b = a + 1; b < K; b++) {
+    const A = seeds[a], B = seeds[b];
+    let n = [A[0] - B[0], A[1] - B[1], A[2] - B[2]]; const nl = Math.hypot(...n); n = n.map(x => x / nl);
+    const u = Math.abs(n[1]) < .9 ? [0, 1, 0] : [1, 0, 0];
+    let e1 = [u[1] * n[2] - u[2] * n[1], u[2] * n[0] - u[0] * n[2], u[0] * n[1] - u[1] * n[0]]; const l1 = Math.hypot(...e1); e1 = e1.map(x => x / l1);
+    const e2 = [n[1] * e1[2] - n[2] * e1[1], n[2] * e1[0] - n[0] * e1[2], n[0] * e1[1] - n[1] * e1[0]];
+    let line = [];
+    const flush = () => { if (line.length > 3) cracks.push({ pts: Float32Array.from(line.flat()), len: line.length, born: rnd() * .6 }); line = []; };
+    for (let t = 0; t <= 360; t++) {
+      const ang = t / 360 * Math.PI * 2, c = Math.cos(ang), sn = Math.sin(ang);
+      const jag = (Math.sin(t * .23 + a * 3.1) * .55 + Math.sin(t * .61 + b * 1.7) * .3 + Math.sin(t * 1.37 + a + b) * .15) * .03 + (Math.sin(t * 9.7 + a) * Math.sin(t * 3.1 + b)) * .006;
+      const v = [e1[0] * c + e2[0] * sn + n[0] * jag, e1[1] * c + e2[1] * sn + n[1] * jag, e1[2] * c + e2[2] * sn + n[2] * jag];
+      const vl = Math.hypot(...v); v[0] /= vl; v[1] /= vl; v[2] /= vl;
+      const da = v[0] * A[0] + v[1] * A[1] + v[2] * A[2], db = v[0] * B[0] + v[1] * B[1] + v[2] * B[2], lim = Math.min(da, db) - .002;
+      let border = true;
+      for (let k = 0; k < K && border; k++) if (k !== a && k !== b && v[0] * seeds[k][0] + v[1] * seeds[k][1] + v[2] * seeds[k][2] >= lim) border = false;
+      if (border) line.push(v); else flush();
+    }
+    flush();
+  }
+  const segMax = cracks.reduce((s, c) => s + c.len, 0);
+  const SA = new Float32Array(segMax * 2), SB = new Float32Array(segMax * 2), SL = new Uint8Array(segMax);
+
+  // The outer shell that appears as the club grows.
+  const QX = new Float32Array(N2), QY = new Float32Array(N2), QZ = new Float32Array(N2), QR = new Float32Array(N2);
+  for (let i = 0; i < N2; i++) { const v = fib(N2, i); QX[i] = v[0]; QY[i] = v[1]; QZ[i] = v[2]; QR[i] = rnd() * .25; }
+
+  // Points are drawn in batches that share one colour and one opacity, instead of changing paint for every dot.
+  const AL = 14, TONES = ['rgb(243,166,160)', 'rgb(247,196,170)', 'rgb(250,226,215)', 'rgb(255,104,88)'];
+  const XS = new Float32Array(N), YS = new Float32Array(N), SS = new Float32Array(N), KEY = new Uint8Array(N), ORD = new Uint16Array(N);
+  const CNT = new Int32Array(TONES.length * AL), POS = new Int32Array(TONES.length * AL);
+
+  const events = [['MarXcellence', 0, .34], ['Innovade', Math.PI * .5, -.24], ['Amelior', Math.PI, .5], ['Intra-Ignite', Math.PI * 1.5, -.42]];
+  let p = 0, ps = 0, rot = .5, tx = 0, ty = 0, mx = 0, my = 0, last = 0, textW = null;
+  addEventListener('pointermove', e => { if (e.pointerType === 'mouse') { tx = e.clientX / innerWidth - .5; ty = e.clientY / innerHeight - .5; } }, { passive: true });
+
+  function frame(now) {
+    if (!W || !H) return;
+    const dt = last ? Math.min(3, (now - last) / 16.667) : 1; last = now;
+    // Ease toward the scroll position, so the globe glides even when the wheel jumps in steps.
+    ps = reduce ? p : ps + (p - ps) * (1 - Math.pow(.86, dt));
+    mx += (tx - mx) * (1 - Math.pow(.95, dt)); my += (ty - my) * (1 - Math.pow(.95, dt));
+    const crack = sm(.14, .3, ps) * (1 - sm(.6, .72, ps));          // cracks glow
+    const sep = sm(.3, .48, ps) * (1 - sm(.55, .7, ps)) + crack * .06; // shards drift apart, then return
+    const grow = sm(.72, .95, ps);                                     // the club grows
+    if (!reduce) rot += .0026 * dt * (1 - sep * .7);
+    // The globe fills the space the captions leave: above them on portrait screens, beside them otherwise.
+    let cx, cy, R;
+    if (reduce) { cx = W * .5; cy = H * .5; R = Math.min(W, H) * .3; }
+    else if (portrait) { const t = hh + 8, b = capsTop - 16; cx = W * .5; cy = (t + b) / 2; R = Math.min(W * .37, (b - t) / 2 * .74); }
+    else { const l = Math.min(capsRight + 24, W * .62); cx = (l + W) / 2; cy = H * .5; R = Math.min(H * .36, (W - l) / 2 * .78); }
+    R = Math.max(40, R) * (1 + grow * .17);
+    const cr = Math.cos(rot), sr = Math.sin(rot), tl = -.32 + my * .2, ct = Math.cos(tl), st = Math.sin(tl), mz = mx * .25;
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1;
+    ctx.clearRect(0, 0, W, H);
+    // Soft core glow that warms as the club grows.
+    const g = ctx.createRadialGradient(cx, cy, R * .1, cx, cy, R * 1.5);
+    g.addColorStop(0, `rgba(200,64,74,${.16 + grow * .14})`); g.addColorStop(1, 'rgba(23,13,18,0)');
+    ctx.fillStyle = g; ctx.fillRect(cx - R * 1.5, cy - R * 1.5, R * 3, R * 3);
+    ctx.globalCompositeOperation = 'lighter';
+
+    // 1. Project every point once and sort it into a paint batch.
+    CNT.fill(0);
+    const base = phone ? 1.5 : 1.9;
+    for (let i = 0; i < N; i++) {
+      const x = PX[i] + DX[i] * sep + EX[i] * sep, y = PY[i] + DY[i] * sep + EY[i] * sep, z = PZ[i] + DZ[i] * sep;
+      const x1 = x * cr - z * sr + mz * z, z1 = x * sr + z * cr, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+      const depth = (z2 + 1.4) / 2.8, hot = EDGE[i] * crack * .45;
+      const a = Math.min(1, (.14 + depth * .86) * (1 - sep * .3) * (1 - crack * .45 * (1 - EDGE[i])) + hot);
+      const tone = hot > .2 ? 3 : depth > .7 ? 2 : depth > .45 ? 1 : 0;
+      const sz = base * (.65 + depth * .9) + hot * 2.8 + grow * .45;
+      XS[i] = cx + x1 * R - sz / 2; YS[i] = cy + y2 * R - sz / 2; SS[i] = sz;
+      const k = tone * AL + Math.min(AL - 1, (a * AL) | 0); KEY[i] = k; CNT[k]++;
+    }
+    let acc = 0; for (let k = 0; k < CNT.length; k++) { POS[k] = acc; acc += CNT[k]; }
+    for (let i = 0; i < N; i++) ORD[POS[KEY[i]]++] = i;
+    // 2. Paint each batch with a single colour and opacity.
+    let o = 0;
+    for (let k = 0; k < CNT.length; k++) {
+      const c = CNT[k]; if (!c) continue;
+      ctx.fillStyle = TONES[(k / AL) | 0]; ctx.globalAlpha = ((k % AL) + .5) / AL;
+      for (const e = o + c; o < e; o++) { const i = ORD[o]; ctx.fillRect(XS[i], YS[i], SS[i], SS[i]); }
+    }
+
+    // Fault lines spread over the surface as the problems arrive, then fade as the pieces part.
+    const cl = crack * (1 - sm(.3, .45, ps));
+    if (cl > .01) {
+      const spread = sm(.14, .3, ps), LV = 6; let s = 0;
+      for (const ck of cracks) {
+        const vis = clamp((spread - ck.born * .7) / .3); if (vis <= 0) continue;
+        const n = Math.max(2, Math.floor(ck.len * vis)), q = ck.pts;
+        let px = 0, py = 0, pd = 0;
+        for (let i = 0; i < n; i++) {
+          const x = q[i * 3], y = q[i * 3 + 1], z = q[i * 3 + 2];
+          const x1 = x * cr - z * sr + mz * z, z1 = x * sr + z * cr, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct;
+          const X = cx + x1 * R * 1.005, Y = cy + y2 * R * 1.005, d = (z2 + 1.4) / 2.8;
+          if (i) { const lv = Math.round(Math.pow((pd + d) / 2, 1.6) * LV); if (lv > 0) { SA[s * 2] = px; SA[s * 2 + 1] = py; SB[s * 2] = X; SB[s * 2 + 1] = Y; SL[s] = lv; s++; } }
+          px = X; py = Y; pd = d;
+        }
+      }
+      ctx.lineCap = 'round';
+      for (let pass = 0; pass < 2; pass++) {
+        ctx.lineWidth = pass ? 1.6 : 6; ctx.strokeStyle = pass ? '#fbe3dc' : '#ef6a72';
+        for (let lv = 1; lv <= LV; lv++) {
+          ctx.globalAlpha = cl * (pass ? .95 : .18) * lv / LV; ctx.beginPath();
+          for (let j = 0; j < s; j++) if (SL[j] === lv) { ctx.moveTo(SA[j * 2], SA[j * 2 + 1]); ctx.lineTo(SB[j * 2], SB[j * 2 + 1]); }
+          ctx.stroke();
+        }
+      }
+    }
+
+    // New growth: an outer shell of light that appears as MIBC grows.
+    if (grow > .002) {
+      ctx.fillStyle = '#f0a3a3';
+      for (let band = 0; band < 4; band++) {
+        ctx.globalAlpha = grow * (.08 + (band + .5) / 4 * .35);
+        for (let i = 0; i < N2; i++) {
+          const ring = 1.12 + QR[i] + (1 - grow) * .2, x = QX[i] * ring, y = QY[i] * ring, z = QZ[i] * ring;
+          const x1 = x * cr - z * sr + mz * z, z1 = x * sr + z * cr, z2 = y * st + z1 * ct;
+          if (Math.min(3, ((z2 / ring + 1.4) / 2.8) * 4 | 0) !== band) continue;
+          ctx.fillRect(cx + x1 * R - .8, cy + (y * ct - z1 * st) * R - .8, 1.6, 1.6);
+        }
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+
+    // The four events orbit the globe; they dim and wobble while it is broken, and burn brighter once it grows.
+    const oa = 1 - sep * .75;
+    ctx.font = `600 ${portrait ? 12 : 14}px "DM Sans", sans-serif`;
+    if (!textW || textW.font !== ctx.font) { textW = { font: ctx.font }; events.forEach(([n]) => textW[n] = ctx.measureText(n).width); }
+    // Orbits never run past the edge of the screen.
+    const ox = Math.min(R * (1.36 + grow * .1), W - cx - 20, cx - 20), oy = R * .42;
+    events.forEach(([name, ph, tilt], i) => {
+      const t = now * .00014 * (i % 2 ? -1 : 1) + ph, ang = tilt + Math.sin(now * .004 + i) * sep * .25;
+      const c = Math.cos(ang), s = Math.sin(ang);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
+      ctx.globalAlpha = .28 * oa + grow * .2; ctx.strokeStyle = '#f0a3a3'; ctx.lineWidth = 1; ctx.setLineDash(sep > .1 ? [3, 7] : []);
+      ctx.beginPath(); ctx.ellipse(0, 0, ox, oy, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+      ctx.restore();
+      const px = Math.cos(t) * ox, py = Math.sin(t) * oy, front = Math.sin(t) > 0;
+      const X = cx + px * c - py * s, Y = cy + px * s + py * c;
+      ctx.globalAlpha = (front ? 1 : .45) * Math.max(.25, oa);
+      ctx.fillStyle = front ? '#fbe3dc' : '#b39fa4'; ctx.beginPath(); ctx.arc(X, Y, front ? 5.5 + grow * 2 : 3.5, 0, Math.PI * 2); ctx.fill();
+      if (front) { ctx.globalAlpha = .25 * Math.max(.25, oa); ctx.beginPath(); ctx.arc(X, Y, 12 + grow * 4, 0, Math.PI * 2); ctx.fill(); }
+      // Labels flip to the other side of their dot near the screen edge, so they are never cut off.
+      const tw = textW[name], left = X + 12 + tw > W - 12;
+      ctx.globalAlpha = (front ? 1 : .55) * Math.max(.3, oa); ctx.fillStyle = '#f4efe4';
+      ctx.fillText(name, left ? X - 12 - tw : X + 12, Y + 5);
+    });
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- Everything scroll-driven runs in one batched handler ----------
+  const caps = [...document.querySelectorAll('.cap')], bars = [...document.querySelectorAll('#acts i')];
+  const marks = [0, .14, .3, .55, .72, 1];
+  const top = $('top'), wm = $('wordmark'), ft = $('contact'), burger = document.querySelector('.burger'), sheet = $('sheet');
+  let storyTop = 0, storyRun = 1, stageH = 0, hh = 70, capsTop = 400, capsRight = 600, ftTop = 0, act = -1, lastY = scrollY, hidden = false, solid = null, menuOpen = false, queued = false;
+  function measure() {
+    storyTop = story.offsetTop; stageH = stage.offsetHeight; storyRun = Math.max(1, story.offsetHeight - stageH);
+    ftTop = ft.offsetTop; hh = top.offsetHeight; document.documentElement.style.setProperty('--hh', hh + 'px');
+    const cb = document.getElementById('caps'); capsTop = cb.offsetTop; capsRight = cb.offsetLeft + cb.offsetWidth;
+  }
+  function update() {
+    queued = false;
+    const y = scrollY;
+    // Story progress, captions and act bars.
+    p = reduce ? 0 : clamp((y - storyTop) / storyRun);
+    let a = 0; for (let i = 0; i < 5; i++) if (p >= marks[i]) a = i;
+    if (a !== act) { act = a; caps.forEach((c, i) => c.classList.toggle('on', reduce || i === a)); }
+    bars.forEach((b, i) => b.style.setProperty('--f', clamp((p - marks[i]) / (marks[i + 1] - marks[i])).toFixed(3)));
+    // Header hides on the way down and comes back on the way up; the event chooser moves under it.
+    if (Math.abs(y - lastY) > 4) { const h = !menuOpen && y > lastY && y > 200; if (h !== hidden) { hidden = h; top.classList.toggle('hide', h); document.body.classList.toggle('hdr', !h); } lastY = y; }
+    const sol = y > storyTop + storyRun + stageH * .6; if (sol !== solid) { solid = sol; top.classList.toggle('solid', sol); }
+    // Footer wordmark rises into place, worked out only once the footer is close.
+    if (!reduce && y + innerHeight > ftTop) wm.style.setProperty('--w', clamp((y + innerHeight - ftTop) / (ft.offsetHeight * .9)).toFixed(3));
+  }
+  const onScroll = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+
+  // Size the canvas only when its box really changes (not on every phone toolbar scroll).
+  const size = () => {
+    portrait = portraitMQ.matches;
+    const w = cv.clientWidth, h = cv.clientHeight, d = Math.min(devicePixelRatio || 1, DPR_MAX);
+    if (w !== W || h !== H || d !== DPR) { W = w; H = h; DPR = d; cv.width = Math.round(w * d); cv.height = Math.round(h * d); ctx.setTransform(d, 0, 0, d, 0, 0); textW = null; }
+    // With reduced motion the globe is a still picture, drawn at a moment where the four labels are spread apart.
+    measure(); update(); frame(reduce ? 2600 : performance.now());
+  };
+
+  // One animation loop that runs only while the story is on screen.
+  let raf = 0, inView = true;
+  const tick = now => { raf = 0; frame(now); if (inView) raf = requestAnimationFrame(tick); };
+  const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(tick); };
+  const stop = () => { cancelAnimationFrame(raf); raf = 0; last = 0; };
+  // The page switcher steps aside while an event chapter is on screen; the chooser does its job there.
+  { const pill = document.querySelector('.concepts'), seen = new Set();
+    if (pill) { const io = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? seen.add(e.target) : seen.delete(e.target)); pill.classList.toggle('away', seen.size > 0); }, { rootMargin: '-20% 0px -20% 0px' });
+      document.querySelectorAll('.ev').forEach(el => io.observe(el)); } }
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; inView ? start() : stop(); }).observe(story);
+
+  addEventListener('scroll', onScroll, { passive: true });
+  let rz = 0; new ResizeObserver(() => { cancelAnimationFrame(rz); rz = requestAnimationFrame(size); }).observe(document.body);
+  portraitMQ.addEventListener('change', size);
+  document.body.classList.add('hdr');
+  if (reduce) wm.style.setProperty('--w', 1);
+  size(); start();
+
+  // ---------- Phone menu ----------
+  const setMenu = open => { menuOpen = open; burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); sheet.classList.toggle('open', open); document.documentElement.style.overflow = open ? 'hidden' : ''; if (open && hidden) { hidden = false; top.classList.remove('hide'); document.body.classList.add('hdr'); } };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape' && menuOpen) { setMenu(false); burger.focus(); } });
+
+  // ---------- Event chooser follows the chapter in view ----------
+  const nav = $('chooser'), links = [...nav.querySelectorAll('a')];
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    links.forEach(l => { const on = l.getAttribute('href') === '#' + e.target.id; l.setAttribute('aria-current', on); if (on && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: l.offsetLeft - nav.offsetLeft - (nav.clientWidth - l.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); });
+  }), { rootMargin: '-40% 0px -55% 0px' });
+  document.querySelectorAll('.ev').forEach(s => io.observe(s));
+
+  // ---------- Newsletter ----------
+  $('nf').addEventListener('submit', e => { e.preventDefault(); $('nmsg').textContent = /^\S+@\S+\.\S+$/.test($('nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
+  // "Get updates" links land on the newsletter and put the cursor in the email box.
+  document.querySelectorAll('a[href="#newsletter"]').forEach(a => a.addEventListener('click', () => setTimeout(() => $('nm').focus({ preventScroll: true }), reduce ? 0 : 700)));
+})();
+</script>
+</body>
+</html>

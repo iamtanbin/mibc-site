@@ -1,0 +1,46 @@
+/* Partner marks and the season strip, shared by the home page and the Partners page. Data: a/partners.js */
+
+/* Typographic stand-ins for partner logos, four treatments chosen by name */
+.pm { display: inline-flex; align-items: center; gap: .5em; min-width: 0; color: var(--cream); line-height: 1.05; overflow-wrap: break-word; }
+.pm i { flex: none; display: block; width: .8em; height: .8em; }
+.pm-0 { font: 700 1em var(--grot); text-transform: uppercase; letter-spacing: .03em; }
+.pm-0 i { rotate: 45deg; scale: .78; background: currentColor; }
+.pm-1 { font: 400 1.32em var(--serif); letter-spacing: -.01em; }
+.pm-1 i { border-radius: 50%; box-shadow: inset 0 0 0 .12em currentColor; }
+.pm-2 { font: 600 1.08em var(--sans); text-transform: lowercase; letter-spacing: -.04em; }
+.pm-2 i { border-radius: 50%; background: currentColor; scale: .7; }
+.pm-3 { font: 500 .8em var(--grot); text-transform: uppercase; letter-spacing: .2em; }
+.pm-3 i { width: 1em; background: linear-gradient(currentColor 0 0) 0 0 / 100% 28% no-repeat, linear-gradient(currentColor 0 0) 0 100% / 60% 28% no-repeat; }
+.pm-img { display: block; max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; }
+
+/* Event dots, used in captions */
+.ev-dot { display: inline-flex; align-items: center; gap: .4rem; }
+.ev-dot::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--c, var(--rose)); }
+
+/* Season strip: one slow line of this season's headline partners */
+.pstrip-h { display: grid; grid-template-columns: 1.3fr 1fr; gap: 2rem 4rem; align-items: end; }
+.pstrip-h h2 { font-size: clamp(2.2rem, 4.4vw, 4rem); font-weight: 500; line-height: .98; }
+.pstrip-h p { color: #cfc2bf; max-width: 44ch; }
+.pstrip-acts { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.4rem; margin-top: 1.2rem; }
+.pstrip-band { position: relative; margin-top: clamp(2.4rem, 5vh, 3.4rem); border-block: 1px solid var(--rule); overflow: hidden; -webkit-mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+.pstrip-track { display: flex; width: max-content; list-style: none; animation: pstrip var(--dur, 60s) linear infinite; }
+.pstrip-band:hover .pstrip-track, .pstrip-band:focus-within .pstrip-track, .pstrip.paused .pstrip-track { animation-play-state: paused; }
+@keyframes pstrip { to { transform: translateX(-50%); } }
+.pstrip-track li { display: grid; align-content: center; justify-items: start; gap: .9rem; min-width: 17rem; height: 9.5rem; padding: 0 2.6rem; border-right: 1px solid var(--rule); }
+.pstrip-track .logo-slot { display: flex; align-items: center; height: 2.6rem; font-size: 1.25rem; white-space: nowrap; }
+.pstrip-track small { font-size: .8rem; color: var(--mute); }
+.pstrip-pause { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .2rem; font-size: .88rem; color: #e2d6d3; }
+.pstrip-pause:hover { color: var(--cream); }
+.pstrip-pause svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+.pstrip .sr-copy { display: none; }
+
+@media (max-width: 900px) {
+  .pstrip-h { grid-template-columns: 1fr; }
+  .pstrip-track li { min-width: 14rem; height: 8.2rem; padding: 0 1.8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pstrip-band { -webkit-mask: none; mask: none; }
+  .pstrip-track { width: auto; flex-wrap: wrap; animation: none; }
+  .pstrip-track li[aria-hidden] { display: none; }
+  .pstrip-pause { display: none; }
+}

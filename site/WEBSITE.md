@@ -1,0 +1,83 @@
+# MIBC website: brief for a new session
+
+Read this first. It replaces re-exploring the folder. From 2026-12-05 we only work on the website, not the design concepts.
+
+**Website preview (where the user reviews):** https://claude.ai/artifact/1upwBDWs9y1cfkQ8hNjP8n (private to the user).
+The old design library (https://claude.ai/artifact/JhgFXRpVrveeytZuZy2PUJ) is no longer updated unless asked.
+Nothing here is on nsumibc.online. Never deploy there without being told to.
+
+## Pages and their sections
+
+| Page | Sections (ids) |
+| --- | --- |
+| `10-home.html` (also the preview's `index.html`) | Who we are (M, I, B, C panels and hero text), `#about` with history timeline, `#events` "Four stages. One club." covers, `#updates` event updates sign-up, `#sponsors` partner strip, `#people` four tier cards, `#contact` crimson footer |
+| `about.html` | hero, `#story` timeline, `#values`, `#mission`, `#what`, `#next` |
+| `events.html` | `#story` globe story, then `#marxcellence`, `#innovade`, `#amelior`, `#intra-ignite` |
+| `event-<slug>.html` | one page per event, **generated**: edit `events/events.json`, run `node build-events.mjs` |
+| `people.html`, `subeb.html`, `hall-of-fame.html`, `ebm-*.html`, `story.html`, `p/*.html` | **generated**: edit `people/people.json`, run `node build-people.mjs` (then `node render-share.mjs` for share pictures) |
+| `journal.html`, `article.html?s=<slug>` | articles live in `a/journal.js` |
+| `faculty-advisor.html` | current advisor, `#past` advisors |
+| `partners.html` | `#directory`, `#seasons`, `#partner-with-us`; partners live in `a/partners.js` |
+
+Shared styles: `a/lp.css`, `a/base.css`, `a/site.css` (header and footer), `a/nav-dd.css` (People menu), plus one CSS file per page family in `a/`. Every page ends with the same crimson footer.
+
+## Workflow (keep it cheap)
+
+1. Node is not on PATH: use `C:\Users\tanbi\.cache\codex-runtimes\codex-primary-runtime\dependencies\node\bin\node.exe`.
+2. Local preview: `preview_start` with `landing-concepts` (port 8810). Open a page as `http://localhost:8810/<page>.html`.
+3. Edit the page or data file. For generated pages, edit the JSON and rerun its build script, never the HTML.
+4. Check: `node check-site.mjs <page>` for a quick check, `node check-site.mjs` for every page at desktop and phone width.
+5. Publish once per batch of changes:
+   - `node build-preview.mjs` prints the changed files as the list `publish_files` takes.
+   - Call `get_artifact` on the preview for its live version, then `publish_files` with that `base_version` and the printed list.
+   - If the publish reports a conflict, someone else published: read the files it names, merge, retry.
+   - After a successful publish run `node build-preview.mjs --mark`.
+6. Run one session at a time on these files. Parallel sessions overwrote each other before.
+
+## Rules for copy and design
+
+- No em dashes in any copy. Plain, short sentences.
+- Never invent facts (names, dates, numbers, winners, partners). Use a marked placeholder; containers holding placeholder content carry `data-assumed`.
+- Fully dark site in the club palette (ink #170d12, crimson #a52c35, rose #f0a3a3, cream #f4efe4, blush #e8bdb8) with DM Sans and Instrument Serif. No 3D, no ribbon or knot.
+- No small uppercase labels above headings, no italic serif in every heading, no cards inside cards, text contrast at least 4.5:1, labels at least 11px, phone layout with no sideways scroll.
+
+## Still placeholder
+
+Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist), partner names and logos, event dates and winners, history years, journal articles, faculty advisor details, and all photographs (Wikimedia Commons stand-ins). The sign-up and newsletter forms only show a confirmation; no email backend is connected.
+
+## Latest changes
+
+Newest first. Add a dated entry after each published batch, and keep only the last few.
+
+### 2026-12-11: home scroll motion and dot-grid footer (published, preview version 1796938393-9117)
+
+- Scroll motion modelled on auxia.io, written from scratch: headings rise word by word, blocks fade up, the history line draws with the scroll and lights its dots, event covers settle in, people cards blur in from the left. Off under reduced motion. Reveals check position on scroll so phones and jump links never leave items hidden.
+- Home footer rebuilt: crimson field with a dot grid; the mouse draws a stepped path that fades (canvas #fgrid). Slim bottom bar with address, Club, People, Follow and Newsletter columns. Footer order (version 1796938629-aebd): dot-grid zone (#fzone), then a big MIBC wordmark pinned to the screen bottom for a short scroll while its letters rise (#wmpin), then the link bar. Scroll motion made larger and slower. Other pages still use the old footer in a/site.css.
+
+### 2026-12-10: Hall of Fame (published, preview version 1796936416-d6e2)
+
+- Every past EB has a 4:5 portrait photo frame and every sub EB a square photo tile. Save photos as `a/people/hof/<season>/<role>.jpg` or `sub-01.jpg` and rebuild; the readme in `hallOfFame` lists the names.
+
+- New page `hall-of-fame.html`: past seasons, newest first, each with its executive body and sub executives. Data lives in `people/people.json` under `hallOfFame.seasons` (all names and season labels are placeholders).
+- People menu has a fifth entry, Hall of Fame, on every page. people.html ends with a Hall of Fame link band.
+
+### 2026-12-10: home page unslop pass (published, preview version 1796918327-f654)
+
+- Headlines say what each section is. Hero word upright. Repeated sentences and the duplicate name placeholder removed. Partner strip dots removed.
+- Event covers are bigger. One gap and one text colour token across the page. Tier cards use inner radius = outer radius minus padding.
+- Timeline "Year" placeholders hidden (version 1796924344-3f43); only "Today" shows.
+- Sign-up buttons show a Saving state; a bad email shakes the field. Pause icon drawn as lines like the other icons. Years and big numbers use tabular figures.
+
+### 2026-12-06: about.html audit fixes (published, preview version 1796455774-a117)
+
+- Timeline: removed the "Year" placeholders. Only "Today" shows a year label. Add real years when the club confirms them.
+- "About us." h1 is upright now. Mission and vision use plain h3 headings, with no small uppercase labels.
+- Hero photo pills and value cards can no longer be tabbed to. Hover still plays the drawing.
+- "What we do" rows show a visible link label with an arrow. Competitions goes to `events.html#marxcellence`, Industry talks to `#amelior`, Workshops to `events.html`, Running events to `people.html`.
+- Timeline uses the vertical layout from 1100px down, so there is no sideways scroll on tablets.
+- Reduced motion now stops the card drawing, pill spring, card lifts, photo zoom, row reveal and menu wipe.
+- Removed the `.concepts` page bar from about.html. "Back to top" goes to `#top`. The newsletter message says nothing was saved.
+- about.html now loads the shared header and footer from `a/site.css` instead of copying them. New colour tokens in `a/lp.css`: `--text-1`, `--text-2`, `--wine-1`, `--wine-2`, `--wine-3`. Sections use `.sec.flush` instead of inline `padding-top:0`.
+- Footer column headings in `a/site.css` are normal case at 0.95rem.
+
+Still to do: 10-home.html and events.html keep their own copy of the footer styles (footer headings still uppercase there) and still show the `.concepts` bar. Space Grotesk is flagged as an overused font. It is used site-wide and has not been decided.

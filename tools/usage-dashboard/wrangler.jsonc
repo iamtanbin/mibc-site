@@ -1,0 +1,10 @@
+{
+  // Usage dashboard: shows Cloudflare usage for the account. Secrets: CF_API_TOKEN (read-only analytics), DASHBOARD_KEY.
+  "name": "mibc-usage-dashboard",
+  "main": "worker.mjs",
+  "account_id": "c56a37fca8b10eaf67f25e3c60bd0e7b",
+  "compatibility_date": "2026-10-29",
+  "workers_dev": true,
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
+  "vars": { "ACCOUNT_IDS": "c56a37fca8b10eaf67f25e3c60bd0e7b" }
+}
