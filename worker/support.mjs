@@ -511,10 +511,12 @@ async function campaignAdmin(request, env) {
   const now = Date.now();
   const cached = adminSessions.get(key);
   if (cached && cached.until > now) return cached.me;
-  if (!env.CAMPAIGN_API_ORIGIN) throw new SupportError(503, 'Admin sign in is not available right now');
+  if (!env.CAMPAIGN_SERVICE && !env.CAMPAIGN_API_ORIGIN) throw new SupportError(503, 'Admin sign in is not available right now');
+  // Workers in one account cannot fetch each other over workers.dev, so use the service binding when it is set.
+  const send = env.CAMPAIGN_SERVICE ? (u, init) => env.CAMPAIGN_SERVICE.fetch(u, init) : fetch;
   let response;
   try {
-    response = await fetch(`${env.CAMPAIGN_API_ORIGIN}/api/campaigns/session`, {
+    response = await send(`${env.CAMPAIGN_API_ORIGIN || 'https://campaigns.internal'}/api/campaigns/session`, {
       headers: {
         cookie: `campaign_session=${token}`,
         ...(env.CAMPAIGN_GATEWAY_TOKEN ? { 'x-campaign-gateway': env.CAMPAIGN_GATEWAY_TOKEN } : {}),
