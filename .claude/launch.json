@@ -3,20 +3,20 @@
   "configurations": [
     {
       "name": "site",
-      "runtimeExecutable": "docker",
-      "runtimeArgs": ["compose", "up", "site"],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
       "port": 3000
     },
     {
       "name": "worker",
-      "runtimeExecutable": "docker",
-      "runtimeArgs": ["compose", "up", "worker"],
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "preview:worker"],
       "port": 8787
     },
     {
       "name": "website",
-      "runtimeExecutable": "docker",
-      "runtimeArgs": ["compose", "run", "--rm", "-e", "HOST=0.0.0.0", "-p", "8810:8810", "site", "node", "site/serve.mjs", "8810"],
+      "runtimeExecutable": "node",
+      "runtimeArgs": ["site/serve.mjs", "8810"],
       "port": 8810
     }
   ]

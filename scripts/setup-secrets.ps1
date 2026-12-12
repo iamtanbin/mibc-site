@@ -19,9 +19,9 @@ function New-Token {
   -join ($bytes | ForEach-Object { $_.ToString('x2') })
 }
 function Set-WorkerSecret($name, $value, $config) {
-  $cmd = @('compose', 'run', '--rm', '-T', '-e', 'CLOUDFLARE_API_TOKEN', 'site', 'npx', 'wrangler', 'secret', 'put', $name)
+  $cmd = @('wrangler', 'secret', 'put', $name)
   if ($config) { $cmd += @('--config', $config) }
-  $value | docker @cmd | Out-Null
+  $value | npx @cmd | Out-Null
   if ($LASTEXITCODE -ne 0) { throw "Could not set $name on Cloudflare" }
   Write-Host "  Cloudflare: $name set"
 }

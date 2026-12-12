@@ -8,13 +8,11 @@
 - Keep all layout changes mobile friendly.
 - Do not use em dashes in website copy, metadata, alt text, or project documentation. Use normal sentence punctuation instead.
 
-# Local tools run in Docker
+# Local tools
 
-- Run every `node`, `npm`, `npx` and `wrangler` command inside the project's Docker container, not on the host: `docker compose run --rm site <command>`. Setup and commands are in `docs/docker.md`.
-- Live preview: `docker compose up site` (http://localhost:3000). Worker preview: `docker compose up worker` (http://localhost:8787).
-- The check before every push is `docker compose run --rm site npm run build`.
-- Git runs on the host as usual.
-- If `docker` is missing or Docker Desktop is not running, tell the user. Do not install Node on the host instead.
+- Node.js runs directly on the computer. There is no Docker. Run `npm ci` once after cloning or when packages change.
+- Live preview: `npm run dev` (http://localhost:3000). Worker preview: `npm run preview:worker` (http://localhost:8787). Website pages only: `npm run site:preview`.
+- The check before every push is `npm run build`.
 - Several people edit this repository, some with their own Claude. Pull before editing, commit only the files you changed, and leave other people's uncommitted work alone.
 
 # Where things live

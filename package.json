@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev --hostname 0.0.0.0",
+    "dev": "next dev",
+    "preview:worker": "npm run build && wrangler dev --port 8787",
     "build": "next build && node scripts/build-site.mjs && node scripts/check-site.mjs",
     "start": "serve out -l 3000",
     "typecheck": "tsc --noEmit",

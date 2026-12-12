@@ -10,11 +10,12 @@ The website of the Marketing & International Business Club at North South Univer
 
 Test address: https://mibc-site.tanbinislam35.workers.dev
 
-Setup, secrets and where everything runs: [docs/setup.md](docs/setup.md). Local work runs in Docker: [docs/docker.md](docs/docker.md).
+Setup, secrets and where everything runs: [docs/setup.md](docs/setup.md). Local work needs Node.js on your computer. Run `npm ci` once to install the packages.
 
 ```sh
-docker compose run --rm site npm run build   # build the tools and the website, then check them
-docker compose up worker                     # full site with tools at http://localhost:8787
+npm run build            # build the tools and the website, then check them
+npm run dev              # tool pages at http://localhost:3000
+npm run preview:worker   # full site with tools at http://localhost:8787
 ```
 
 Every push to `main` deploys to Cloudflare through GitHub Actions.
