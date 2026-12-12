@@ -11,7 +11,10 @@ mkdirSync(OUT, { recursive: true });
 const pages = readdirSync(SRC).filter(f => PAGE.test(f));
 for (const page of pages) {
   // Drop the design-review page switcher if a page still carries one.
-  const html = readFileSync(join(SRC, page), 'utf8').replace(/<nav class="concepts"[\s\S]*?<\/nav>\s*/g, '');
+  // The home page is published as index.html, so links to 10-home.html point at the site root instead.
+  const html = readFileSync(join(SRC, page), 'utf8')
+    .replace(/<nav class="concepts"[\s\S]*?<\/nav>\s*/g, '')
+    .replace(/((?:\.\.\/)*)10-home\.html/g, (_, up) => up || './');
   writeFileSync(join(OUT, page === '10-home.html' ? 'index.html' : page), html);
 }
 for (const dir of ['a', 'p', 'share']) cpSync(join(SRC, dir), join(OUT, dir), { recursive: true });

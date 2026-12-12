@@ -15,6 +15,18 @@ for (const f of pages) {
   assert.doesNotMatch(html, /<nav class="concepts"/, `${f} still has the design page switcher`);
   assert.ok(!html.includes('—'), `${f} contains an em dash`);
 }
+// Every local link and picture on the website pages must exist in the build.
+const memberPages = readdirSync(out('p/')).map(f => `p/${f}`);
+for (const f of [...pages, ...memberPages]) {
+  const html = readFileSync(out(f), 'utf8');
+  for (const [, value] of html.matchAll(/\s(?:href|src)="([^"]+)"/g)) {
+    const path = value.split(/[?#]/)[0];
+    if (!path || /^([a-z]+:|\/\/|\$\{)/i.test(value) || path.includes('${')) continue;
+    const target = new URL(path, new URL(`../out/${f}`, import.meta.url));
+    const file = decodeURIComponent(target.pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+    assert.ok(existsSync(file) || existsSync(`${file}index.html`), `${f} links to a missing file: ${value}`);
+  }
+}
 for (const f of tools.slice(0, 4)) assert.match(readFileSync(out(f), 'utf8'), /noindex/, `${f} must stay out of search results`);
 assert.match(readFileSync(out('robots.txt'), 'utf8'), /Disallow: \//);
 console.log(`Site checks passed: ${pages.length} website pages and ${tools.length} tool pages.`);

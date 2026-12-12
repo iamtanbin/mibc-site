@@ -46,9 +46,16 @@ Set-GitHubSecret 'MAIL_RUNNER_TOKEN' $mailRunner
 Set-GitHubSecret 'CAMPAIGN_RUNNER_TOKEN' $campaignRunner
 
 Write-Host 'Step 2 of 3: first deploy (takes a few minutes)'
+$before = gh run list --repo $repo --workflow deploy.yml --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId'
 gh workflow run deploy.yml --repo $repo | Out-Null
-Start-Sleep -Seconds 10
-$run = gh run list --repo $repo --workflow deploy.yml --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId'
+# GitHub takes a few seconds to list the new run: wait until a run newer than the last one shows up.
+$run = $null
+for ($i = 0; $i -lt 30 -and -not $run; $i++) {
+  Start-Sleep -Seconds 4
+  $latest = gh run list --repo $repo --workflow deploy.yml --event workflow_dispatch --limit 1 --json databaseId -q '.[0].databaseId'
+  if ($latest -and $latest -ne $before) { $run = $latest }
+}
+if (-not $run) { throw "The deploy did not start. Open https://github.com/$repo/actions to check, then run this script again." }
 gh run watch $run --repo $repo --exit-status | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "The deploy failed. Open https://github.com/$repo/actions to see why, then run this script again." }
 Write-Host '  Deployed'
