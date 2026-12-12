@@ -12,6 +12,12 @@
       "runtimeExecutable": "docker",
       "runtimeArgs": ["compose", "up", "worker"],
       "port": 8787
+    },
+    {
+      "name": "website",
+      "runtimeExecutable": "docker",
+      "runtimeArgs": ["compose", "run", "--rm", "-e", "HOST=0.0.0.0", "-p", "8810:8810", "site", "node", "site/serve.mjs", "8810"],
+      "port": 8810
     }
   ]
 }

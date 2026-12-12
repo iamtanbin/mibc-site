@@ -13,3 +13,6 @@ out/
 # Ticketing: attendee lists, QR tickets, templates and organizer logins stay local.
 tickets/
 *.attendees.csv
+
+# Session handoff notes stay on this PC.
+.claude/HANDOFF.md

@@ -27,4 +27,4 @@ createServer(async (req, res) => {
     const body = await readFile(file);
     res.writeHead(200, { 'content-type': types[extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' }).end(body);
   } catch { res.writeHead(404).end('Not found'); }
-}).listen(port, '127.0.0.1', () => console.log(`Concepts at http://127.0.0.1:${port}/`));
+}).listen(port, process.env.HOST || '127.0.0.1', () => console.log(`Website pages at http://localhost:${port}/10-home.html`));
