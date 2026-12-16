@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
-import { usePathname } from 'next/navigation';
 import { FALLBACK_SUPPORT, SUPPORT_OTHER_TOPIC, type SupportContent, type SupportFaq } from '@/lib/support-faq';
 import styles from './support.module.css';
 
@@ -17,8 +16,6 @@ const TYPING_MS = 650;
 const STORE_KEY = 'mibc-support-chat';
 const OPEN_POLL_MS = 4000;
 const CLOSED_POLL_MS = 30000;
-// Pages for organizers have their own tools, so the bubble stays off them.
-const HIDDEN_PATHS = ['/ticketmanagement', '/casemanagement', '/admin', '/case'];
 
 function loadSaved(): Saved | null {
   try {
@@ -59,9 +56,6 @@ function time(value: number) {
 }
 
 export function SupportBubble() {
-  const pathname = usePathname() || '/';
-  const hidden = HIDDEN_PATHS.some(path => pathname === path || pathname.startsWith(`${path}/`));
-
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<View>('menu');
   const [faq, setFaq] = useState<SupportFaq | null>(null);
@@ -125,14 +119,14 @@ export function SupportBubble() {
 
   // Keep the chat fresh: quickly while it is open, slowly for the badge otherwise.
   useEffect(() => {
-    if (!saved || hidden) return;
+    if (!saved) return;
     if (thread?.status === 'closed' && !open) return;
     void poll(saved);
     const timer = setInterval(() => {
       if (document.visibilityState === 'visible') void poll(saved);
     }, open ? OPEN_POLL_MS : CLOSED_POLL_MS);
     return () => clearInterval(timer);
-  }, [saved, open, hidden, poll, thread?.status]);
+  }, [saved, open, poll, thread?.status]);
 
   useEffect(() => {
     const list = listRef.current;
@@ -153,8 +147,6 @@ export function SupportBubble() {
     panelRef.current?.querySelector<HTMLElement>('[data-autofocus]')?.focus();
     return () => window.removeEventListener('keydown', onKey);
   }, [open, view]);
-
-  if (hidden) return null;
 
   // Questions are edited by the team in the Help desk screens. Fetch them once,
   // when the visitor first reaches for the bubble.
@@ -327,7 +319,7 @@ export function SupportBubble() {
 
           {view === 'form' && (
             <form className={styles.body} onSubmit={createIssue}>
-              <p className={styles.bot}>Tell us what is going on and a club member will reply right here. No email needed.</p>
+              <p className={styles.bot}>Tell us what is going on and a club member will reply right here. A reply can take up to a day. No email needed.</p>
               <label className={styles.field}>
                 <span>Your name</span>
                 <input name="name" required maxLength={60} autoComplete="name" data-autofocus="" />

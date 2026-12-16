@@ -17,7 +17,7 @@
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
   z-index: 60;
-  font-family: 'DM Sans Variable', system-ui, -apple-system, sans-serif;
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
   color: var(--s-ink);
 }
 .root button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
@@ -109,7 +109,7 @@
 .close:hover { background: rgba(23, 13, 18, .85); }
 .close:active { transform: scale(.92); }
 .identity { display: flex; align-items: flex-end; gap: 12px; margin-top: -30px; }
-.mark { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--s-cream); box-shadow: 0 0 0 3px var(--s-ground), 0 8px 18px rgba(0, 0, 0, .35); }
+.mark { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--s-crimson); box-shadow: 0 0 0 3px var(--s-ground), 0 8px 18px rgba(0, 0, 0, .35); }
 .mark img { width: 40px; height: auto; }
 .headerText { display: grid; gap: 2px; min-width: 0; padding-bottom: 1px; text-shadow: 0 1px 8px rgba(29, 18, 23, .9); }
 .headerText strong { font-size: 1.05rem; font-weight: 600; letter-spacing: -.02em; }

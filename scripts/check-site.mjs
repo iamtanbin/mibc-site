@@ -15,6 +15,7 @@ for (const f of pages) {
   assert.doesNotMatch(html, /<nav class="concepts"/, `${f} still has the design page switcher`);
   assert.ok(!html.includes('—'), `${f} contains an em dash`);
 }
+for (const f of pages) assert.match(readFileSync(out(f), 'utf8'), /a\/chat\.js/, `${f} is missing the help bubble`);
 // Every local link and picture on the website pages must exist in the build.
 const memberPages = readdirSync(out('p/')).map(f => `p/${f}`);
 for (const f of [...pages, ...memberPages]) {

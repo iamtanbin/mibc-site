@@ -289,7 +289,7 @@ async function createThread(request, env) {
       await env.DB.batch([
         env.DB.prepare("INSERT INTO support_messages (thread_id, sender, body, created_at) VALUES (?, 'visitor', ?, ?)").bind(inserted.id, message, now),
         env.DB.prepare("INSERT INTO support_messages (thread_id, sender, body, created_at) VALUES (?, 'system', ?, ?)")
-          .bind(inserted.id, `Thanks, ${name.split(' ')[0]}. Your issue ${code} is in the queue. A member of the MIBC team will reply here, so keep this chat open or come back to it later on this browser.`, now + 1),
+          .bind(inserted.id, `Thanks, ${name.split(' ')[0]}. Your issue ${code} is in the queue. A member of the MIBC team will reply here, which can take up to a day. Come back to this chat on the same browser to read it.`, now + 1),
       ]);
       return json({ thread: publicThread(inserted), secret, messages: (await messagesAfter(env, inserted.id, 0)).map(publicMessage) }, 201);
     } catch (error) {

@@ -2,6 +2,7 @@
 // The home page (site/10-home.html) becomes out/index.html. Edit the site in site/, see site/WEBSITE.md.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
+import { build } from 'esbuild';
 
 const SRC = 'site';
 const OUT = 'out';
@@ -20,5 +21,24 @@ for (const page of pages) {
 for (const dir of ['a', 'p', 'share']) cpSync(join(SRC, dir), join(OUT, dir), { recursive: true });
 mkdirSync(join(OUT, 'people'), { recursive: true });
 cpSync(join(SRC, 'people/share.js'), join(OUT, 'people/share.js'));
+// The help bubble (components/support) goes on every public page.
+await build({
+  entryPoints: { chat: 'components/support/widget.tsx' },
+  outdir: join(OUT, 'a'),
+  bundle: true,
+  minify: true,
+  format: 'iife',
+  jsx: 'automatic',
+  loader: { '.module.css': 'local-css' },
+  external: ['/images/*'],
+  define: { 'process.env.NODE_ENV': '"production"' },
+  logLevel: 'warning',
+});
+const addChat = (file, up) => {
+  const html = readFileSync(file, 'utf8');
+  writeFileSync(file, html.replace('</body>', () => `<link rel="stylesheet" href="${up}a/chat.css"><script src="${up}a/chat.js" defer></script>\n</body>`));
+};
+for (const page of pages) addChat(join(OUT, page === '10-home.html' ? 'index.html' : page), '');
+for (const page of readdirSync(join(OUT, 'p'))) addChat(join(OUT, 'p', page), '../');
 const count = d => readdirSync(d).reduce((n, f) => n + (statSync(join(d, f)).isDirectory() ? count(join(d, f)) : 1), 0);
 console.log(`Website copied: ${pages.length} pages, ${count(OUT)} files in out/.`);
