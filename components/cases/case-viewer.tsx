@@ -116,6 +116,7 @@ export function CaseViewer() {
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
           </a>
         ) : undefined}
+        dock={<SubmissionBar url={item.submissionUrl} deadline={item.deadline} clockOffset={clockOffset} />}
         intro={(
           <section className={styles.intro} aria-label="About this case">
             <h1>{item.title}</h1>
@@ -127,7 +128,6 @@ export function CaseViewer() {
           </section>
         )}
       />
-      <SubmissionBar url={item.submissionUrl} deadline={item.deadline} clockOffset={clockOffset} />
     </div>
   );
 }

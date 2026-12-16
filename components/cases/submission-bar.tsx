@@ -25,11 +25,14 @@ export function SubmissionBar({ url, deadline, clockOffset }: { url: string; dea
   const closed = left !== null && left <= 0;
   const tone = closed ? 'closed' : left !== null && left < 3600000 ? 'last' : left !== null && left < 86400000 ? 'soon' : 'open';
   const seconds = left === null ? 0 : Math.max(0, Math.ceil(left / 1000));
+  const days = Math.floor(seconds / 86400);
+  const hours = Math.floor(seconds / 3600) % 24;
+  const minutes = Math.floor(seconds / 60) % 60;
   const units = [
-    { label: 'days', value: Math.floor(seconds / 86400) },
-    { label: 'hours', value: Math.floor(seconds / 3600) % 24 },
-    { label: 'min', value: Math.floor(seconds / 60) % 60 },
-    { label: 'sec', value: seconds % 60 },
+    ...(days ? [{ unit: 'd', value: String(days) }] : []),
+    { unit: 'h', value: String(hours).padStart(2, '0') },
+    { unit: 'm', value: String(minutes).padStart(2, '0') },
+    { unit: 's', value: String(seconds % 60).padStart(2, '0') },
   ];
 
   return (
@@ -39,20 +42,20 @@ export function SubmissionBar({ url, deadline, clockOffset }: { url: string; dea
           {closed ? (
             <strong className={styles.closedTitle}>Submissions closed</strong>
           ) : (
-            <div className={styles.countdown} role="timer" aria-label={`Time left: ${units[0].value} days, ${units[1].value} hours, ${units[2].value} minutes`}>
+            <div className={styles.countdown} role="timer" aria-label={`Time left: ${days} days, ${hours} hours, ${minutes} minutes`}>
               {units.map(unit => (
-                <span key={unit.label}><b>{String(unit.value).padStart(2, '0')}</b><small>{unit.label}</small></span>
+                <span key={unit.unit}><b>{unit.value}</b>{unit.unit}</span>
               ))}
             </div>
           )}
-          <p>{closed ? 'The deadline was' : 'Submit before'} <time dateTime={new Date(deadline).toISOString()}>{formatDeadline(deadline)}</time></p>
+          <p>{closed ? 'The deadline was' : 'Closes'} <time dateTime={new Date(deadline).toISOString()}>{formatDeadline(deadline)}</time></p>
         </div>
       ) : (
-        <div className={styles.deadline}><p>Finished your solution? Send it through the form.</p></div>
+        <div className={styles.deadline}><p>Send your finished solution through the form.</p></div>
       )}
       {url && !closed && (
         <a className={styles.submitButton} href={url} target="_blank" rel="noopener noreferrer">
-          Submit your solution
+          Submit solution
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
         </a>
       )}

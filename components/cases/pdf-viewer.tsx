@@ -61,7 +61,8 @@ const ZOOM_STEPS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3];
 const MAX_FIT_WIDTH = 960; // Pages stop growing past this width at 100%.
 const GAP = 14;
 
-export function PdfViewer({ url, title, toolbarEnd, intro }: { url: string; title: string; toolbarEnd?: ReactNode; intro?: ReactNode }) {
+export function PdfViewer({ url, title, toolbarEnd, intro, dock }: { url: string; title: string; toolbarEnd?: ReactNode; intro?: ReactNode; dock?: ReactNode }) {
+  const dockRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [doc, setDoc] = useState<PdfDoc | null>(null);
@@ -135,6 +136,14 @@ export function PdfViewer({ url, title, toolbarEnd, intro }: { url: string; titl
   }, []);
 
   useEffect(() => {
+    const element = dockRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => rootRef.current?.style.setProperty('--dock', `${element.offsetHeight}px`));
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
     setCanFullscreen(Boolean(document.fullscreenEnabled));
     const change = () => setFullscreen(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', change);
@@ -148,7 +157,9 @@ export function PdfViewer({ url, title, toolbarEnd, intro }: { url: string; titl
   const scrollToPage = useCallback((target: number) => {
     const element = scrollRef.current?.querySelector<HTMLElement>(`[data-page="${target}"]`);
     if (!element || !scrollRef.current) return;
-    scrollRef.current.scrollTo({ top: element.offsetTop - 12 });
+    const clear = parseFloat(getComputedStyle(scrollRef.current).paddingTop) || 0;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    scrollRef.current.scrollTo({ top: element.offsetTop - clear, behavior: calm ? 'auto' : 'smooth' });
     setPage(target);
   }, []);
 
@@ -210,49 +221,6 @@ export function PdfViewer({ url, title, toolbarEnd, intro }: { url: string; titl
 
   return (
     <div ref={rootRef} className={styles.viewerRoot}>
-      <div className={styles.toolbar} role="toolbar" aria-label={`${title} viewer controls`}>
-        <div className={styles.toolGroup}>
-          <button type="button" className={styles.iconButton} onClick={() => scrollToPage(Math.max(1, page - 1))} disabled={!total || page <= 1} aria-label="Previous page">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-          </button>
-          <label className={styles.pageField}>
-            <span className={styles.srOnly}>Page</span>
-            <input
-              inputMode="numeric"
-              value={pageInput}
-              disabled={!total}
-              onChange={event => setPageInput(event.target.value.replace(/\D/g, '').slice(0, 4))}
-              onBlur={event => goTo(event.target.value)}
-              onKeyDown={event => { if (event.key === 'Enter') goTo(event.currentTarget.value); }}
-              aria-label={`Page number, ${total} pages`}
-            />
-            <span aria-hidden="true">/ {total || '–'}</span>
-          </label>
-          <button type="button" className={styles.iconButton} onClick={() => scrollToPage(Math.min(total, page + 1))} disabled={!total || page >= total} aria-label="Next page">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
-          </button>
-        </div>
-        <div className={styles.toolGroup}>
-          <button type="button" className={styles.iconButton} onClick={zoomOut} disabled={zoom <= ZOOM_STEPS[0]} aria-label="Zoom out">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
-          </button>
-          <button type="button" className={styles.zoomLabel} onClick={() => changeZoom(1)} aria-label={`Zoom ${Math.round(zoom * 100)} percent. Reset to fit width`} title="Fit to width">
-            {Math.round(zoom * 100)}%
-          </button>
-          <button type="button" className={styles.iconButton} onClick={zoomIn} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]} aria-label="Zoom in">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
-          </button>
-          {canFullscreen && (
-            <button type="button" className={`${styles.iconButton} ${styles.hideSmall}`} onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} aria-pressed={fullscreen}>
-              {fullscreen
-                ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
-                : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>}
-            </button>
-          )}
-        </div>
-        {toolbarEnd && <div className={`${styles.toolGroup} ${styles.toolEnd}`}>{toolbarEnd}</div>}
-      </div>
-
       <div ref={scrollRef} className={styles.pages} data-scroll-root="" tabIndex={0} aria-label={`${title}, ${total} pages`}>
         {intro}
         {error ? (
@@ -267,6 +235,52 @@ export function PdfViewer({ url, title, toolbarEnd, intro }: { url: string; titl
             <PdfPage key={index} doc={doc} number={index + 1} size={size} scale={scale} />
           ))
         )}
+      </div>
+
+      <div ref={dockRef} className={styles.dock}>
+        <div className={styles.toolbar} role="toolbar" aria-label={`${title} viewer controls`}>
+          <div className={styles.toolGroup}>
+            <button type="button" className={styles.iconButton} onClick={() => scrollToPage(Math.max(1, page - 1))} disabled={!total || page <= 1} aria-label="Previous page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+            </button>
+            <label className={styles.pageField}>
+              <span className={styles.srOnly}>Page</span>
+              <input
+                inputMode="numeric"
+                value={pageInput}
+                disabled={!total}
+                onChange={event => setPageInput(event.target.value.replace(/\D/g, '').slice(0, 4))}
+                onBlur={event => goTo(event.target.value)}
+                onKeyDown={event => { if (event.key === 'Enter') goTo(event.currentTarget.value); }}
+                aria-label={`Page number, ${total} pages`}
+              />
+              <span aria-hidden="true">/ {total || '–'}</span>
+            </label>
+            <button type="button" className={styles.iconButton} onClick={() => scrollToPage(Math.min(total, page + 1))} disabled={!total || page >= total} aria-label="Next page">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+            </button>
+          </div>
+          <div className={styles.toolGroup}>
+            <button type="button" className={styles.iconButton} onClick={zoomOut} disabled={zoom <= ZOOM_STEPS[0]} aria-label="Zoom out">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /></svg>
+            </button>
+            <button type="button" className={styles.zoomLabel} onClick={() => changeZoom(1)} aria-label={`Zoom ${Math.round(zoom * 100)} percent. Reset to fit width`} title="Fit to width">
+              {Math.round(zoom * 100)}%
+            </button>
+            <button type="button" className={styles.iconButton} onClick={zoomIn} disabled={zoom >= ZOOM_STEPS[ZOOM_STEPS.length - 1]} aria-label="Zoom in">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            </button>
+            {canFullscreen && (
+              <button type="button" className={`${styles.iconButton} ${styles.hideSmall}`} onClick={toggleFullscreen} aria-label={fullscreen ? 'Exit full screen' : 'Full screen'} aria-pressed={fullscreen}>
+                {fullscreen
+                  ? <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5" /></svg>
+                  : <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></svg>}
+              </button>
+            )}
+          </div>
+          {toolbarEnd && <div className={styles.toolGroup}>{toolbarEnd}</div>}
+        </div>
+        {dock}
       </div>
     </div>
   );
