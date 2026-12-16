@@ -1,6 +1,6 @@
 # One roof for all organizer tools: findings and plan
 
-Written 2026-12-11. Decisions agreed 2026-12-17. Nothing here is built yet.
+Written 2026-12-11. Decisions agreed 2026-12-17. Build steps 1 (website chat) and 2 (shared menu) are live; steps 3 to 6 are not built.
 
 ## 1. What we have today
 
