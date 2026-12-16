@@ -278,7 +278,7 @@ export function SupportBubble() {
     <div className={styles.root}>
       {open && (
         <div ref={panelRef} className={styles.panel} role="dialog" aria-label="MIBC help">
-          <header className={styles.header}>
+          <header className={view === 'menu' ? styles.header : `${styles.header} ${styles.compact}`}>
             <div className={styles.cover} aria-hidden="true" />
             <button type="button" className={styles.close} aria-label="Close help" onClick={() => { setOpen(false); launcherRef.current?.focus(); }}>
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
@@ -318,34 +318,39 @@ export function SupportBubble() {
           )}
 
           {view === 'form' && (
-            <form className={styles.body} onSubmit={createIssue}>
-              <p className={styles.bot}>Tell us what is going on and a club member will reply right here. A reply can take up to a day. No email needed.</p>
-              <label className={styles.field}>
-                <span>Your name</span>
-                <input name="name" required maxLength={60} autoComplete="name" data-autofocus="" />
-              </label>
-              <label className={styles.field}>
-                <span>Student ID <small>(optional, helps us find your ticket)</small></span>
-                <input name="studentId" maxLength={20} inputMode="numeric" autoComplete="off" />
-              </label>
-              <label className={styles.field}>
-                <span>Topic</span>
-                <select name="topic" defaultValue={faq?.topic ?? SUPPORT_OTHER_TOPIC}>
-                  {[...new Set((content ?? FALLBACK_SUPPORT).questions.map(item => item.topic))].filter(topic => topic !== SUPPORT_OTHER_TOPIC).map(topic => <option key={topic} value={topic}>{topic}</option>)}
-                  <option value={SUPPORT_OTHER_TOPIC}>{SUPPORT_OTHER_TOPIC}</option>
-                </select>
-              </label>
-              <label className={styles.field}>
-                <span>What do you need?</span>
-                <textarea name="message" required minLength={5} maxLength={1000} rows={4} placeholder="A sentence or two is enough" />
-              </label>
-              {error && <p className={styles.error} role="alert">{error}</p>}
-              <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Sending…' : 'Send to the team'}</button>
-              <button type="button" className={styles.back} onClick={() => { setView('menu'); setError(''); }}>
-                <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
-                Back to questions
-              </button>
-              <p className={styles.note}>Your chat is saved on this browser so you can come back to it.</p>
+            <form className={styles.form} onSubmit={createIssue}>
+              <div className={styles.body}>
+                <p className={styles.bot}>A club member replies here within a day. No email needed, and this browser keeps your chat.</p>
+                <div className={styles.pair}>
+                  <label className={styles.field}>
+                    <span>Your name</span>
+                    <input name="name" required maxLength={60} autoComplete="name" data-autofocus="" />
+                  </label>
+                  <label className={styles.field}>
+                    <span>Student ID <small>(optional)</small></span>
+                    <input name="studentId" maxLength={20} inputMode="numeric" autoComplete="off" />
+                  </label>
+                </div>
+                <label className={styles.field}>
+                  <span>Topic</span>
+                  <select name="topic" defaultValue={faq?.topic ?? SUPPORT_OTHER_TOPIC}>
+                    {[...new Set((content ?? FALLBACK_SUPPORT).questions.map(item => item.topic))].filter(topic => topic !== SUPPORT_OTHER_TOPIC).map(topic => <option key={topic} value={topic}>{topic}</option>)}
+                    <option value={SUPPORT_OTHER_TOPIC}>{SUPPORT_OTHER_TOPIC}</option>
+                  </select>
+                </label>
+                <label className={styles.field}>
+                  <span>What do you need?</span>
+                  <textarea name="message" required minLength={5} maxLength={1000} rows={2} placeholder="A sentence or two is enough" />
+                </label>
+              </div>
+              <div className={styles.footer}>
+                {error && <p className={styles.error} role="alert">{error}</p>}
+                <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Sending…' : 'Send to the team'}</button>
+                <button type="button" className={styles.back} onClick={() => { setView('menu'); setError(''); }}>
+                  <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                  Back to questions
+                </button>
+              </div>
             </form>
           )}
 

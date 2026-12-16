@@ -13,6 +13,7 @@
   --s-cream: #f5efdf;
   --s-crimson: #a52c35;
   --s-spring: cubic-bezier(.2, .9, .25, 1);
+  color-scheme: dark;
   position: fixed;
   right: max(16px, env(safe-area-inset-right));
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -72,7 +73,7 @@
   display: flex;
   flex-direction: column;
   width: min(390px, calc(100vw - 32px));
-  height: min(620px, calc(100dvh - 110px));
+  height: min(640px, calc(100dvh - 102px));
   overflow: hidden;
   border-radius: 26px;
   background: var(--s-ground);
@@ -116,6 +117,18 @@
 .headerText span { display: flex; align-items: center; gap: 7px; color: var(--s-muted); font-size: .8rem; line-height: 1.35; }
 .dot, .dotOff { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #7bd88f; }
 .dotOff { background: var(--s-muted); }
+
+/* Past the welcome, the cover steps aside so the form and the chat get the height */
+.compact { padding: 10px 60px 10px 16px; }
+.compact .cover { display: none; }
+.compact .identity { align-items: center; margin-top: 0; }
+.compact .mark { width: 42px; height: 42px; border-radius: 13px; box-shadow: none; }
+.compact .mark img { width: 31px; }
+.compact .close { top: 13px; }
+
+.form { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.form div.body { gap: 7px; padding-block: 10px; } /* tighter, so it fits a short laptop screen */
+.form .body > * { flex: none; }
 
 .body {
   position: relative;
@@ -189,8 +202,9 @@
 }
 .primary:hover:not(:disabled) { background: #8f222c; }
 .primary:active:not(:disabled) { transform: scale(.98); }
-.back { display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 40px; border: 0; background: none; color: var(--s-accent) !important; font-size: .86rem; font-weight: 600; }
+.back { display: inline-flex; align-items: center; justify-content: center; justify-self: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--s-accent) !important; font-size: .86rem; font-weight: 600; }
 
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
 .field { display: grid; gap: 5px; }
 .field > span { color: var(--s-muted); font-size: .8rem; font-weight: 600; }
 .field small { font-weight: 400; }
@@ -205,11 +219,18 @@
   font-size: 16px; /* 16px stops iOS zooming on focus. */
   caret-color: var(--s-accent);
 }
-.field input, .field select { min-height: 46px; }
-.field textarea { resize: vertical; min-height: 96px; }
+.field input, .field select { min-height: 44px; }
+.field textarea { resize: vertical; min-height: 66px; }
+.field select {
+  appearance: none;
+  padding-right: 38px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23cfc2bf' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 13px center;
+}
+.field input:hover, .field select:hover, .field textarea:hover { border-color: rgba(245, 239, 223, .28); }
 .field ::placeholder, .composer ::placeholder { color: #a8979a; }
 .field input:focus, .field select:focus, .field textarea:focus { outline: none; border-color: var(--s-accent); }
-.note { color: var(--s-muted); font-size: .76rem; text-align: center; }
 .error { color: #ff9a9a; font-size: .86rem; line-height: 1.45; }
 .chatError { padding: 0 16px 8px; }
 
