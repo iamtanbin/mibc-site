@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 const out = f => new URL(`../out/${f}`, import.meta.url);
 const site = readdirSync(new URL('../site/', import.meta.url)).filter(f => f.endsWith('.html'));
 const pages = site.map(f => (f === '10-home.html' ? 'index.html' : f));
-const tools = ['admin/index.html', 'ticketmanagement/index.html', 'case/index.html', 'casemanagement/index.html', 'organizer/index.html', '404.html'];
+const tools = ['admin/index.html', 'ticketmanagement/index.html', 'case/index.html', 'casemanagement/index.html', 'organizer/index.html', 'organizer/emails/index.html', 'organizer/team/index.html', '404.html'];
 
 for (const f of [...pages, ...tools]) assert.ok(existsSync(out(f)), `Missing from the build: ${f}`);
 for (const f of pages) {

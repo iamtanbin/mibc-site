@@ -14,6 +14,8 @@ import service from "../worker/campaigns/entry.mjs";
 import { campaignGateway } from "../worker/campaigns/gateway.mjs";
 import { helperMay } from "../worker/accounts.mjs";
 import { attendeesFromCsv } from "../worker/ticketing-shared.mjs";
+import { handleMailApi, handleRunnerApi } from "../worker/mail.mjs";
+import { handleTeamApi } from "../worker/team.mjs";
 
 // Real SQLite statements behind the same binding interface, without network or SMTP.
 const sqlite = new DatabaseSync(":memory:");
@@ -523,6 +525,69 @@ const fixed = attendeesFromCsv(teamSheet, { [fromTeams.invalid[0].line]: { email
 assert.deepEqual(fixed.attendees.map((p) => p.leader), [1, 0]);
 const perPerson = attendeesFromCsv("Name,Email,Team Name\nA,a@x.com,Beta\nB,b@x.com,Beta\nC,c@x.com,\n");
 assert.deepEqual(perPerson.attendees.map((p) => p.leader), [1, 0, 0]);
+
+// ---- The one email queue, on the site database ----
+const siteSql = new DatabaseSync(":memory:");
+const siteDir = new URL("../migrations/", import.meta.url);
+for (const file of (await readdir(siteDir)).filter((f) => f.endsWith(".sql")).sort())
+  siteSql.exec(await readFile(new URL(file, siteDir), "utf8"));
+for (const column of ["event_date", "event_time", "venue", "email_subject", "email_body", "template_at"])
+  try { siteSql.exec(`ALTER TABLE events ADD COLUMN ${column} TEXT`); } catch {}
+for (const column of ["phone TEXT", "team TEXT", "leader INTEGER"])
+  try { siteSql.exec(`ALTER TABLE attendees ADD COLUMN ${column}`); } catch {}
+siteSql.exec("INSERT OR IGNORE INTO events (id, name, updated_at) VALUES (9, 'Cup', 0)");
+const addPerson = siteSql.prepare("INSERT INTO attendees (event_id, token, name, email, team, leader, source, created_at) VALUES (9, ?, ?, ?, 'Alpha', ?, ?, 0)");
+addPerson.run("T1", "Rafi", "rafi@x.com", 1, "csv");
+addPerson.run("T2", "Nila", "nila@x.com", 0, "csv");
+addPerson.run("T3", "Ghost", null, 0, "csv");
+addPerson.run("T4", "Tester", "t@x.com", 0, "test");
+const onSite = (statement) => ({
+  bind: (...args) => onSite({ ...statement, args }),
+  args: statement.args,
+  sql: statement.sql,
+  async first() { return siteSql.prepare(statement.sql).get(...statement.args) ?? null; },
+  async all() { return { results: siteSql.prepare(statement.sql).all(...statement.args) }; },
+  async run() { return { meta: { changes: siteSql.prepare(statement.sql).run(...statement.args).changes } }; },
+});
+const mailEnv = {
+  MAIL_RUNNER_TOKEN: "runner",
+  MAIL_DAILY_LIMIT: "3",
+  TICKET_IMAGES: { get: async () => new Uint8Array([1]).buffer },
+  DB: { prepare: (sql) => onSite({ sql, args: [] }), batch: async (list) => Promise.all(list.map((s) => s.run())) },
+};
+const post = (body, headers = {}) => new Request("https://x/", { method: "POST", headers, body: JSON.stringify(body) });
+const mail = async (path, body) => (await handleMailApi(post(body), mailEnv, path, "admin1", 9)).json();
+const sender = async (action, body) => (await handleRunnerApi(post(body, { authorization: "Bearer runner" }), mailEnv, `mail/runner/${action}`)).json();
+
+assert.deepEqual(await mail("emails/preview", { audience: { type: "all" } }), { count: 2, missingEmail: 1, noTicket: [] });
+assert.equal((await mail("emails/preview", { audience: { type: "leaders" } })).count, 1);
+await assert.rejects(mail("emails/preview", { audience: { type: "leaders" }, ticket: true }), /leaders only/);
+await assert.rejects(mail("emails", { subject: "S", body: "B", ticket: true, audience: { type: "all" } }), /not drawn/);
+assert.equal((await mail("emails", { subject: "Hi {name}", body: "Team {team}", audience: { type: "all" } })).queued, 2);
+const firstJob = await sender("claim", {});
+assert.equal(firstJob.subject, "Hi Rafi");
+assert.equal(firstJob.attachment, undefined);
+assert.equal((await sender("claim", {})).wait, true);
+assert.equal((await sender("report", { id: firstJob.id, ok: true })).stop, false);
+const secondJob = await sender("claim", {});
+assert.equal((await sender("report", { id: secondJob.id, ok: true })).stop, true);
+assert.equal(siteSql.prepare("SELECT state FROM emails").get().state, "done");
+siteSql.exec("UPDATE attendees SET ticket_ready_at = 1");
+await mail("emails", { subject: "Ticket", body: "Here", ticket: true, audience: { type: "people", ids: [1, 2] } });
+const thirdJob = await sender("claim", {});
+assert.ok(thirdJob.attachment.base64);
+await sender("report", { id: thirdJob.id, ok: true });
+// Three a day in this test, so the fourth waits for tomorrow.
+assert.equal((await sender("claim", {})).state, "daily limit reached");
+assert.equal((await mail("mail/resend", { id: 1 })).queued, true);
+assert.equal((await mail("mail/resend", { id: 1 })).queued, true);
+assert.equal(siteSql.prepare("SELECT COUNT(*) AS n FROM email_recipients WHERE attendee_id = 1 AND status = 'pending'").get().n, 1);
+
+const teamCall = async (path, method, body) => handleTeamApi(new Request("https://x/", { method, body: body && JSON.stringify(body) }), mailEnv, path, "admin1");
+const newAccount = await (await teamCall("team", "POST", { username: "helper1", name: "H", role: "helper" })).json();
+assert.match(newAccount.password, /^[0-9a-f]{6}-[0-9a-f]{6}-[0-9a-f]{6}$/);
+assert.equal((await teamCall("team", "POST", { username: "helper1" })).status, 409);
+assert.equal((await teamCall("team/admin1", "DELETE")).status, 409);
 
 sqlite.close();
 console.log(

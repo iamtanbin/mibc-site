@@ -100,6 +100,8 @@ export async function campaignGateway(request, env) {
   }
 }
 export async function serveAdmin(request, env) {
+  // The old email tool is retired: emails and team lists live inside events now.
+  if (env.DB) return Response.redirect(new URL("/organizer/emails/", request.url).href, 302);
   const response = await env.ASSETS.fetch(request);
   const headers = new Headers(response.headers);
   headers.set("x-robots-tag", "noindex, nofollow");

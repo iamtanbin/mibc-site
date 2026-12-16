@@ -19,7 +19,6 @@ type Props = {
   onReload: () => Promise<void>;
   onLogout: () => void;
   onSwitchEvent: (id: number) => void;
-  onOpenMail: () => void;
 };
 
 function csvCell(value: string | number | null) {
@@ -27,7 +26,7 @@ function csvCell(value: string | number | null) {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-export function Dashboard({ event, attendees, username, superAdmin, onEvent, onUpsert, onRemove, onReload, onLogout, onSwitchEvent, onOpenMail }: Props) {
+export function Dashboard({ event, attendees, username, superAdmin, onEvent, onUpsert, onRemove, onReload, onLogout, onSwitchEvent }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(PAGE);
@@ -87,16 +86,6 @@ export function Dashboard({ event, attendees, username, superAdmin, onEvent, onU
   return (
     <div className={styles.dashboard}>
       <EventBar current={event} onSwitch={onSwitchEvent} canCreate={superAdmin} />
-      {superAdmin && <Checklist
-        event={event}
-        attendees={attendees}
-        onSettings={() => setPanel('settings')}
-        onImport={() => setPanel('import')}
-        onTickets={() => setTicketRun(run => run + 1)}
-        onUpsert={onUpsert}
-        onOpenMail={onOpenMail}
-      />}
-
       {superAdmin && <div className={styles.actions}>
         <button type="button" className={styles.secondary} aria-expanded={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? 'none' : 'settings')}>Event settings</button>
         <button type="button" className={styles.secondary} aria-expanded={panel === 'import'} onClick={() => setPanel(panel === 'import' ? 'none' : 'import')}>Import CSV</button>
@@ -403,7 +392,7 @@ const MAIL_TEXT: Record<string, string> = {
 
 function queuedMessage(state: string) {
   return state === 'paused'
-    ? 'Queued, but sending is paused. Resume it in the Mail tab.'
+    ? 'Queued, but sending is paused. Resume it in Emails.'
     : 'Queued. The sender picks it up within about 10 minutes, or start it from GitHub Actions.';
 }
 
@@ -538,13 +527,13 @@ function PersonSheet({ canRemove, attendee, eventName, onClose, onUpsert, onRemo
               <button
                 type="button"
                 className={styles.secondary}
-                disabled={busy || !attendee.email || attendee.mailStatus === 'pending' || attendee.mailStatus === 'sending'}
+                disabled={busy || !attendee.email}
                 onClick={() => run(async () => {
                   const person = attendee.ticketReady === false ? await uploadBanner(attendee) : attendee;
                   setNotice(await resend(person));
                 }, 'Could not queue the email')}
               >
-                {attendee.mailStatus === 'pending' ? 'Ticket email queued' : 'Resend ticket email'}
+                Resend ticket email
               </button>
               <button
                 type="button"
@@ -668,11 +657,10 @@ function EventSettings({ event, onEvent, onTemplate, empty, onDeleted }: { event
         method: 'PATCH',
         body: {
           name: form.get('name'), eventDate: form.get('eventDate'), eventTime: form.get('eventTime'), venue: form.get('venue'),
-          emailSubject: form.get('emailSubject'), emailBody: form.get('emailBody'),
         },
       });
       onEvent(result.event);
-      setMessage('Saved. Emails not yet sent will use the new text.');
+      setMessage('Saved.');
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Could not save');
     } finally {
@@ -728,14 +716,6 @@ function EventSettings({ event, onEvent, onTemplate, empty, onDeleted }: { event
       <label><span>Time</span><input name="eventTime" defaultValue={event.eventTime} maxLength={40} placeholder="6PM" autoComplete="off" /></label>
       <label><span>Venue</span><input name="venue" defaultValue={event.venue} maxLength={120} autoComplete="off" /></label>
 
-      <h2>Ticket email</h2>
-      {!event.emailBody && <p className={styles.hint}>This event still sends the original orientation email. Write new text below to replace it.</p>}
-      <label><span>Subject</span><input name="emailSubject" defaultValue={event.emailBody ? event.emailSubject ?? DEFAULT_SUBJECT : ''} maxLength={200} autoComplete="off" /></label>
-      <label><span>Message</span><textarea name="emailBody" defaultValue={event.emailBody ?? ''} rows={12} maxLength={8000} placeholder={DEFAULT_BODY} /></label>
-      <p className={styles.hint}>
-        Fill in each person with <code>{'{name}'}</code> <code>{'{team}'}</code> <code>{'{event}'}</code> <code>{'{date}'}</code> <code>{'{time}'}</code> <code>{'{venue}'}</code>.
-        A line whose value is empty, such as Team for someone with no team, is left out. Leave a blank line between paragraphs. The ticket image is attached automatically.
-      </p>
       <div className={styles.row}>
         <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Saving…' : 'Save settings'}</button>
       </div>
@@ -791,7 +771,7 @@ function TicketMaker({ event, attendees, trigger, onUpsert }: { event: EventInfo
 
   if (!attendees.length) return null;
   if (!missing.length && !progress && !problems.length) {
-    return <p className={styles.hint}>All {attendees.length} tickets are ready. Open the Mail tab to send them.</p>;
+    return <p className={styles.hint}>All {attendees.length} tickets are ready. Send them from Emails.</p>;
   }
   return (
     <div className={styles.card}>
@@ -816,114 +796,3 @@ function TicketMaker({ event, attendees, trigger, onUpsert }: { event: EventInfo
   );
 }
 
-// Sends a real sample ticket email to an address the organizer types.
-function TestEmail({ event, onUpsert, onOpenMail }: { event: EventInfo; onUpsert: (attendee: Attendee) => void; onOpenMail: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [queued, setQueued] = useState(false);
-
-  async function send(formEvent: FormEvent<HTMLFormElement>) {
-    formEvent.preventDefault();
-    const email = String(new FormData(formEvent.currentTarget).get('email') ?? '');
-    setBusy(true);
-    setError('');
-    try {
-      const made = await api<{ attendee: Attendee }>('test-person', { method: 'POST', body: { email } });
-      const ready = await uploadBanner(made.attendee);
-      onUpsert(ready);
-      await api('mail/start', { method: 'POST', body: { scope: 'test' } });
-      setQueued(true);
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : 'Could not send the test');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  if (queued) {
-    return (
-      <div className={styles.stepNote}>
-        <p>Test queued. One more step: open the Mail tab and follow the box that says to press <b>Run workflow</b> on GitHub. The test arrives within a minute or two after that.</p>
-        <button type="button" className={styles.primary} onClick={onOpenMail}>Open the Mail tab</button>
-      </div>
-    );
-  }
-  return (
-    <form className={styles.stepNote} onSubmit={send}>
-      <label><span>Send a sample ticket to</span><input name="email" type="email" required maxLength={160} autoComplete="email" autoCapitalize="none" placeholder="your own email address" /></label>
-      {!event.hasTemplate && <p className={styles.hint}>Upload the banner design first.</p>}
-      {error && <p className={styles.errorText} role="alert">{error}</p>}
-      <button type="submit" className={styles.primary} disabled={busy || !event.hasTemplate}>{busy ? 'Preparing…' : 'Send me a test email'}</button>
-    </form>
-  );
-}
-
-type Step = { key: string; title: string; done: boolean; detail: string; optional?: boolean };
-
-// One ordered list, so nobody has to remember what comes next. The first step
-// that is not done is highlighted and has the button for it.
-function Checklist({ event, attendees, onSettings, onImport, onTickets, onUpsert, onOpenMail }: {
-  event: EventInfo;
-  attendees: Attendee[];
-  onSettings: () => void;
-  onImport: () => void;
-  onTickets: () => void;
-  onUpsert: (attendee: Attendee) => void;
-  onOpenMail: () => void;
-}) {
-  const [testing, setTesting] = useState(false);
-  const real = attendees.filter(person => person.source !== 'test');
-  const withEmail = real.filter(person => person.email);
-  const missingTickets = real.filter(person => !person.ticketReady).length;
-  const notEmailed = real.length - withEmail.length;
-  const sentCount = withEmail.filter(person => person.mailStatus === 'sent').length;
-  const tested = attendees.some(person => person.source === 'test' && person.mailStatus === 'sent');
-
-  const steps: Step[] = [
-    { key: 'details', title: 'Event details and email wording', done: Boolean(event.eventDate && event.venue), detail: 'Add the date, time and venue, and read the email text.' },
-    { key: 'banner', title: 'Banner design', done: event.hasTemplate, detail: 'Upload the ticket image with one white square for the QR code.' },
-    { key: 'people', title: 'Add the participants', done: real.length > 0, detail: notEmailed && real.length ? `${notEmailed} of ${real.length} have no email and will not be emailed.` : 'Import a CSV with name, email, phone and team.' },
-    { key: 'tickets', title: 'Tickets drawn', done: real.length > 0 && missingTickets === 0, detail: missingTickets ? `${missingTickets} still need a ticket.` : 'Each person gets a ticket with their own QR code.' },
-    { key: 'test', title: 'Send yourself a test', done: tested, detail: 'See the real email before everyone gets it. Recommended.', optional: true },
-    { key: 'send', title: 'Send to everyone', done: withEmail.length > 0 && sentCount === withEmail.length, detail: withEmail.length ? `${sentCount} of ${withEmail.length} sent.` : 'Open the Mail tab and press Send to everyone.' },
-  ];
-  const required = steps.filter(step => !step.optional);
-  const ready = required.slice(0, 4).every(step => step.done);
-  const current = steps.find(step => !step.done && !(step.optional && !ready)) ?? null;
-  const doneCount = steps.filter(step => step.done).length;
-
-  function action(step: Step) {
-    if (step.key === 'details') return <button type="button" className={styles.primary} onClick={onSettings}>Open event settings</button>;
-    if (step.key === 'banner') return <button type="button" className={styles.primary} onClick={onSettings}>Upload banner design</button>;
-    if (step.key === 'people') return <button type="button" className={styles.primary} onClick={onImport}>Import participants</button>;
-    if (step.key === 'tickets') return event.hasTemplate
-      ? <button type="button" className={styles.primary} onClick={onTickets}>Generate tickets</button>
-      : <p className={styles.hint}>Upload the banner design first.</p>;
-    if (step.key === 'test') return testing ? <TestEmail event={event} onUpsert={onUpsert} onOpenMail={onOpenMail} /> : (
-      <div className={styles.row}>
-        <button type="button" className={styles.primary} onClick={() => setTesting(true)}>Send me a test</button>
-        <button type="button" className={styles.secondary} onClick={onOpenMail}>Skip to sending</button>
-      </div>
-    );
-    return <button type="button" className={styles.primary} onClick={onOpenMail}>Open the Mail tab</button>;
-  }
-
-  return (
-    <section className={styles.card} aria-label="Setup steps">
-      <h2>Get this event ready <small className={styles.stepCount}>{doneCount} of {steps.length} done</small></h2>
-      <ol className={styles.steps}>
-        {steps.map((step, index) => (
-          <li key={step.key} data-done={step.done} data-current={current?.key === step.key}>
-            <span className={styles.stepMark} aria-hidden="true">{step.done ? '✓' : index + 1}</span>
-            <div>
-              <b>{step.title}{step.optional && !step.done ? ' (recommended)' : ''}</b>
-              {(current?.key === step.key || !step.done) && <small>{step.detail}</small>}
-              {current?.key === step.key && <div className={styles.stepAction}>{action(step)}</div>}
-            </div>
-          </li>
-        ))}
-      </ol>
-      {!current && <p className={styles.success}>Everything is sent. On the day, open the Scan tab and scan each ticket at the door.</p>}
-    </section>
-  );
-}

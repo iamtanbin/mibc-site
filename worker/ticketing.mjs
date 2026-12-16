@@ -1,5 +1,6 @@
 import {
   attendeesFromCsv, cleanAttendee, createToken, normalizeToken, } from './ticketing-shared.mjs';
+import { handleTeamApi } from './team.mjs';
 import { AccountError, SUPER_ONLY, helperMay, sessionUser, signIn, signOut } from './accounts.mjs';
 import { MailError, handleMailApi, handleRunnerApi } from './mail.mjs';
 import { DEFAULT_BODY, DEFAULT_SUBJECT } from './mail-template.mjs';
@@ -45,7 +46,7 @@ function toAttendee(row) {
     createdAt: row.created_at,
     checkedInAt: row.checked_in_at,
     checkedInBy: row.checked_in_by,
-    mailStatus: row.mail_status ?? null,
+    mailStatus: row.mail_sent_at ? 'sent' : null,
     mailSentAt: row.mail_sent_at ?? null,
     ticketReady: Boolean(row.ticket_ready_at),
   };
@@ -205,6 +206,8 @@ async function deleteEvent(env, ev) {
   if (people?.count) throw new HttpError(409, 'This event still has people on its list. Remove them first.');
   await env.DB.batch([
     env.DB.prepare('DELETE FROM mail_campaigns WHERE event_id = ?').bind(ev),
+    env.DB.prepare('DELETE FROM email_recipients WHERE email_id IN (SELECT id FROM emails WHERE event_id = ?)').bind(ev),
+    env.DB.prepare('DELETE FROM emails WHERE event_id = ?').bind(ev),
     env.DB.prepare('DELETE FROM scans WHERE event_id = ?').bind(ev),
     env.DB.prepare('DELETE FROM events WHERE id = ?').bind(ev),
   ]);
@@ -304,8 +307,6 @@ async function testPerson(request, env, ev) {
   const body = await readJson(request);
   const email = String(body.email ?? '').trim().toLowerCase().slice(0, 160);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'Enter a valid email address');
-  const campaign = await env.DB.prepare('SELECT state FROM mail_campaigns WHERE event_id = ?').bind(ev).first();
-  if (campaign?.state === 'running') throw new HttpError(409, 'Sending is running right now. Pause it in the Mail tab first.');
   const existing = await env.DB.prepare(`UPDATE attendees SET mail_status = 'pending', mail_error = NULL, mail_sent_at = NULL, mail_claim = NULL
     WHERE event_id = ? AND source = 'test' AND email = ? AND mail_status != 'sending' RETURNING ${ATTENDEE_COLUMNS}`).bind(ev, email).first();
   if (existing) return json({ attendee: toAttendee(existing) });
@@ -438,7 +439,13 @@ async function route(request, env, ctx) {
   if (path === 'attendees' && method === 'POST') return addAttendee(request, env, ev);
   if (path === 'attendees/import' && method === 'POST') return importAttendees(request, env, ev);
   if (path === 'test-person' && method === 'POST') return testPerson(request, env, ev);
-  if (path.startsWith('mail/')) {
+  if (path === 'team' || path.startsWith('team/')) {
+    if (user.role !== 'super') throw new HttpError(403, SUPER_ONLY);
+    const response = await handleTeamApi(request, env, path, username);
+    if (response) return response;
+  }
+
+  if (path.startsWith('mail/') || path === 'emails' || path.startsWith('emails/')) {
     const response = await handleMailApi(request, env, path, username, ev);
     if (response) return response;
   }

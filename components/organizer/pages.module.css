@@ -1,0 +1,13 @@
+/* .embed lends the colours and form styles; its boxed, fixed height layout is undone. */
+main.page { max-width: 760px; margin: 0 auto; padding: 24px 16px 64px; display: grid; gap: 16px; height: auto; overflow: visible; border: 0; border-radius: 0; background: none; }
+.page h1 { margin: 0; font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1.15; letter-spacing: -.02em; }
+.page > div, .page > section, .page form { min-width: 0; }
+.login { width: 100%; max-width: 380px; margin: 0 auto; }
+.page select { width: 100%; min-height: 48px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 16px; }
+main.page :global(label.option) { display: flex; align-items: center; gap: 10px; min-height: 40px; }
+main.page :global(label.option) > input { width: 20px; height: 20px; min-height: 0; padding: 0; flex: none; appearance: auto; accent-color: var(--accent); }
+.choices { max-height: 260px; overflow-y: auto; display: grid; gap: 2px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; }
+.tiles { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.item { display: grid; gap: 6px; padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-of-type { border-top: 0; }
+.password { font-family: ui-monospace, monospace; font-size: 1.15rem; user-select: all; }

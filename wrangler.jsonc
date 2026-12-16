@@ -36,6 +36,7 @@
   },
   "vars": {
     "SMTP_USER": "info@nsumibc.online",
+    "MAIL_DAILY_LIMIT": "2700",
     "CAMPAIGN_API_ORIGIN": "https://mibc-site-campaigns.tanbinislam35.workers.dev"
   }
 }

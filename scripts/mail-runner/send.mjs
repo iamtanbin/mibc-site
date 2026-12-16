@@ -76,7 +76,7 @@ const transport = nodemailer.createTransport({
 
 let sent = 0;
 let lastSendAt = 0;
-const isJob = job => Number.isInteger(job.id) && Boolean(job.to?.email) && Boolean(job.attachment?.base64);
+const isJob = job => Number.isInteger(job.id) && Boolean(job.to?.email) && Boolean(job.subject) && (!job.attachment || Boolean(job.attachment.base64));
 
 // Asks for the next person. The same claimId is repeated on every retry, so if a
 // reply is lost the Worker hands back the same person instead of a new one.
@@ -99,7 +99,7 @@ function deliver(job) {
     subject: job.subject,
     text: job.text,
     html: job.html,
-    attachments: [{ filename: job.attachment.filename, contentType: job.attachment.contentType, content: job.attachment.base64, encoding: 'base64' }],
+    attachments: job.attachment ? [{ filename: job.attachment.filename, contentType: job.attachment.contentType, content: job.attachment.base64, encoding: 'base64' }] : [],
   });
 }
 

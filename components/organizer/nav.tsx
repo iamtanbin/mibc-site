@@ -7,12 +7,12 @@ import styles from './nav.module.css';
 // Which menu entry matches the address. Each tool opens on its first screen
 // when the address has no "#part".
 function current(path: string, hash: string) {
+  if (path.startsWith('/organizer/emails')) return '/organizer/emails/';
+  if (path.startsWith('/organizer/team')) return '/organizer/team/';
   if (path.startsWith('/organizer')) return '/organizer/';
   if (path.startsWith('/casemanagement')) return '/casemanagement/';
   const part = hash.slice(1).split('/')[0];
-  if (path.startsWith('/ticketmanagement')) return `/ticketmanagement/#${part || 'scan'}`;
-  if (part === 'emails' || part === 'email' || part === 'activity') return '/admin/#emails';
-  return part === 'helpdesk' ? '/ticketmanagement/#support' : '/admin/#lists';
+  return `/ticketmanagement/#${part || 'scan'}`;
 }
 
 export function OrganizerNav() {

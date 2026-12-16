@@ -1,16 +1,17 @@
-// Ticket email queue. The GitHub Actions sender (.github/workflows/mail-sender.yml)
-// asks this API for the next person about once a minute, sends through the
-// club's Hostinger mailbox, and reports back. Workers cannot send through
-// Hostinger SMTP themselves: its servers sit on Cloudflare IPs, which Worker
-// sockets may not connect to. Test users (source = 'test') always go first.
-// Every event has its own queue (table mail_campaigns); the sender serves the
-// event whose queue is running.
+// The one email queue, for information and ticket emails of any event. The
+// GitHub Actions sender (.github/workflows/mail-sender.yml) asks this API for
+// the next person, sends through the club's Hostinger mailbox and reports back.
+// Workers cannot send through Hostinger SMTP themselves: its servers sit on
+// Cloudflare IPs, which Worker sockets may not connect to.
 
 import { renderEmail, ticketFileNameFor } from './mail-template.mjs';
 import { sha256Hex } from './ticketing-shared.mjs';
 
 const STUCK_MS = 10 * 60 * 1000;
+const DAY = 24 * 3600 * 1000;
 const MAX_FAILURES_IN_ROW = 3;
+const MAX_RECIPIENTS = 5000;
+const WORKFLOW = 'https://api.github.com/repos/iamtanbin/mibc-site/actions/workflows/mail-sender.yml/dispatches';
 
 export class MailError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -27,145 +28,149 @@ async function readBody(request) {
   try { return await request.json(); } catch { return {}; }
 }
 
-function runnerReady(env) {
-  return Boolean(env.MAIL_RUNNER_TOKEN);
-}
-
-// The event's email wording and details, used to build each person's email.
 export async function loadEventRow(env, ev) {
-  const row = await env.DB.prepare('SELECT id, name, event_date, event_time, venue, email_subject, email_body FROM events WHERE id = ?').bind(ev).first();
+  const row = await env.DB.prepare('SELECT id, name, event_date, event_time, venue FROM events WHERE id = ?').bind(ev).first();
   if (!row) throw new MailError(404, 'Event not found');
+  return { id: row.id, name: row.name, eventDate: row.event_date, eventTime: row.event_time, venue: row.venue };
+}
+
+const dailyLimit = env => Number(env.MAIL_DAILY_LIMIT) || 2700;
+
+// Emails started in the last 24 hours, which is how the mailbox counts.
+export async function quota(env) {
+  const row = await env.DB.prepare('SELECT COUNT(*) AS n FROM email_recipients WHERE started_at > ?').bind(Date.now() - DAY).first();
+  return { used: row?.n ?? 0, limit: dailyLimit(env) };
+}
+
+// Who an audience means. Test users are never part of it.
+async function audience(env, ev, wanted, ticket) {
+  const type = ['all', 'leaders', 'teams', 'people'].includes(wanted?.type) ? wanted.type : 'all';
+  if (ticket && type === 'leaders') throw new MailError(400, 'Every person gets their own ticket, so tickets cannot go to leaders only');
+  const { results } = await env.DB.prepare(
+    "SELECT id, name, email, team, leader, ticket_ready_at FROM attendees WHERE event_id = ? AND source != 'test' ORDER BY id",
+  ).bind(ev).all();
+  const teams = new Set(Array.isArray(wanted?.teams) ? wanted.teams : []);
+  const ids = new Set(Array.isArray(wanted?.ids) ? wanted.ids.map(Number) : []);
+  const chosen = results.filter(person => (type === 'all' ? true
+    : type === 'leaders' ? person.leader
+      : type === 'teams' ? teams.has(person.team) && (ticket || !wanted.leadersOnly || person.leader)
+        : ids.has(person.id)));
   return {
-    id: row.id,
-    name: row.name,
-    eventDate: row.event_date,
-    eventTime: row.event_time,
-    venue: row.venue,
-    emailSubject: row.email_subject,
-    emailBody: row.email_body,
+    people: chosen.filter(person => person.email),
+    missingEmail: chosen.filter(person => !person.email).length,
   };
 }
 
-async function getCampaign(env, ev) {
-  const row = await env.DB.prepare('SELECT * FROM mail_campaigns WHERE event_id = ?').bind(ev).first();
-  if (!row) throw new MailError(503, 'Run the mail database migration first');
-  return {
-    state: row.state,
-    scope: row.scope,
-    failuresInRow: row.failures_in_row,
-    lastError: row.last_error,
-    lastTickAt: row.last_tick_at,
-    updatedAt: row.updated_at,
-    updatedBy: row.updated_by,
-  };
+// Starts the sender at once. Without the token someone starts it on GitHub.
+async function wake(env) {
+  if (!env.GITHUB_DISPATCH_TOKEN) return false;
+  try {
+    const response = await fetch(WORKFLOW, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.GITHUB_DISPATCH_TOKEN}`, accept: 'application/vnd.github+json', 'user-agent': 'mibc-site' },
+      body: JSON.stringify({ ref: 'main' }),
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
 }
 
-function setCampaign(env, ev, fields, username = null) {
-  const keys = Object.keys(fields);
-  const sets = keys.map(key => `${key} = ?`).join(', ');
-  return env.DB.prepare(`UPDATE mail_campaigns SET ${sets}, updated_at = ?, updated_by = COALESCE(?, updated_by) WHERE event_id = ?`)
-    .bind(...keys.map(key => fields[key]), Date.now(), username, ev);
-}
+const insertRecipients = (env, emailId, people, test = 0) => env.DB.prepare(`INSERT INTO email_recipients (email_id, attendee_id, name, email, team, test)
+  SELECT ?, json_extract(value, '$.id'), json_extract(value, '$.name'), json_extract(value, '$.email'), json_extract(value, '$.team'), ? FROM json_each(?)`)
+  .bind(emailId, test, JSON.stringify(people));
 
-const scopeFilter = "(? = 'all' OR source = 'test')";
-
-async function status(env, ev) {
-  const campaign = await getCampaign(env, ev);
-  const rows = await env.DB.prepare(`SELECT id, name, email, source, mail_status, mail_attempts, mail_error, mail_started_at, mail_sent_at, ticket_ready_at
-    FROM attendees WHERE event_id = ? ORDER BY source = 'test' DESC, id`).bind(ev).all();
-  const people = rows.results.map(row => ({
-    id: row.id,
-    name: row.name,
-    email: row.email,
-    test: row.source === 'test',
-    status: row.email ? row.mail_status : 'no_email',
-    attempts: row.mail_attempts,
-    error: row.mail_error,
-    startedAt: row.mail_started_at,
-    sentAt: row.mail_sent_at,
-    ticketReady: Boolean(row.ticket_ready_at),
-  }));
-  return json({ campaign, people, runnerReady: runnerReady(env), from: env.SMTP_USER ?? null, serverTime: Date.now() });
-}
-
-async function start(request, env, ev, username) {
+async function create(request, env, ev, username) {
   const body = await readBody(request);
-  const scope = body.scope === 'test' ? 'test' : 'all';
-  if (!runnerReady(env)) throw new MailError(409, 'The MAIL_RUNNER_TOKEN secret is not set on the Worker yet.');
-  const missing = await env.DB.prepare(`SELECT COUNT(*) AS count FROM attendees WHERE event_id = ? AND email IS NOT NULL
-    AND mail_status = 'pending' AND ticket_ready_at IS NULL AND ${scopeFilter}`).bind(ev, scope).first();
-  if (missing?.count) throw new MailError(409, `${missing.count} people in the queue have no ticket image yet. Generate tickets first.`);
-  const waiting = await env.DB.prepare(`SELECT COUNT(*) AS count FROM attendees WHERE event_id = ? AND email IS NOT NULL
-    AND mail_status = 'pending' AND ${scopeFilter}`).bind(ev, scope).first();
-  if (!waiting?.count) throw new MailError(409, scope === 'test' ? 'No test email is waiting. Use Send me a test email in the Event tab.' : 'No one with an email address is waiting to be sent.');
-  await setCampaign(env, ev, { state: 'running', scope, failures_in_row: 0, last_error: null }, username).run();
-  return status(env, ev);
+  const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const text = String(body.body ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 8000);
+  const ticket = body.ticket ? 1 : 0;
+  if (!env.MAIL_RUNNER_TOKEN) throw new MailError(409, 'The email sender is not set up yet');
+  if (!subject || !text) throw new MailError(400, 'Write a subject and a message');
+  await loadEventRow(env, ev);
+
+  let people;
+  const test = typeof body.test === 'string' ? body.test.trim().toLowerCase() : '';
+  if (test) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(test)) throw new MailError(400, 'That email address looks wrong');
+    // A ticket test goes to a throwaway person, so no real QR code leaves the list.
+    const sample = ticket ? await env.DB.prepare("SELECT id, name, team FROM attendees WHERE event_id = ? AND email = ? AND source = 'test' AND ticket_ready_at IS NOT NULL").bind(ev, test).first() : null;
+    if (ticket && !sample) throw new MailError(409, 'The test ticket is not drawn yet. Try again.');
+    people = [{ id: sample?.id ?? null, name: sample?.name ?? 'Test Person', email: test, team: sample?.team ?? null }];
+  } else {
+    ({ people } = await audience(env, ev, body.audience, ticket));
+    if (!people.length) throw new MailError(409, 'Nobody with an email address is in that choice');
+    if (people.length > MAX_RECIPIENTS) throw new MailError(413, `Send to at most ${MAX_RECIPIENTS} people at a time`);
+    if (ticket && people.some(person => !person.ticket_ready_at)) throw new MailError(409, 'Some tickets are not drawn yet. Draw them first.');
+  }
+
+  const email = await env.DB.prepare('INSERT INTO emails (event_id, subject, body, ticket, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(ev, subject, text, ticket, username, Date.now()).first();
+  await insertRecipients(env, email.id, people, test ? 1 : 0).run();
+  return json({ id: email.id, queued: people.length, started: await wake(env) }, 201);
 }
 
-async function pause(env, ev, username) {
-  await setCampaign(env, ev, { state: 'paused' }, username).run();
-  return status(env, ev);
+async function list(env, ev) {
+  const { results } = await env.DB.prepare(`SELECT e.id, e.subject, e.ticket, e.state, e.last_error, e.created_by, e.created_at,
+      COUNT(r.id) AS total, COALESCE(SUM(r.status = 'sent'), 0) AS sent, COALESCE(SUM(r.status = 'failed'), 0) AS failed, COALESCE(MAX(r.test), 0) AS test
+    FROM emails e LEFT JOIN email_recipients r ON r.email_id = e.id WHERE e.event_id = ? GROUP BY e.id ORDER BY e.id DESC LIMIT 50`).bind(ev).all();
+  return json({ emails: results, quota: await quota(env), auto: Boolean(env.GITHUB_DISPATCH_TOKEN) });
 }
 
-async function retryFailed(env, ev) {
-  await env.DB.prepare("UPDATE attendees SET mail_status = 'pending', mail_error = NULL WHERE event_id = ? AND mail_status = 'failed'")
-    .bind(ev).run();
-  return status(env, ev);
+async function change(env, ev, id, action) {
+  const email = await env.DB.prepare('SELECT id FROM emails WHERE id = ? AND event_id = ?').bind(id, ev).first();
+  if (!email) throw new MailError(404, 'Email not found');
+  if (action === 'pause') {
+    await env.DB.prepare("UPDATE emails SET state = 'paused' WHERE id = ?").bind(id).run();
+    return list(env, ev);
+  }
+  if (action === 'retry') await env.DB.prepare("UPDATE email_recipients SET status = 'pending', error = NULL, claim = NULL WHERE email_id = ? AND status = 'failed'").bind(id).run();
+  await env.DB.prepare("UPDATE emails SET state = 'running', failures_in_row = 0, last_error = NULL WHERE id = ?").bind(id).run();
+  await wake(env);
+  return list(env, ev);
 }
 
-async function requeueTests(env, ev) {
-  await env.DB.prepare(`UPDATE attendees SET mail_status = 'pending', mail_error = NULL, mail_sent_at = NULL
-    WHERE event_id = ? AND source = 'test' AND mail_status != 'sending'`).bind(ev).run();
-  return status(env, ev);
-}
-
-async function deleteTests(env, ev) {
-  const tests = await env.DB.prepare("SELECT id, token FROM attendees WHERE event_id = ? AND source = 'test'").bind(ev).all();
-  if (env.TICKET_IMAGES) await Promise.all(tests.results.map(row => env.TICKET_IMAGES.delete(row.token)));
-  await env.DB.batch([
-    env.DB.prepare("DELETE FROM scans WHERE attendee_id IN (SELECT id FROM attendees WHERE event_id = ? AND source = 'test')").bind(ev),
-    env.DB.prepare("DELETE FROM attendees WHERE event_id = ? AND source = 'test'").bind(ev),
-  ]);
-  const response = await status(env, ev);
-  const data = await response.json();
-  return json({ ...data, deleted: tests.results.length });
-}
-
-// Sends one person's ticket email again, for example after fixing their address.
-async function resend(request, env, ev, username) {
-  const body = await readBody(request);
-  const id = Number(body.id);
-  if (!Number.isInteger(id)) throw new MailError(400, 'Missing id');
-  const person = await env.DB.prepare('SELECT email, mail_status, ticket_ready_at FROM attendees WHERE id = ? AND event_id = ?').bind(id, ev).first();
+// Sends one person their ticket again, using the event's latest ticket email.
+async function resend(request, env, ev) {
+  const id = Number((await readBody(request)).id);
+  const person = await env.DB.prepare('SELECT id, name, email, team, ticket_ready_at FROM attendees WHERE id = ? AND event_id = ?').bind(id, ev).first();
   if (!person) throw new MailError(404, 'Attendee not found');
   if (!person.email) throw new MailError(409, 'Add an email address first');
-  if (!person.ticket_ready_at) throw new MailError(409, 'This person has no banner ticket yet');
-  if (person.mail_status === 'sending') throw new MailError(409, 'Their email is being sent right now');
-  if (!runnerReady(env)) throw new MailError(409, 'The MAIL_RUNNER_TOKEN secret is not set on the Worker yet.');
-  const campaign = await getCampaign(env, ev);
-  const statements = [env.DB.prepare(`UPDATE attendees SET mail_status = 'pending', mail_error = NULL, mail_sent_at = NULL, mail_claim = NULL
-    WHERE id = ? AND event_id = ?`).bind(id, ev)];
-  // A finished queue starts again for this person; a paused one stays paused.
-  if (campaign.state === 'done' || (campaign.state === 'running' && campaign.scope === 'test')) {
-    statements.push(setCampaign(env, ev, { state: 'running', scope: 'all', failures_in_row: 0, last_error: null }, username));
-  }
-  await env.DB.batch(statements);
-  const after = await getCampaign(env, ev);
-  return json({ queued: true, state: after.state });
+  if (!person.ticket_ready_at) throw new MailError(409, 'This person has no ticket yet');
+  const email = await env.DB.prepare(`SELECT e.id, e.state FROM emails e WHERE e.event_id = ? AND e.ticket = 1
+    AND EXISTS (SELECT 1 FROM email_recipients r WHERE r.email_id = e.id AND r.test = 0) ORDER BY e.id DESC LIMIT 1`).bind(ev).first();
+  if (!email) throw new MailError(409, 'Send the ticket email to this event once first');
+  const queued = await env.DB.prepare("SELECT 1 FROM email_recipients WHERE email_id = ? AND attendee_id = ? AND status IN ('pending', 'sending')").bind(email.id, id).first();
+  await env.DB.batch([
+    ...(queued ? [] : [insertRecipients(env, email.id, [person])]),
+    env.DB.prepare("UPDATE emails SET state = 'running' WHERE id = ? AND state = 'done'").bind(email.id),
+  ]);
+  await wake(env);
+  return json({ queued: true, state: email.state === 'paused' ? 'paused' : 'running' });
+}
+
+async function recipients(env, ev, id) {
+  const { results } = await env.DB.prepare(`SELECT r.name, COALESCE(a.email, r.email) AS email, r.status, r.error FROM email_recipients r
+    JOIN emails e ON e.id = r.email_id LEFT JOIN attendees a ON a.id = r.attendee_id AND r.test = 0
+    WHERE e.id = ? AND e.event_id = ? AND r.status = 'failed' ORDER BY r.id LIMIT 200`).bind(id, ev).all();
+  return json({ failed: results });
 }
 
 export async function handleMailApi(request, env, path, username, ev) {
-  if (path === 'mail/resend' && request.method === 'POST') return resend(request, env, ev, username);
   const method = request.method;
-  if (path === 'mail/status' && method === 'GET') return status(env, ev);
-  if (path === 'mail/start' && method === 'POST') return start(request, env, ev, username);
-  if (path === 'mail/pause' && method === 'POST') return pause(env, ev, username);
-  if (path === 'mail/retry-failed' && method === 'POST') return retryFailed(env, ev);
-  if (path === 'mail/requeue-tests' && method === 'POST') return requeueTests(env, ev);
-  if (path === 'mail/delete-tests' && method === 'POST') return deleteTests(env, ev);
+  if (path === 'mail/resend' && method === 'POST') return resend(request, env, ev);
+  if (path === 'emails' && method === 'GET') return list(env, ev);
+  if (path === 'emails' && method === 'POST') return create(request, env, ev, username);
+  if (path === 'emails/preview' && method === 'POST') {
+    const body = await readBody(request);
+    const { people, missingEmail } = await audience(env, ev, body.audience, body.ticket);
+    return json({ count: people.length, missingEmail, noTicket: body.ticket ? people.filter(person => !person.ticket_ready_at).map(person => person.id) : [] });
+  }
+  const match = path.match(/^emails\/(\d+)(?:\/(pause|resume|retry))?$/);
+  if (match && match[2] && method === 'POST') return change(env, ev, Number(match[1]), match[2]);
+  if (match && !match[2] && method === 'GET') return recipients(env, ev, Number(match[1]));
   return null;
 }
-
 
 // The sender authenticates with the MAIL_RUNNER_TOKEN shared secret.
 async function runnerAuthorized(request, env) {
@@ -177,118 +182,114 @@ async function runnerAuthorized(request, env) {
 
 function base64(buffer) {
   const bytes = new Uint8Array(buffer);
-  if (typeof bytes.toBase64 === 'function') return bytes.toBase64();
   let binary = '';
   for (let index = 0; index < bytes.length; index += 0x8000) binary += String.fromCharCode(...bytes.subarray(index, index + 0x8000));
   return btoa(binary);
 }
 
-async function jobFor(env, person, event) {
-  const image = env.TICKET_IMAGES ? await env.TICKET_IMAGES.get(person.token, 'arrayBuffer') : null;
-  if (!image) {
-    await env.DB.prepare("UPDATE attendees SET mail_status = 'failed', mail_error = ? WHERE id = ?")
-      .bind('No ticket image uploaded for this person', person.id).run();
+async function fail(env, id, message) {
+  await env.DB.prepare("UPDATE email_recipients SET status = 'failed', error = ? WHERE id = ?").bind(message, id).run();
+}
+
+const finish = (env, emailId) => env.DB.prepare(`UPDATE emails SET state = 'done' WHERE id = ? AND state = 'running'
+  AND NOT EXISTS (SELECT 1 FROM email_recipients WHERE email_id = ? AND status IN ('pending', 'sending'))`).bind(emailId, emailId).run();
+
+async function jobFor(env, recipientId) {
+  const row = await env.DB.prepare(`SELECT r.id, r.email_id, r.attendee_id, r.name, r.team, COALESCE(a.email, r.email) AS email, r.test, a.token, a.name AS attendee_name, a.team AS attendee_team,
+      e.subject, e.body, e.ticket, e.event_id
+    FROM email_recipients r JOIN emails e ON e.id = r.email_id LEFT JOIN attendees a ON a.id = r.attendee_id WHERE r.id = ?`).bind(recipientId).first();
+  // Someone taken off the list, or a deleted event, must not jam the queue.
+  const found = await loadEventRow(env, row.event_id).catch(() => null);
+  if (!found || (row.attendee_id && !row.token)) {
+    await fail(env, row.id, 'No longer on the list');
+    await finish(env, row.email_id);
     return json({ wait: true });
   }
+  // Corrections made on the list since the email was queued are used.
+  const person = { name: row.attendee_name ?? row.name, team: row.attendee_team ?? row.team, email: row.email };
+  const event = { ...found, emailSubject: row.subject, emailBody: row.body };
+  let attachment;
+  if (row.ticket) {
+    const image = row.token && env.TICKET_IMAGES ? await env.TICKET_IMAGES.get(row.token, 'arrayBuffer') : null;
+    if (!image) {
+      await fail(env, row.id, 'No ticket image for this person');
+      await finish(env, row.email_id);
+      return json({ wait: true });
+    }
+    attachment = { filename: ticketFileNameFor(person, event), contentType: 'image/jpeg', base64: base64(image) };
+  }
   const { subject, text, html } = renderEmail(person, event);
-  return json({
-    id: person.id,
-    to: { name: person.name, email: person.email },
-    subject,
-    text,
-    html,
-    attachment: { filename: ticketFileNameFor(person, event), contentType: 'image/jpeg', base64: base64(image) },
-  });
+  return json({ id: row.id, to: { name: person.name, email: person.email }, subject, text, html, attachment });
 }
 
 // Hands the next person to the sender. Returns { stop } when there is nothing
 // to do, { wait } when a send is still in flight, or the email to send.
-// The sender passes a claimId and repeats it when it did not get a usable
-// reply, so it receives the same person again rather than leaving them stuck.
+// The sender repeats its claimId when it did not get a usable reply, so it
+// receives the same person again rather than leaving them stuck.
 async function claim(request, env) {
   const now = Date.now();
   const body = await readBody(request);
   const claimId = /^[0-9a-f-]{36}$/.test(String(body.claimId)) ? String(body.claimId) : null;
-  const running = await env.DB.prepare("SELECT event_id FROM mail_campaigns WHERE state = 'running' ORDER BY event_id LIMIT 1").first();
-  if (!running) return json({ stop: true, state: 'idle' });
-  const ev = running.event_id;
-  const campaign = await getCampaign(env, ev);
-  await setCampaign(env, ev, { last_tick_at: now }).run();
-  const event = await loadEventRow(env, ev);
-
   if (claimId) {
-    const again = await env.DB.prepare(`SELECT id, token, name, email, source, team FROM attendees
-      WHERE event_id = ? AND mail_status = 'sending' AND mail_claim = ?`).bind(ev, claimId).first();
-    if (again) return jobFor(env, again, event);
+    const again = await env.DB.prepare("SELECT id FROM email_recipients WHERE status = 'sending' AND claim = ?").bind(claimId).first();
+    if (again) return jobFor(env, again.id);
   }
-
   // A send that never reported back may or may not have gone out. Mark it failed
   // so a person checks the inbox before retrying, rather than sending twice.
-  await env.DB.prepare(`UPDATE attendees SET mail_status = 'failed', mail_error = ?
-    WHERE event_id = ? AND mail_status = 'sending' AND mail_started_at < ?`)
-    .bind('Interrupted while sending. Check the inbox before retrying.', ev, now - STUCK_MS).run();
+  await env.DB.prepare("UPDATE email_recipients SET status = 'failed', error = ? WHERE status = 'sending' AND started_at < ?")
+    .bind('Interrupted while sending. Check the inbox before retrying.', now - STUCK_MS).run();
+  const { used, limit } = await quota(env);
+  if (used >= limit) return json({ stop: true, state: 'daily limit reached' });
 
-  const person = await env.DB.prepare(`UPDATE attendees SET mail_status = 'sending', mail_started_at = ?, mail_attempts = mail_attempts + 1, mail_error = NULL, mail_claim = ?
-    WHERE id = (SELECT id FROM attendees WHERE event_id = ? AND email IS NOT NULL AND mail_status = 'pending' AND ${scopeFilter}
-      ORDER BY source = 'test' DESC, id LIMIT 1)
-    AND mail_status = 'pending'
-    AND NOT EXISTS (SELECT 1 FROM attendees WHERE event_id = ? AND mail_status = 'sending')
-    RETURNING id, token, name, email, source, team`).bind(now, claimId, ev, campaign.scope, ev).first();
+  const person = await env.DB.prepare(`UPDATE email_recipients SET status = 'sending', started_at = ?, claim = ?, error = NULL
+    WHERE id = (SELECT r.id FROM email_recipients r JOIN emails e ON e.id = r.email_id
+      WHERE e.state = 'running' AND r.status = 'pending' ORDER BY r.test DESC, e.id, r.id LIMIT 1)
+    AND status = 'pending' AND NOT EXISTS (SELECT 1 FROM email_recipients WHERE status = 'sending')
+    RETURNING id`).bind(now, claimId).first();
+  if (person) return jobFor(env, person.id);
 
-  if (!person) {
-    const busy = await env.DB.prepare("SELECT COUNT(*) AS count FROM attendees WHERE event_id = ? AND mail_status = 'sending'").bind(ev).first();
-    if (busy?.count) return json({ wait: true });
-    await setCampaign(env, ev, { state: 'done' }).run();
-    return json({ stop: true, state: 'done' });
-  }
-  return jobFor(env, person, event);
+  const busy = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_recipients WHERE status = 'sending'").first();
+  if (busy?.n) return json({ wait: true });
+  await env.DB.prepare("UPDATE emails SET state = 'done' WHERE state = 'running' AND NOT EXISTS (SELECT 1 FROM email_recipients r WHERE r.email_id = emails.id AND r.status = 'pending')").run();
+  return json({ stop: true, state: 'idle' });
 }
 
 // The sender reports each result. serverProblem means the mailbox or connection
-// failed, so the person goes back in the queue and sending pauses.
+// failed, so the person goes back in the queue and that email pauses.
 async function report(request, env) {
   const body = await readBody(request);
   const id = Number(body.id);
   if (!Number.isInteger(id)) throw new MailError(400, 'Missing id');
-  const row = await env.DB.prepare('SELECT mail_status, event_id FROM attendees WHERE id = ?').bind(id).first();
-  if (!row || row.mail_status !== 'sending') return json({ ok: true, ignored: true });
-  const ev = row.event_id;
-  const campaign = await getCampaign(env, ev);
+  const row = await env.DB.prepare(`SELECT r.status, r.email_id, r.attendee_id, r.test, e.ticket, e.failures_in_row
+    FROM email_recipients r JOIN emails e ON e.id = r.email_id WHERE r.id = ?`).bind(id).first();
+  if (!row || row.status !== 'sending') return json({ ok: true, ignored: true });
 
   if (body.ok) {
+    const now = Date.now();
     await env.DB.batch([
-      env.DB.prepare("UPDATE attendees SET mail_status = 'sent', mail_sent_at = ?, mail_error = NULL WHERE id = ?").bind(Date.now(), id),
-      setCampaign(env, ev, { failures_in_row: 0, last_error: null }),
+      env.DB.prepare("UPDATE email_recipients SET status = 'sent', sent_at = ?, error = NULL WHERE id = ?").bind(now, id),
+      env.DB.prepare('UPDATE emails SET failures_in_row = 0, last_error = NULL WHERE id = ?').bind(row.email_id),
+      ...(row.ticket ? [env.DB.prepare("UPDATE attendees SET mail_status = 'sent', mail_sent_at = ? WHERE id = ?").bind(now, row.attendee_id)] : []),
     ]);
   } else {
     const message = String(body.error || 'Unknown error').slice(0, 300);
     if (body.serverProblem) {
       await env.DB.batch([
-        env.DB.prepare("UPDATE attendees SET mail_status = 'pending', mail_error = ? WHERE id = ?").bind(message, id),
-        setCampaign(env, ev, { state: 'paused', last_error: `Paused: ${message}` }),
+        env.DB.prepare("UPDATE email_recipients SET status = 'pending', error = ? WHERE id = ?").bind(message, id),
+        env.DB.prepare("UPDATE emails SET state = 'paused', last_error = ? WHERE id = ?").bind(`Paused: ${message}`, row.email_id),
       ]);
     } else {
-      const failures = campaign.failuresInRow + 1;
+      const failures = row.failures_in_row + 1;
       await env.DB.batch([
-        env.DB.prepare("UPDATE attendees SET mail_status = 'failed', mail_error = ? WHERE id = ?").bind(message, id),
-        failures >= MAX_FAILURES_IN_ROW
-          ? setCampaign(env, ev, { failures_in_row: failures, state: 'paused', last_error: `Paused after ${failures} failures in a row. Last: ${message}` })
-          : setCampaign(env, ev, { failures_in_row: failures, last_error: message }),
+        env.DB.prepare("UPDATE email_recipients SET status = 'failed', error = ? WHERE id = ?").bind(message, id),
+        env.DB.prepare('UPDATE emails SET failures_in_row = ?, last_error = ?, state = CASE WHEN ? THEN \'paused\' ELSE state END WHERE id = ?')
+          .bind(failures, message, failures >= MAX_FAILURES_IN_ROW ? 1 : 0, row.email_id),
       ]);
     }
   }
-  // Finish as soon as the last email is reported, instead of a minute later
-  // when the sender would ask again and find the queue empty.
-  let after = await getCampaign(env, ev);
-  if (after.state === 'running') {
-    const left = await env.DB.prepare(`SELECT COUNT(*) AS count FROM attendees WHERE event_id = ? AND email IS NOT NULL
-      AND mail_status IN ('pending', 'sending') AND (mail_status = 'sending' OR ${scopeFilter})`).bind(ev, after.scope).first();
-    if (!left?.count) {
-      await setCampaign(env, ev, { state: 'done' }).run();
-      after = { ...after, state: 'done' };
-    }
-  }
-  return json({ ok: true, stop: after.state !== 'running' });
+  await finish(env, row.email_id);
+  const left = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_recipients r JOIN emails e ON e.id = r.email_id WHERE e.state = 'running' AND r.status = 'pending'").first();
+  return json({ ok: true, stop: !left?.n });
 }
 
 export async function handleRunnerApi(request, env, path) {

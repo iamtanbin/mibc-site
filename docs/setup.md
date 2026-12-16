@@ -24,6 +24,8 @@ Organizer pages: `/ticketmanagement/`, `/admin/`, `/casemanagement/`, and `/case
 
 ## Email senders
 
+All emails are written on the organizer Emails screen and queued in the site database. To start sending the moment Send is pressed, create a fine-grained GitHub token limited to this repository with "Actions: Read and write", then run `npx wrangler secret put GITHUB_DISPATCH_TOKEN` and paste it. Without it, run the "Mail sender" workflow by hand after pressing Send: its schedule can be many hours late. The daily limit is `MAIL_DAILY_LIMIT` in `wrangler.jsonc`.
+
 Ticket emails and campaign emails are sent by GitHub Actions (`mail-sender.yml`, `campaign-sender.yml`) through the Hostinger mailbox, because Cloudflare cannot reach Hostinger mail. They check every 10 minutes, but GitHub often skips those checks, so after pressing Send in the tools, press Run workflow on the sender in GitHub Actions.
 
 ## Moving to nsumibc.online later
