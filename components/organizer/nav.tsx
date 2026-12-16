@@ -1,0 +1,41 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import { ORGANIZER_MENU } from './menu';
+import styles from './nav.module.css';
+
+// Which menu entry matches the address. Each tool opens on its first screen
+// when the address has no "#part".
+function current(path: string, hash: string) {
+  if (path.startsWith('/organizer')) return '/organizer/';
+  if (path.startsWith('/casemanagement')) return '/casemanagement/';
+  const part = hash.slice(1).split('/')[0];
+  if (path.startsWith('/ticketmanagement')) return `/ticketmanagement/#${part || 'scan'}`;
+  if (part === 'emails' || part === 'email' || part === 'activity') return '/admin/#emails';
+  return part === 'helpdesk' ? '/ticketmanagement/#support' : '/admin/#lists';
+}
+
+export function OrganizerNav() {
+  const [active, setActive] = useState('');
+
+  useEffect(() => {
+    const update = () => {
+      const next = current(window.location.pathname, window.location.hash);
+      setActive(next);
+      // On a phone the menu scrolls sideways, so keep the open tool in view.
+      requestAnimationFrame(() => document.querySelector(`.${styles.bar} [aria-current]`)?.scrollIntoView({ block: 'nearest', inline: 'center' }));
+    };
+    update();
+    window.addEventListener('hashchange', update);
+    return () => window.removeEventListener('hashchange', update);
+  }, []);
+
+  return (
+    <nav className={styles.bar} aria-label="Organizer tools">
+      <span className={styles.brand}>MIBC organizer</span>
+      {ORGANIZER_MENU.map(item => (
+        <a key={item.href} href={item.href} aria-current={active === item.href ? 'page' : undefined}>{item.label}</a>
+      ))}
+    </nav>
+  );
+}

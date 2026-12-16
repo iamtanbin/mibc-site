@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { OrganizerNav } from '@/components/organizer/nav';
 import { CaseAdmin } from '@/components/cases/case-admin';
 
 export const metadata: Metadata = {
@@ -13,5 +14,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#1a070c', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
 export default function CaseManagementPage() {
-  return <CaseAdmin />;
+  return <><OrganizerNav /><CaseAdmin /></>;
 }

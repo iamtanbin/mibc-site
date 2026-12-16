@@ -11,7 +11,7 @@
   --warn: #f0a623;
   --bad: #ef4a50;
   position: fixed;
-  inset: 0;
+  inset: var(--org-top, 0px) 0 0 var(--org-left, 0px);
   display: flex;
   flex-direction: column;
   background: var(--bg);

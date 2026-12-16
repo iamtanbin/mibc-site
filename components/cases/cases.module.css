@@ -122,7 +122,7 @@
 
 /* Organizer dashboard */
 .adminApp { min-height: 100dvh; }
-.adminHeader { position: sticky; top: 0; z-index: 2; }
+.adminHeader { position: sticky; top: var(--org-top, 0px); z-index: 2; }
 .who { color: var(--muted); font-size: .9rem; }
 .adminMain { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; gap: 20px; }
 

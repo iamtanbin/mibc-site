@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { OrganizerNav } from "@/components/organizer/nav";
 import { CampaignAdmin } from "@/components/campaigns/admin";
 export const metadata: Metadata = {
   title: "Email Campaign Admin",
@@ -9,5 +10,5 @@ export const metadata: Metadata = {
   twitter: null,
 };
 export default function AdminPage() {
-  return <CampaignAdmin />;
+  return <><OrganizerNav /><CampaignAdmin /></>;
 }

@@ -624,7 +624,7 @@
 }
 .selectionBar {
   position: sticky;
-  top: 8px;
+  top: calc(var(--org-top, 0px) + 8px);
   z-index: 2;
   display: flex;
   flex-wrap: wrap;

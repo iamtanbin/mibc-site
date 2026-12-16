@@ -13,6 +13,9 @@ type Status = CheckInResult['result'] | 'checking' | 'invalid';
 type Overlay = { key: number; token: string; status: Status; attendee: Attendee | null; previous: number | null; by: string | null; otherEvent?: { id: number; name: string } | null };
 type Pending = { token: string; scannedAt: number; eventId?: number };
 
+type Tab = 'scan' | 'event' | 'mail' | 'support';
+const TABS: Tab[] = ['scan', 'event', 'mail', 'support'];
+
 const OVERLAY_MS = 5000;
 const REPEAT_MS = 2500; // How long a code must be out of view before it counts again.
 const REFRESH_MS = 20000;
@@ -30,7 +33,21 @@ export function TicketApp() {
   const [username, setUsername] = useState('');
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
-  const [tab, setTab] = useState<'scan' | 'event' | 'mail' | 'support'>('scan');
+  const [tab, setTabState] = useState<Tab>('scan');
+  const setTab = useCallback((next: Tab) => {
+    setTabState(next);
+    window.history.replaceState(null, '', `#${next}`);
+    window.dispatchEvent(new HashChangeEvent('hashchange'));
+  }, []);
+  useEffect(() => {
+    const read = () => {
+      const part = window.location.hash.slice(1) as Tab;
+      if (TABS.includes(part)) setTabState(part);
+    };
+    read();
+    window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
   const [support, setSupport] = useState<SupportSummary>({ waiting: 0, unread: 0 });
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [pendingCount, setPendingCount] = useState(0);

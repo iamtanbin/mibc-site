@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { OrganizerNav } from '@/components/organizer/nav';
 import { TicketApp } from '@/components/ticketing/ticket-app';
 
 export const metadata: Metadata = {
@@ -20,5 +21,5 @@ export const viewport: Viewport = {
 };
 
 export default function TicketManagementPage() {
-  return <TicketApp />;
+  return <><OrganizerNav /><TicketApp /></>;
 }

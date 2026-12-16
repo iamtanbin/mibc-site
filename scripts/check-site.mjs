@@ -6,7 +6,7 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 const out = f => new URL(`../out/${f}`, import.meta.url);
 const site = readdirSync(new URL('../site/', import.meta.url)).filter(f => f.endsWith('.html'));
 const pages = site.map(f => (f === '10-home.html' ? 'index.html' : f));
-const tools = ['admin/index.html', 'ticketmanagement/index.html', 'case/index.html', 'casemanagement/index.html', '404.html'];
+const tools = ['admin/index.html', 'ticketmanagement/index.html', 'case/index.html', 'casemanagement/index.html', 'organizer/index.html', '404.html'];
 
 for (const f of [...pages, ...tools]) assert.ok(existsSync(out(f)), `Missing from the build: ${f}`);
 for (const f of pages) {
@@ -28,6 +28,6 @@ for (const f of [...pages, ...memberPages]) {
     assert.ok(existsSync(file) || existsSync(`${file}index.html`), `${f} links to a missing file: ${value}`);
   }
 }
-for (const f of tools.slice(0, 4)) assert.match(readFileSync(out(f), 'utf8'), /noindex/, `${f} must stay out of search results`);
+for (const f of tools.slice(0, -1)) assert.match(readFileSync(out(f), 'utf8'), /noindex/, `${f} must stay out of search results`);
 assert.match(readFileSync(out('robots.txt'), 'utf8'), /Disallow: \//);
 console.log(`Site checks passed: ${pages.length} website pages and ${tools.length} tool pages.`);
