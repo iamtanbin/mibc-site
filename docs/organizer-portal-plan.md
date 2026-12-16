@@ -1,6 +1,6 @@
 # One roof for all organizer tools: findings and plan
 
-Written 2026-12-11. Draft for discussion; nothing here is built yet.
+Written 2026-12-11. Decisions agreed 2026-12-17. Nothing here is built yet.
 
 ## 1. What we have today
 
@@ -71,23 +71,54 @@ Every organizer gets one account, and each account is either a Super admin or a 
 | Add, remove or reset organizer accounts | Yes | No |
 | See the usage dashboard and settings | Yes | No |
 
-Everything in the Helper column is a draft to agree on together.
+The Helper column was agreed on 2026-12-17. There are five super admins.
 
 Accounts would be managed from the Team page, so nobody needs to run commands to add a helper. A super admin types a name, and the page makes a one-time sign-in link for the helper, who sets their own password.
 
-### What changes behind the scenes
-1. **One account list** in `mibc-site-db`, with a role on each account. Today's organizers and campaign admins move into it.
-2. **One sign-in** made by the main site. The campaign backend stops having its own logins and trusts the site, which tells it who is asking and what role they have.
-3. **Role checks on the server, not only in the screens.** A helper who types a hidden address still gets "not allowed".
-4. **One email budget.** Ticket and campaign emails count against the same 900-a-day allowance, and the Today page shows what's left.
-5. **One help desk,** in one place. The help bubble goes back on the website, or the help desk is hidden until it does.
+### What stays in sync
+1. **Accounts.** One account per organizer, with a role. Today's organizers and campaign admins move into it.
+2. **Events.** One event list, used by tickets, emails and case files.
+3. **People.** One list of people, so fixing a phone number or email once fixes it everywhere.
+4. **Email limit.** Ticket and information emails count against the same 900 a day. The Today page shows what is left. A send bigger than what is left continues the next day.
+
+### One email screen
+**Emails**, then **New email**, then pick a type.
+
+| | Information email | Ticket email |
+| --- | --- | --- |
+| Used for | Briefings, instructions, sending the case | Entry to a workshop or event |
+| Message | Written by the sender | Starts from an editable ticket message |
+| QR ticket for each person | No | Yes, added automatically with their name |
+| Scanned at the door | No | Yes |
+
+- Recipients for both types: everyone in an event, a team, a few chosen people, or an uploaded sheet.
+- A case goes out as a link to the case page, not as an attachment.
+- A test email can be sent first.
+- Pressing **Send** starts the sending. Nobody has to open GitHub.
+- Failed addresses are listed and can be fixed and resent on their own.
+- Resending a ticket gives the person the same QR code.
+
+### Chat
+- The help bubble goes on the public website first, before the other steps. Its ready-made answers are checked before it goes live.
+- Any helper or super admin can answer. Visitors are told a reply may take up to a day.
+- There is one help desk screen for organizers.
+
+### Other decisions
+- Only the current tools are included. No new systems for now.
+- The existing tools move into the shared frame one at a time. Old pages keep working until the new area has worked at a real event.
+- The usage page is for super admins only.
+- After sign-in, a **Today** page shows upcoming events, unanswered chats and emails left today.
+- Roles are checked on the server for every action.
 
 ### Build order (each step ships on its own)
-1. Shared look and the `/organizer/` shell, with links into the existing tools. This alone fixes "can't move between tools".
-2. One account list and one sign-in, with the two roles. Move existing accounts.
-3. Move each tool inside the shell: ticket desk, then case files, then campaigns, then help desk.
-4. Team page for managing accounts; retire the old sign-in pages.
-5. Clean up the quick-fix items (problems 5 to 13) as each tool moves.
+1. Chat on the public website.
+2. Shared look and the `/organizer/` frame and menu, with links into the existing tools.
+3. One account list and one sign-in, with the two roles.
+4. One event list and one people list.
+5. The single email screen.
+6. Move the remaining tools into the frame, add the Team page and retire the old sign-in pages.
+
+Problems 5 to 13 are fixed as each tool moves. No date is fixed yet. Ticket scanning is not changed in the two weeks before an event.
 
 ## 4. What could go wrong, and the fallback
 
@@ -98,12 +129,5 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 | A helper sees or deletes something they shouldn't | Roles are checked on the server for every action, and every action is written to an activity log with who did it. |
 | GitHub stops running the email senders | The senders can still be started by hand from GitHub. The plan also allows a later move to an email service Cloudflare can reach directly, such as Brevo, which the campaign sender already supports. |
 | The daily email limit runs out mid-send | One shared budget, shown on the Today page. Sends pause and pick up the next day instead of failing. |
-| Phone signal is weak at the venue | The check-in page keeps working offline for already-loaded attendees and syncs later. This is a new feature, to confirm with you. |
+| Phone signal is weak at the venue | Offline scanning is not in the first version. Revisit if the door has signal trouble. |
 | Cloudflare or GitHub account trouble | Weekly database export to a file the super admin can download, and setup steps written down in `docs/setup.md`. |
-
-## 5. Questions for our talk
-1. Is the Helper column above right? In particular: can helpers fix attendee details? (Decided 2026-12-16: helpers can see personal details such as phone numbers.)
-2. Should there be more than one super admin? (Decided 2026-12-17: five super admins.)
-3. Should the help desk stay? If yes, the help bubble needs to go back on the website.
-4. Is the usage dashboard for super admins only, or should it go away?
-5. Should the "Today" page show one event at a time or everything coming up?
