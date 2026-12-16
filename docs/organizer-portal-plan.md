@@ -16,7 +16,7 @@ The club runs four organizer tools. They grew one at a time, so each has its own
 Behind them:
 - **Two account systems.** Ticket desk and case files use "organizers". Campaigns use "admins" with an admin or helper role. One person needs two logins.
 - **Two databases:** `mibc-site-db` (tickets, mail queue, cases, help desk) and `mibc-site-campaigns` (team lists, campaign emails).
-- **Two email senders** on GitHub Actions, one for tickets and one for campaigns. Both use the same Hostinger mailbox and share its 900-a-day limit, but neither knows about the other.
+- **Two email senders** on GitHub Actions, one for tickets and one for campaigns. Both use the same Hostinger mailbox and shared its 900-a-day limit (2,700 since 2026-12-17), but neither knows about the other.
 
 How we got here: the ticket desk came first (Nov 11 to 12), then campaigns and case files (Nov 27), then the help desk (Dec 3 to 8). On Dec 11 everything moved to the new repo and Cloudflare account, and the old home page and help bubble were left behind.
 
@@ -79,7 +79,7 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 1. **Accounts.** One account per organizer, with a role. Today's organizers and campaign admins move into it.
 2. **Events.** One event list, used by tickets, emails and case files.
 3. **People.** One list of people, so fixing a phone number or email once fixes it everywhere.
-4. **Email limit.** Ticket and information emails count against the same 900 a day. The Today page shows what is left. A send bigger than what is left continues the next day.
+4. **Email limit.** Ticket and information emails count against the same 2,700 a day. The Today page shows what is left. A send bigger than what is left continues the next day.
 
 ### One email screen (agreed 2026-12-17)
 One flow for every event. An event can send any number of information and ticket emails.

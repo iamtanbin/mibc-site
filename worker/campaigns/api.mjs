@@ -125,12 +125,12 @@ const WORKFLOW_URL =
 function config(env) {
   const provider = env.CAMPAIGN_PROVIDER || "hostinger";
   const configured = Number(
-    env.CAMPAIGN_DAILY_LIMIT ?? (provider === "hostinger" ? 900 : 0),
+    env.CAMPAIGN_DAILY_LIMIT ?? (provider === "hostinger" ? 2700 : 0),
   );
   const cap = Math.max(
     0,
     Math.min(
-      provider === "hostinger" ? 900 : 100000,
+      provider === "hostinger" ? 2700 : 100000,
       Number.isFinite(configured) ? configured : 0,
     ),
   );

@@ -14,7 +14,7 @@
   "vars": {
     "PUBLIC_ORIGIN": "https://mibc-site.tanbinislam35.workers.dev",
     "CAMPAIGN_PROVIDER": "hostinger",
-    "CAMPAIGN_DAILY_LIMIT": "900",
+    "CAMPAIGN_DAILY_LIMIT": "2700",
     "CAMPAIGN_PER_MINUTE": "20"
   }
 }
