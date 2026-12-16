@@ -3,13 +3,16 @@
 import { useEffect, useState } from 'react';
 import { ApiError, caseFileUrl, formatBytes, publicCase, type PublicCase } from './api';
 import { PdfViewer, prefetchPdf, warmPdfjs } from './pdf-viewer';
+import { SubmissionBar } from './submission-bar';
 import styles from './cases.module.css';
 
-type InlineCase = { case?: PublicCase; error?: string };
+type InlineCase = { case?: PublicCase; error?: string; now?: number };
+let inlineOffset = 0;
 let inlineCache: InlineCase | null | undefined;
 function readInlineCase(): InlineCase | null {
   if (inlineCache !== undefined) return inlineCache;
   try { inlineCache = JSON.parse(document.getElementById('case-data')?.textContent || 'null'); } catch { inlineCache = null; }
+  if (inlineCache?.now) inlineOffset = inlineCache.now - Date.now();
   return inlineCache ?? null;
 }
 
@@ -29,17 +32,35 @@ function slugFromPath() {
 export function CaseViewer() {
   const [item, setItem] = useState<PublicCase | null>(null);
   const [error, setError] = useState('');
+  const [clockOffset, setClockOffset] = useState(0);
+  const slug = item?.slug;
+
+  // Organizers can extend a deadline or swap the form while this page is open.
+  // Only those two fields are updated, so the PDF is not reloaded.
+  useEffect(() => {
+    if (!slug) return;
+    const refresh = () => {
+      if (document.visibilityState !== 'visible') return;
+      publicCase(slug, true).then(({ case: found, now }) => {
+        setClockOffset(now - Date.now());
+        setItem(current => current && { ...current, submissionUrl: found.submissionUrl, deadline: found.deadline });
+      }).catch(() => undefined);
+    };
+    const timer = window.setInterval(refresh, 120000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => { window.clearInterval(timer); document.removeEventListener('visibilitychange', refresh); };
+  }, [slug]);
 
   useEffect(() => {
     const show = (found: PublicCase) => setItem(found);
     // The server puts the case details in the page, so no extra request is needed.
     const inline = readInlineCase();
-    if (inline?.case) { show(inline.case); return; }
+    if (inline?.case) { setClockOffset(inlineOffset); show(inline.case); return; }
     if (inline?.error) { setError(inline.error); return; }
     const slug = slugFromPath();
     if (!slug) { setError('Open the case link the organizers shared with you.'); return; }
     publicCase(slug)
-      .then(found => { prefetchPdf(caseFileUrl(found)); show(found); })
+      .then(({ case: found, now }) => { setClockOffset(now - Date.now()); prefetchPdf(caseFileUrl(found)); show(found); })
       .catch(problem => setError(problem instanceof ApiError ? problem.message : 'The case could not be loaded.'));
   }, []);
 
@@ -97,7 +118,6 @@ export function CaseViewer() {
         ) : undefined}
         intro={(
           <section className={styles.intro} aria-label="About this case">
-            <span className={styles.kicker}>Case document</span>
             <h1>{item.title}</h1>
             {item.description && <p className={styles.introText}>{item.description}</p>}
             <p className={styles.introMeta}>
@@ -107,6 +127,7 @@ export function CaseViewer() {
           </section>
         )}
       />
+      <SubmissionBar url={item.submissionUrl} deadline={item.deadline} clockOffset={clockOffset} />
     </div>
   );
 }
@@ -119,7 +140,6 @@ function CaseHeader({ title, action }: { title: string; action?: React.ReactNode
         <img src="/images/mibc-logo.webp" alt="" width={48} height={35} />
       </a>
       <div className={styles.headerTitle}>
-        <span className={styles.kicker}>NSU MIBC</span>
         <strong title={title}>{title}</strong>
       </div>
       {action}

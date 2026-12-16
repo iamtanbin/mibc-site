@@ -12,9 +12,11 @@ export type CaseItem = {
   createdAt: number;
   updatedAt: number;
   createdBy: string | null;
+  submissionUrl: string;
+  deadline: number | null;
 };
 
-export type PublicCase = Pick<CaseItem, 'slug' | 'title' | 'description' | 'fileName' | 'size' | 'allowDownload' | 'updatedAt'>;
+export type PublicCase = Pick<CaseItem, 'slug' | 'title' | 'description' | 'fileName' | 'size' | 'allowDownload' | 'updatedAt' | 'submissionUrl' | 'deadline'>;
 
 export class ApiError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
@@ -61,14 +63,14 @@ export function uploadForm<T>(path: string, form: FormData, onProgress: (fractio
   });
 }
 
-export async function publicCase(slug: string): Promise<PublicCase> {
+export async function publicCase(slug: string, refresh = false): Promise<{ case: PublicCase; now: number }> {
   let response: Response;
   try {
-    response = await fetch(`/api/cases/${encodeURIComponent(slug)}`, { cache: 'no-store' });
+    response = await fetch(`/api/cases/${encodeURIComponent(slug)}${refresh ? '?refresh=1' : ''}`, { cache: 'no-store' });
   } catch {
     throw new ApiError('No connection. Check the internet and try again.', 0);
   }
-  return (await parse<{ case: PublicCase }>(response)).case;
+  return parse<{ case: PublicCase; now: number }>(response);
 }
 
 export function caseFileUrl(item: Pick<CaseItem, 'slug' | 'updatedAt'>, download = false) {
@@ -87,4 +89,35 @@ export function formatBytes(bytes: number) {
 
 export function formatDate(value: number) {
   return new Date(value).toLocaleString([], { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/** Time left as "2d 4h", "4h 12m" or "12m". */
+export function shortTimeLeft(ms: number) {
+  const minutes = Math.max(1, Math.ceil(ms / 60000));
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.floor((minutes % 1440) / 60);
+  if (days) return `${days}d ${hours}h`;
+  if (hours) return `${hours}h ${minutes % 60}m`;
+  return `${minutes}m`;
+}
+
+export function formatDeadline(value: number) {
+  return new Date(value).toLocaleString([], { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+}
+
+/** The value a datetime-local input expects, in this device's time zone. */
+export function toLocalInput(value: number | null) {
+  if (!value) return '';
+  return new Date(value - new Date(value).getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+export function fromLocalInput(value: string) {
+  return value ? new Date(value).getTime() : null;
+}
+
+/** Returns an error message, or '' when the link is empty or looks usable. */
+export function submissionLinkError(value: string) {
+  const text = value.trim();
+  if (!text) return '';
+  return /^(https?:\/\/)?[^\s/:]+\.[^\s/]{2,}(\/\S*)?$/i.test(text) ? '' : 'Paste the full submission link, for example https://forms.gle/abc123';
 }

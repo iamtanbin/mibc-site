@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
-import { adminApi, ApiError, caseLink, formatBytes, formatDate, uploadForm, type CaseItem } from './api';
+import { adminApi, ApiError, caseLink, formatBytes, formatDate, formatDeadline, fromLocalInput, shortTimeLeft, submissionLinkError, toLocalInput, uploadForm, type CaseItem } from './api';
 import styles from './cases.module.css';
 
 type ListResponse = { username: string; cases: CaseItem[]; maxBytes: number };
@@ -64,7 +64,6 @@ export function CaseAdmin() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/mibc-logo.webp" alt="MIBC" width={48} height={35} />
         <div className={styles.headerTitle}>
-          <span className={styles.kicker}>Case desk</span>
           <strong>Case files</strong>
         </div>
         <span className={styles.who}>{username}</span>
@@ -122,6 +121,8 @@ function UploadCard({ maxBytes, onUploaded, onUnauthorized }: { maxBytes: number
   const [file, setFile] = useState<File | null>(null);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [submissionUrl, setSubmissionUrl] = useState('');
+  const [deadline, setDeadline] = useState('');
   const [allowDownload, setAllowDownload] = useState(true);
   const [published, setPublished] = useState(true);
   const [dragging, setDragging] = useState(false);
@@ -149,8 +150,12 @@ function UploadCard({ maxBytes, onUploaded, onUnauthorized }: { maxBytes: number
     event.preventDefault();
     if (!file) { setError('Choose a PDF file.'); return; }
     if (!title.trim()) { setError('Give the case a title.'); return; }
+    const linkError = submissionLinkError(submissionUrl);
+    if (linkError) { setError(linkError); return; }
     const form = new FormData();
     form.set('file', file, file.name);
+    form.set('submissionUrl', submissionUrl.trim());
+    form.set('deadline', String(fromLocalInput(deadline) ?? ''));
     form.set('title', title.trim());
     form.set('description', description.trim());
     form.set('allowDownload', String(allowDownload));
@@ -164,6 +169,8 @@ function UploadCard({ maxBytes, onUploaded, onUnauthorized }: { maxBytes: number
       setFile(null);
       setTitle('');
       setDescription('');
+      setSubmissionUrl('');
+      setDeadline('');
       if (input.current) input.current.value = '';
     } catch (problem) {
       if (!onUnauthorized(problem)) setError(problem instanceof Error ? problem.message : 'Upload failed');
@@ -199,8 +206,10 @@ function UploadCard({ maxBytes, onUploaded, onUnauthorized }: { maxBytes: number
         </label>
         <label className={styles.field}>
           <span>Note for participants (optional)</span>
-          <textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} rows={3} placeholder="Read the full case before the briefing. Submissions are due at 11:59 PM." />
+          <textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} rows={3} placeholder="Read the full case before the briefing. One submission per team." />
         </label>
+
+        <SubmissionFields url={submissionUrl} deadline={deadline} onUrl={setSubmissionUrl} onDeadline={setDeadline} />
 
         <div className={styles.checks}>
           <label className={styles.check}>
@@ -232,6 +241,48 @@ function UploadCard({ maxBytes, onUploaded, onUnauthorized }: { maxBytes: number
         </div>
       )}
     </section>
+  );
+}
+
+function SubmissionFields({ url, deadline, onUrl, onDeadline }: { url: string; deadline: string; onUrl: (value: string) => void; onDeadline: (value: string) => void }) {
+  const chosen = fromLocalInput(deadline);
+  return (
+    <fieldset className={styles.submission}>
+      <legend>Submission</legend>
+      <label className={styles.field}>
+        <span>Google Form link (optional)</span>
+        <input type="text" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} value={url} onChange={event => onUrl(event.target.value)} maxLength={500} placeholder="https://forms.gle/..." />
+      </label>
+      <label className={styles.field}>
+        <span>Deadline (optional)</span>
+        <input type="datetime-local" value={deadline} onChange={event => onDeadline(event.target.value)} />
+      </label>
+      <p className={styles.hint}>
+        {chosen
+          ? chosen > Date.now() ? `Participants see a countdown: ${shortTimeLeft(chosen - Date.now())} from now. The submit button goes away when it ends.` : 'This time has already passed, so participants will see "Submissions closed".'
+          : 'Add a link to show a submit button on the case page. Add a deadline to show a countdown.'}
+        {chosen && <> <button type="button" className={styles.linkButton} onClick={() => onDeadline('')}>Remove deadline</button></>}
+      </p>
+    </fieldset>
+  );
+}
+
+function SubmissionStatus({ item }: { item: CaseItem }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const left = item.deadline ? item.deadline - now : null;
+  return (
+    <p className={styles.status}>
+      {item.submissionUrl
+        ? <a href={item.submissionUrl} target="_blank" rel="noopener noreferrer">Submission form linked</a>
+        : <span>No submission link</span>}
+      {item.deadline && left !== null
+        ? <span data-closed={left <= 0 || undefined}>{left > 0 ? <><b>{shortTimeLeft(left)} left</b>, closes {formatDeadline(item.deadline)}</> : <>Closed {formatDeadline(item.deadline)}</>}</span>
+        : <span>No deadline</span>}
+    </p>
   );
 }
 
@@ -277,17 +328,20 @@ function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }
   const [editing, setEditing] = useState(false);
   const [title, setTitle] = useState(item.title);
   const [description, setDescription] = useState(item.description);
+  const [submissionUrl, setSubmissionUrl] = useState(item.submissionUrl);
+  const [deadline, setDeadline] = useState(toLocalInput(item.deadline));
   const replaceInput = useRef<HTMLInputElement>(null);
 
   const run = async (label: string, action: () => Promise<void>) => {
     setBusy(label);
     setError('');
-    try { await action(); } catch (problem) {
+    try { await action(); return true; } catch (problem) {
       if (!onUnauthorized(problem)) setError(problem instanceof Error ? problem.message : 'Something went wrong');
+      return false;
     } finally { setBusy(''); }
   };
 
-  const patch = (body: Partial<Pick<CaseItem, 'title' | 'description' | 'allowDownload' | 'published'>>, label: string) => run(label, async () => {
+  const patch = (body: Partial<Pick<CaseItem, 'title' | 'description' | 'allowDownload' | 'published' | 'submissionUrl' | 'deadline'>>, label: string) => run(label, async () => {
     const response = await adminApi<{ case: CaseItem }>(`cases/${item.id}`, { method: 'PATCH', body });
     onChange(response.case);
   });
@@ -316,8 +370,21 @@ function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }
 
   const saveEdit = async (event: FormEvent) => {
     event.preventDefault();
-    await patch({ title, description }, 'edit');
-    setEditing(false);
+    const linkError = submissionLinkError(submissionUrl);
+    if (linkError) { setError(linkError); return; }
+    // An untouched deadline is left out, so its seconds are not rounded away.
+    const changed = deadline !== toLocalInput(item.deadline);
+    if (await patch({ title, description, submissionUrl: submissionUrl.trim(), ...(changed ? { deadline: fromLocalInput(deadline) } : {}) }, 'edit')) setEditing(false);
+  };
+
+  // Start from what is saved now, not from what was typed last time.
+  const toggleEdit = () => {
+    setTitle(item.title);
+    setDescription(item.description);
+    setSubmissionUrl(item.submissionUrl);
+    setDeadline(toLocalInput(item.deadline));
+    setError('');
+    setEditing(value => !value);
   };
 
   return (
@@ -339,12 +406,26 @@ function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }
         <form className={styles.editForm} onSubmit={saveEdit}>
           <label className={styles.field}><span>Title</span><input value={title} onChange={event => setTitle(event.target.value)} maxLength={140} required /></label>
           <label className={styles.field}><span>Note for participants</span><textarea value={description} onChange={event => setDescription(event.target.value)} maxLength={2000} rows={3} /></label>
+          <SubmissionFields url={submissionUrl} deadline={deadline} onUrl={setSubmissionUrl} onDeadline={setDeadline} />
           <div className={styles.actions}>
             <button type="submit" className={styles.primary} disabled={Boolean(busy)}>{busy === 'edit' ? 'Saving…' : 'Save'}</button>
-            <button type="button" className={styles.secondary} onClick={() => { setEditing(false); setTitle(item.title); setDescription(item.description); }}>Cancel</button>
+            <button type="button" className={styles.secondary} onClick={toggleEdit}>Cancel</button>
+          </div>
+          <div className={styles.fileActions}>
+            <span>PDF and access</span>
+            <div className={styles.actions}>
+              <button type="button" className={styles.secondary} onClick={() => replaceInput.current?.click()} disabled={Boolean(busy)}>{busy === 'replace' ? 'Replacing…' : 'Replace PDF'}</button>
+              <input ref={replaceInput} type="file" accept="application/pdf,.pdf" hidden onChange={event => replace(event.target.files?.[0])} />
+              <button type="button" className={styles.secondary} onClick={() => patch({ allowDownload: !item.allowDownload }, 'download')} disabled={Boolean(busy)}>
+                {item.allowDownload ? 'Turn off download' : 'Allow download'}
+              </button>
+              <button type="button" className={styles.danger} onClick={remove} disabled={Boolean(busy)}>{busy === 'delete' ? 'Deleting…' : 'Delete case'}</button>
+            </div>
           </div>
         </form>
       )}
+
+      {!editing && <SubmissionStatus item={item} />}
 
       <ShareLink item={item} />
 
@@ -353,16 +434,10 @@ function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }
         <div className={styles.actions}>
           <a className={styles.secondary} href={caseLink(item.slug)} target="_blank" rel="noopener">Open</a>
           {canEdit && <>
-          <button type="button" className={styles.secondary} onClick={() => setEditing(value => !value)} disabled={Boolean(busy)}>Edit</button>
-          <button type="button" className={styles.secondary} onClick={() => replaceInput.current?.click()} disabled={Boolean(busy)}>{busy === 'replace' ? 'Replacing…' : 'Replace PDF'}</button>
-          <input ref={replaceInput} type="file" accept="application/pdf,.pdf" hidden onChange={event => replace(event.target.files?.[0])} />
-          <button type="button" className={styles.secondary} onClick={() => patch({ allowDownload: !item.allowDownload }, 'download')} disabled={Boolean(busy)}>
-            {item.allowDownload ? 'Turn off download' : 'Allow download'}
-          </button>
           <button type="button" className={styles.secondary} onClick={() => patch({ published: !item.published }, 'publish')} disabled={Boolean(busy)}>
             {item.published ? 'Hide link' : 'Make live'}
           </button>
-          <button type="button" className={styles.danger} onClick={remove} disabled={Boolean(busy)}>{busy === 'delete' ? 'Deleting…' : 'Delete'}</button>
+          <button type="button" className={styles.primary} onClick={toggleEdit} disabled={Boolean(busy)} aria-expanded={editing}>{editing ? 'Close editor' : 'Edit case'}</button>
           </>}
         </div>
       </div>

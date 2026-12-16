@@ -107,6 +107,44 @@
 .introText { margin: 10px 0 0; color: #ead7da; line-height: 1.55; white-space: pre-line; max-width: 70ch; }
 .introMeta { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
 
+/* Submission bar: always in reach under the PDF. */
+.submitBar {
+  --tone: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 24px;
+  padding: 12px max(16px, env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  background: var(--surface);
+  border-top: 1px solid var(--line);
+}
+.submitBar[data-tone='soon'] { --tone: var(--warn); border-top-color: var(--warn); }
+.submitBar[data-tone='last'] { --tone: var(--bad); border-top-color: var(--bad); background: #3d0d15; }
+.deadline { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 18px; min-width: 0; }
+.deadline p { margin: 0; color: var(--muted); font-size: .88rem; line-height: 1.4; }
+.countdown { display: flex; gap: 14px; color: var(--tone); font-variant-numeric: tabular-nums; }
+.countdown span { display: grid; justify-items: center; min-width: 2.6ch; }
+.countdown b { font-size: 1.6rem; line-height: 1.1; font-weight: 700; }
+.countdown small { font-size: .72rem; color: var(--muted); }
+.closedTitle { font-size: 1.15rem; }
+.submitButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  margin-left: auto;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
+}
+.submitButton:hover { background: #c92636; }
+.submitButton svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
 .emptyState { margin: auto; padding: 24px; text-align: center; max-width: 440px; }
 .emptyState h1 { margin: 0 0 8px; font-size: 1.5rem; }
 .emptyState p { margin: 0; color: var(--muted); line-height: 1.5; }
@@ -155,6 +193,18 @@
 
 .field { display: grid; gap: 6px; }
 .field > span { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.submission { margin: 0; padding: 14px; min-width: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 12px; border: 1px solid var(--line); border-radius: 14px; }
+.submission legend { padding: 0 6px; font-weight: 650; }
+.submission .hint { grid-column: 1 / -1; font-size: .86rem; }
+.submission input { color-scheme: dark; }
+.status { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 16px; color: var(--muted); font-size: .9rem; }
+.status a { color: var(--ok); font-weight: 600; text-underline-offset: 3px; }
+.status b { color: var(--ink); }
+.status [data-closed] { color: var(--warn); }
+.fileActions { display: grid; gap: 8px; padding-top: 12px; border-top: 1px solid var(--line); }
+.fileActions > span { font-size: .85rem; font-weight: 600; color: var(--muted); }
+.adminApp ::selection, .caseApp ::selection { background: #8f2431; color: #fff; }
+
 .field input, .field textarea, .shareRow input {
   width: 100%;
   min-height: 46px;
@@ -242,4 +292,8 @@
   .shareRow input { flex-basis: 100%; }
   .shareRow button { flex: 1; }
   .card { padding: 14px; }
+  .submission { grid-template-columns: minmax(0, 1fr); padding: 12px; }
+  .submitBar, .deadline { justify-content: center; text-align: center; }
+  .deadline { flex-direction: column; flex: 1 1 100%; }
+  .submitButton { width: 100%; }
 }

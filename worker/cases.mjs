@@ -9,7 +9,7 @@ export const PUBLIC_CASE_API = '/api/cases/';
 export const MAX_CASE_BYTES = 25 * 1024 * 1024; // KV values are capped at 25 MiB.
 const SLUG_PATTERN = /^[2-9a-hj-np-z]{12}$/;
 const fileKey = slug => `case-file:${slug}`;
-const COLUMNS = 'id, slug, title, description, file_name, size, allow_download, published, views, downloads, created_at, updated_at, created_by';
+const COLUMNS = 'id, slug, title, description, file_name, size, allow_download, published, views, downloads, created_at, updated_at, created_by, submission_url, deadline';
 
 export class CaseError extends Error {
   constructor(status, message) { super(message); this.status = status; }
@@ -41,9 +41,19 @@ async function ensureSchema(env) {
       downloads INTEGER NOT NULL DEFAULT 0,
       created_at INTEGER NOT NULL,
       updated_at INTEGER NOT NULL,
-      created_by TEXT
+      created_by TEXT,
+      submission_url TEXT,
+      deadline INTEGER
     )`),
   ]);
+  // Older databases have the table without the submission columns.
+  const info = await env.DB.prepare("SELECT name FROM pragma_table_info('cases')").all();
+  const have = new Set(info.results.map(column => column.name));
+  for (const [name, type] of [['submission_url', 'TEXT'], ['deadline', 'INTEGER']]) {
+    if (have.has(name)) continue;
+    try { await env.DB.prepare(`ALTER TABLE cases ADD COLUMN ${name} ${type}`).run(); }
+    catch (error) { if (!/duplicate column/i.test(String(error))) throw error; }
+  }
   schemaReady = true;
 }
 
@@ -62,7 +72,32 @@ function toCase(row) {
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     createdBy: row.created_by,
+    submissionUrl: row.submission_url ?? '',
+    deadline: row.deadline ?? null,
   };
+}
+
+// The participant page turns this into the Submit button, so only web links are
+// allowed. An empty value removes the button.
+function cleanSubmissionUrl(value) {
+  const text = String(value ?? '').trim();
+  if (!text) return null;
+  if (text.length > 500) throw new CaseError(400, 'The submission link is too long');
+  let url = null;
+  try { url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`); } catch { /* reported below */ }
+  if (!url || !['https:', 'http:'].includes(url.protocol) || !url.hostname.includes('.')) {
+    throw new CaseError(400, 'Paste the full submission link, for example https://forms.gle/abc123');
+  }
+  url.protocol = 'https:';
+  return url.href;
+}
+
+// Epoch milliseconds, or nothing for no deadline.
+function cleanDeadline(value) {
+  if (value === null || value === undefined || value === '') return null;
+  const time = Number(value);
+  if (!Number.isFinite(time) || time <= 0 || time > 4102444800000) throw new CaseError(400, 'Pick a valid deadline date and time');
+  return Math.round(time);
 }
 
 function cleanText(value, max) {
@@ -119,13 +154,15 @@ export async function handleCaseAdminApi(request, env, path, username) {
     if (!title) throw new CaseError(400, 'Give the case a title');
     const file = form.get('file');
     const bytes = await readPdf(file);
+    const submissionUrl = cleanSubmissionUrl(form.get('submissionUrl'));
+    const deadline = cleanDeadline(form.get('deadline'));
     const slug = createToken().toLowerCase();
     const now = Date.now();
     await env.TICKET_IMAGES.put(fileKey(slug), bytes);
-    const row = await env.DB.prepare(`INSERT INTO cases (slug, title, description, file_name, size, allow_download, published, created_at, updated_at, created_by)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${COLUMNS}`)
+    const row = await env.DB.prepare(`INSERT INTO cases (slug, title, description, file_name, size, allow_download, published, created_at, updated_at, created_by, submission_url, deadline)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING ${COLUMNS}`)
       .bind(slug, title, cleanText(form.get('description'), 2000) || null, cleanFileName(file.name), bytes.byteLength,
-        flag(form.get('allowDownload'), true) ? 1 : 0, flag(form.get('published'), true) ? 1 : 0, now, now, username)
+        flag(form.get('allowDownload'), true) ? 1 : 0, flag(form.get('published'), true) ? 1 : 0, now, now, username, submissionUrl, deadline)
       .first();
     return json({ case: toCase(row) }, 201);
   }
@@ -154,8 +191,10 @@ export async function handleCaseAdminApi(request, env, path, username) {
     const description = body.description === undefined ? current.description : cleanText(body.description, 2000) || null;
     const allow = body.allowDownload === undefined ? current.allow_download : body.allowDownload ? 1 : 0;
     const published = body.published === undefined ? current.published : body.published ? 1 : 0;
-    const row = await env.DB.prepare(`UPDATE cases SET title = ?, description = ?, allow_download = ?, published = ?, updated_at = ? WHERE id = ? RETURNING ${COLUMNS}`)
-      .bind(title, description, allow, published, Date.now(), id).first();
+    const submissionUrl = body.submissionUrl === undefined ? current.submission_url : cleanSubmissionUrl(body.submissionUrl);
+    const deadline = body.deadline === undefined ? current.deadline : cleanDeadline(body.deadline);
+    const row = await env.DB.prepare(`UPDATE cases SET title = ?, description = ?, allow_download = ?, published = ?, submission_url = ?, deadline = ?, updated_at = ? WHERE id = ? RETURNING ${COLUMNS}`)
+      .bind(title, description, allow, published, submissionUrl, deadline, Date.now(), id).first();
     return json({ case: toCase(row) });
   }
 
@@ -180,8 +219,10 @@ async function publicRoute(request, env, ctx) {
   if (!row) throw new CaseError(404, 'This case is not available. Check the link with the organizers.');
 
   if (!match[2]) {
-    ctx.waitUntil(countView(env, row.id));
-    return json({ case: publicFields(row) });
+    // The open page asks again now and then (?refresh) to pick up a new deadline
+    // or link. That is not another view.
+    if (!url.searchParams.has('refresh')) ctx.waitUntil(countView(env, row.id));
+    return json({ case: publicFields(row), now: Date.now() });
   }
 
   const download = url.searchParams.has('download');
@@ -206,7 +247,7 @@ async function publicRoute(request, env, ctx) {
 
 function publicFields(row) {
   const item = toCase(row);
-  return { slug: item.slug, title: item.title, description: item.description, fileName: item.fileName, size: item.size, allowDownload: item.allowDownload, updatedAt: item.updatedAt };
+  return { slug: item.slug, title: item.title, description: item.description, fileName: item.fileName, size: item.size, allowDownload: item.allowDownload, updatedAt: item.updatedAt, submissionUrl: item.submissionUrl, deadline: item.deadline };
 }
 
 function countView(env, id) {
@@ -248,7 +289,7 @@ async function caseHead(request, env, ctx) {
     ctx.waitUntil(countView(env, row.id));
     const file = `/api/cases/${row.slug}/file?v=${row.updated_at}`;
     return {
-      data: { case: publicFields(row) },
+      data: { case: publicFields(row), now: Date.now() },
       tags: `<link rel="preload" href="${escapeAttribute(file)}" as="fetch" crossorigin="anonymous" fetchpriority="high">`
         // Keep this path in step with PDFJS_BASE in components/cases/pdf-viewer.tsx.
         + '<link rel="modulepreload" href="/pdfjs/6.5.438/pdf.min.mjs">',
