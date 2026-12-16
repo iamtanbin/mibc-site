@@ -81,19 +81,18 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 3. **People.** One list of people, so fixing a phone number or email once fixes it everywhere.
 4. **Email limit.** Ticket and information emails count against the same 900 a day. The Today page shows what is left. A send bigger than what is left continues the next day.
 
-### One email screen
-**Emails**, then **New email**, then pick a type.
+### One email screen (agreed 2026-12-17)
+One flow for every event. An event can send any number of information and ticket emails.
 
-| | Information email | Ticket email |
-| --- | --- | --- |
-| Used for | Briefings, instructions, sending the case | Entry to a workshop or event |
-| Message | Written by the sender | Starts from an editable ticket message |
-| QR ticket for each person | No | Yes, added automatically with their name |
-| Scanned at the door | No | Yes |
+1. Create the event and upload the team CSV.
+2. The system lists errors, such as a missing or repeated email. Fix them, then save the list.
+3. **Emails**, **New email**, choose the event.
+4. Choose who gets it: every member, team leaders only, chosen teams, or a few people.
+5. A **Ticket** switch. When on, upload the ticket design, and every member being ticketed gets their own QR code by email. A ticket is never sent to a leader only.
+6. Write the email, send a test to yourself, then send. The screen shows how many emails will go out.
+7. At the door, choose the event on the scan screen, then scan. A code from another event is reported as the wrong event.
 
-- Recipients for both types: everyone in an event, a team, a few chosen people, or an uploaded sheet.
 - A case goes out as a link to the case page, not as an attachment.
-- A test email can be sent first.
 - Pressing **Send** starts the sending. Nobody has to open GitHub.
 - Failed addresses are listed and can be fixed and resent on their own.
 - Resending a ticket gives the person the same QR code.
