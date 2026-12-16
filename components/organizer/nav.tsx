@@ -17,6 +17,20 @@ function current(path: string, hash: string) {
 
 export function OrganizerNav() {
   const [active, setActive] = useState('');
+  const [helper, setHelper] = useState(false);
+
+  // Helpers do not see the screens they cannot use. The server enforces it too.
+  useEffect(() => {
+    const check = () => {
+      fetch('/api/tm/session', { credentials: 'same-origin', cache: 'no-store' })
+        .then(response => (response.ok ? response.json() : null))
+        .then(user => setHelper(user?.role === 'helper'))
+        .catch(() => undefined);
+    };
+    check();
+    window.addEventListener('mibc-account', check);
+    return () => window.removeEventListener('mibc-account', check);
+  }, []);
 
   useEffect(() => {
     const update = () => {
@@ -33,7 +47,7 @@ export function OrganizerNav() {
   return (
     <nav className={styles.bar} aria-label="Organizer tools">
       <span className={styles.brand}>MIBC organizer</span>
-      {ORGANIZER_MENU.map(item => (
+      {ORGANIZER_MENU.filter(item => !(helper && item.superOnly)).map(item => (
         <a key={item.href} href={item.href} aria-current={active === item.href ? 'page' : undefined}>{item.label}</a>
       ))}
     </nav>

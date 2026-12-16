@@ -12,10 +12,13 @@ export function CaseAdmin() {
   const [cases, setCases] = useState<CaseItem[]>([]);
   const [maxBytes, setMaxBytes] = useState(25 * 1024 * 1024);
   const [notice, setNotice] = useState('');
+  const [superAdmin, setSuperAdmin] = useState(false);
 
   const load = useCallback(async () => {
     try {
-      const data = await adminApi<ListResponse>('cases');
+      const [data, me] = await Promise.all([adminApi<ListResponse>('cases'), adminApi<{ role: string }>('session')]);
+      setSuperAdmin(me.role === 'super');
+      window.dispatchEvent(new Event('mibc-account'));
       setCases(data.cases);
       setUsername(data.username);
       setMaxBytes(data.maxBytes);
@@ -78,7 +81,7 @@ export function CaseAdmin() {
 
         {notice && <p className={styles.errorText} role="alert">{notice}</p>}
 
-        <UploadCard maxBytes={maxBytes} onUploaded={upsert} onUnauthorized={unauthorized} />
+        {superAdmin && <UploadCard maxBytes={maxBytes} onUploaded={upsert} onUnauthorized={unauthorized} />}
 
         <section className={styles.listSection} aria-labelledby="case-list-title">
           <div className={styles.sectionHead}>
@@ -86,11 +89,12 @@ export function CaseAdmin() {
             <button type="button" className={styles.linkButton} onClick={() => void load()}>Refresh</button>
           </div>
           {cases.length === 0 ? (
-            <p className={styles.hint}>No cases yet. Upload a PDF above and you will get a link to share with participants.</p>
+            <p className={styles.hint}>{superAdmin ? 'No cases yet. Upload a PDF above and you will get a link to share with participants.' : 'No cases yet.'}</p>
           ) : (
             <ul className={styles.caseList}>
               {cases.map(item => (
                 <CaseRow
+                  canEdit={superAdmin}
                   key={item.id}
                   item={item}
                   maxBytes={maxBytes}
@@ -260,7 +264,8 @@ function ShareLink({ item }: { item: CaseItem }) {
   );
 }
 
-function CaseRow({ item, maxBytes, onChange, onRemove, onUnauthorized }: {
+function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }: {
+  canEdit: boolean;
   item: CaseItem;
   maxBytes: number;
   onChange: (item: CaseItem) => void;
@@ -347,6 +352,7 @@ function CaseRow({ item, maxBytes, onChange, onRemove, onUnauthorized }: {
         <span className={styles.rowStats}><b>{item.views}</b> views · <b>{item.downloads}</b> downloads</span>
         <div className={styles.actions}>
           <a className={styles.secondary} href={caseLink(item.slug)} target="_blank" rel="noopener">Open</a>
+          {canEdit && <>
           <button type="button" className={styles.secondary} onClick={() => setEditing(value => !value)} disabled={Boolean(busy)}>Edit</button>
           <button type="button" className={styles.secondary} onClick={() => replaceInput.current?.click()} disabled={Boolean(busy)}>{busy === 'replace' ? 'Replacing…' : 'Replace PDF'}</button>
           <input ref={replaceInput} type="file" accept="application/pdf,.pdf" hidden onChange={event => replace(event.target.files?.[0])} />
@@ -357,6 +363,7 @@ function CaseRow({ item, maxBytes, onChange, onRemove, onUnauthorized }: {
             {item.published ? 'Hide link' : 'Make live'}
           </button>
           <button type="button" className={styles.danger} onClick={remove} disabled={Boolean(busy)}>{busy === 'delete' ? 'Deleting…' : 'Delete'}</button>
+          </>}
         </div>
       </div>
       {error && <p className={styles.errorText} role="alert">{error}</p>}

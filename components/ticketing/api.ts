@@ -48,7 +48,8 @@ export function eventHeaders(): Record<string, string> {
 
 export type SupportSummary = { waiting: number; unread: number };
 
-export type Bootstrap = { username: string; event: EventInfo; attendees: Attendee[]; support?: SupportSummary; serverTime: number };
+export type Role = 'super' | 'helper';
+export type Bootstrap = { username: string; role: Role; event: EventInfo; attendees: Attendee[]; support?: SupportSummary; serverTime: number };
 
 export type CheckInResult = { result: 'checked_in' | 'already' | 'not_found'; attendee: Attendee | null; otherEvent?: { id: number; name: string } | null };
 

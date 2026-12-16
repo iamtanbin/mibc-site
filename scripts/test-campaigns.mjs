@@ -12,6 +12,7 @@ import {
 import { hashPassword } from "../worker/campaigns/shared.mjs";
 import service from "../worker/campaigns/entry.mjs";
 import { campaignGateway } from "../worker/campaigns/gateway.mjs";
+import { helperMay } from "../worker/accounts.mjs";
 
 // Real SQLite statements behind the same binding interface, without network or SMTP.
 const sqlite = new DatabaseSync(":memory:");
@@ -62,32 +63,36 @@ const db = {
 };
 const env = { CAMPAIGN_DB: db, CAMPAIGN_RUNNER_TOKEN: "synthetic-test-token" };
 const password = "synthetic-test-only";
-const addUser = async (username, role, name = null) =>
+const people = {};
+const addUser = async (username, role, name = null) => {
+  people[username] = { username, role, name: name || username };
   sqlite
     .prepare("INSERT INTO admins(username,password_hash,role,display_name) VALUES(?,?,?,?)")
     .run(username, await hashPassword(password), role, name);
+};
 await addUser("test@nsumibc.online", "admin");
 await addUser("lengra", "helper", "Lengra Faiyaz");
 await addUser("madok", "helper", "Madok Mursalin");
 
-let cookie = "";
+// Who is signed in; the main site normally works this out.
+let actor = null;
 async function call(path = "", data, expected = 200, headers = {}) {
   const response = await handleCampaignApi(
     new Request(`https://test.local/api/campaigns/${path}`, {
       method: data === undefined ? "GET" : "POST",
-      headers: { cookie, origin: "https://test.local", ...headers },
+      headers: { origin: "https://test.local", ...headers },
       body: data === undefined ? undefined : JSON.stringify(data),
     }),
     env,
+    actor,
   );
   const result = await response.json();
   assert.equal(response.status, expected, `${path}: ${JSON.stringify(result)}`);
   return { result, response };
 }
 async function login(username) {
-  const { response, result } = await call("login", { username, password });
-  cookie = response.headers.get("set-cookie").split(";")[0];
-  return result;
+  actor = people[username];
+  return (await call("session")).result;
 }
 const runner = (action, data) =>
   call(`runner/${action}`, data, 200, {
@@ -148,7 +153,6 @@ assert.match(rendered.html, /href="https:\/\/nsumibc.online\/case\/abc\/"/);
 
 // Sign-in and roles.
 await call("session", undefined, 401);
-await call("login", { username: "lengra", password: "wrong" }, 401);
 const helper = await login("lengra");
 assert.equal(helper.role, "helper");
 assert.equal(helper.name, "Lengra Faiyaz");
@@ -355,46 +359,70 @@ bigEmail = (await call(`emails/${bigEmail.id}/start`, { confirm: true, expected:
 assert.equal(bigEmail.counts.total, 3000);
 await call(`emails/${bigEmail.id}/pause`, {});
 
-// Logout, then the isolated backend refuses direct traffic.
-await call("logout", {});
+// Signed out, and the isolated backend refuses direct traffic.
+actor = null;
 await call("session", undefined, 401);
 const serviceEnv = { ...env, CAMPAIGN_GATEWAY_TOKEN: "local-gateway", PUBLIC_ORIGIN: "https://nsumibc.online" };
-assert.equal(
-  (await service.fetch(new Request("https://backend.local/api/campaigns/session"), serviceEnv)).status,
-  404,
-);
-const forwarded = await service.fetch(
-  new Request("https://backend.local/api/campaigns/login", {
-    method: "POST",
-    headers: {
-      "x-campaign-gateway": "local-gateway",
-      "x-campaign-client-ip": "192.0.2.1",
-      origin: "https://nsumibc.online",
-    },
-    body: JSON.stringify({ username: "test@nsumibc.online", password }),
-  }),
-  serviceEnv,
-);
+const direct = (headers) =>
+  service.fetch(new Request("https://backend.local/api/campaigns/session", { headers }), serviceEnv);
+assert.equal((await direct({})).status, 404);
+assert.equal((await direct({ "x-campaign-user": "intruder", "x-campaign-role": "admin" })).status, 404);
+const forwarded = await direct({ "x-campaign-gateway": "local-gateway", "x-campaign-user": "lengra", "x-campaign-role": "helper" });
 assert.equal(forwarded.status, 200);
-assert.ok(forwarded.headers.get("set-cookie").includes("Secure"));
+assert.equal((await forwarded.json()).role, "helper");
+
+// The main site signs people in and tells the service who they are.
+const accounts = { username: "admin1", password_hash: await hashPassword(password), role: "super", display_name: "Admin One" };
+let session = null;
+const siteDb = {
+  prepare(sql) {
+    let args = [];
+    const statement = {
+      bind: (...values) => ((args = values), statement),
+      async first() {
+        if (sql.includes("login_failures")) return { count: 0 };
+        if (sql.includes("FROM sessions")) return args[0] === session ? accounts : null;
+        return args[0] === accounts.username ? accounts : null;
+      },
+      async run() {
+        if (sql.startsWith("INSERT INTO sessions")) session = args[0];
+        if (sql.startsWith("DELETE FROM sessions WHERE id")) session = null;
+      },
+    };
+    return statement;
+  },
+  batch: async (statements) => Promise.all(statements.map((statement) => statement.run())),
+};
+const gatewayEnv = { DB: siteDb, CAMPAIGN_API_ORIGIN: "https://backend.local", CAMPAIGN_GATEWAY_TOKEN: "local-gateway" };
+const site = (path, init) => campaignGateway(new Request(`https://nsumibc.online/api/campaigns/${path}`, init), gatewayEnv);
 const realFetch = globalThis.fetch;
 try {
-  globalThis.fetch = async (url, options) => {
-    assert.equal(url, "https://backend.local/api/campaigns/session");
-    assert.equal(options.headers.get("x-campaign-gateway"), "local-gateway");
-    assert.equal(options.headers.get("x-campaign-client-ip"), "192.0.2.2");
-    return new Response("ok");
-  };
-  const gateway = await campaignGateway(
-    new Request("https://nsumibc.online/api/campaigns/session", {
-      headers: { "cf-connecting-ip": "192.0.2.2", "x-campaign-client-ip": "spoofed" },
-    }),
-    { CAMPAIGN_API_ORIGIN: "https://backend.local", CAMPAIGN_GATEWAY_TOKEN: "local-gateway" },
-  );
-  assert.equal(gateway.status, 200);
+  let sent = null;
+  globalThis.fetch = async (url, options) => ((sent = options.headers), new Response("ok"));
+  const spoofed = { "x-campaign-user": "intruder", "x-campaign-role": "admin" };
+  assert.equal((await site("session", { headers: spoofed })).status, 401);
+  assert.equal(sent, null);
+  const signedIn = await site("login", { method: "POST", body: JSON.stringify({ username: "Admin1@nsumibc.online", password }) });
+  assert.equal(signedIn.status, 200);
+  assert.equal((await signedIn.json()).role, "admin");
+  const cookieHeader = signedIn.headers.get("set-cookie").split(";")[0];
+  assert.equal((await site("session", { headers: { ...spoofed, cookie: cookieHeader, "cf-connecting-ip": "192.0.2.2" } })).status, 200);
+  assert.equal(sent.get("x-campaign-user"), "admin1");
+  assert.equal(sent.get("x-campaign-client-ip"), "192.0.2.2");
+  assert.equal(sent.get("cookie"), null);
+  await site("logout", { method: "POST", headers: { cookie: cookieHeader } });
+  assert.equal((await site("session", { headers: { cookie: cookieHeader } })).status, 401);
 } finally {
   globalThis.fetch = realFetch;
 }
+
+// A helper can answer chats and check people in, but not run things.
+assert.equal(helperMay("POST", "checkin"), true);
+assert.equal(helperMay("POST", "mail/resend"), true);
+assert.equal(helperMay("PATCH", "attendees/4"), true);
+for (const [method, path] of [["DELETE", "attendees/4"], ["POST", "attendees"], ["POST", "events"], ["POST", "mail/start"], ["POST", "cases"], ["DELETE", "support/4"], ["POST", "support/faq"]])
+  assert.equal(helperMay(method, path), false, `${method} ${path}`);
+
 // ---- Hardening checks ----
 await login("test@nsumibc.online");
 // Hot sender and dashboard queries use indexes instead of scanning every recipient.
@@ -484,13 +512,6 @@ assert.equal(variants[0].leader_email, "lead@example.com");
 assert.equal(variants[0].members[0].phone, "01811111111");
 assert.deepEqual(variants[0].members.map((m) => m.name), ["Lead Person", "Second", "Third"]);
 assert.equal(variants[0].members[2].email, "third@example.com");
-
-// Wrong passwords lock that account after 8 tries, not the whole network.
-cookie = "";
-for (let i = 0; i < 8; i++)
-  await call("login", { username: "madok", password: "wrong" }, 401, { "cf-connecting-ip": "198.51.100.7" });
-await call("login", { username: "madok", password }, 429, { "cf-connecting-ip": "198.51.100.7" });
-await call("login", { username: "lengra", password }, 200, { "cf-connecting-ip": "198.51.100.7" });
 
 sqlite.close();
 console.log(

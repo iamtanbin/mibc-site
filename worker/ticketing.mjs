@@ -1,6 +1,6 @@
 import {
-  attendeesFromCsv, cleanAttendee, createToken, normalizeToken, randomHex, sha256Hex, verifyPassword,
-} from './ticketing-shared.mjs';
+  attendeesFromCsv, cleanAttendee, createToken, normalizeToken, } from './ticketing-shared.mjs';
+import { AccountError, SUPER_ONLY, helperMay, sessionUser, signIn, signOut } from './accounts.mjs';
 import { MailError, handleMailApi, handleRunnerApi } from './mail.mjs';
 import { DEFAULT_BODY, DEFAULT_SUBJECT } from './mail-template.mjs';
 import { ensureTicketSchema } from './ticketing-schema.mjs';
@@ -9,14 +9,7 @@ import { SupportError, handleSupportAdminApi, supportSummary } from './support.m
 
 export const API_PREFIX = '/api/tm/';
 const DEFAULT_EVENT = 1;
-const SESSION_COOKIE = 'tm_session';
-const SESSION_HOURS = 24;
-const MAX_FAILURES = 8;
-const FAILURE_WINDOW = 15 * 60 * 1000;
 const IMPORT_CHUNK = 500;
-// Compared against when a username does not exist, so timing does not reveal it.
-const DUMMY_HASH = 'pbkdf2_sha256$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA';
-
 const ATTENDEE_COLUMNS = 'id, token, name, student_id, email, phone, team, source, created_at, checked_in_at, checked_in_by, mail_status, mail_sent_at, ticket_ready_at';
 const MAX_TICKET_BYTES = 3 * 1024 * 1024;
 const MAX_TEMPLATE_BYTES = 10 * 1024 * 1024;
@@ -57,33 +50,11 @@ function toAttendee(row) {
   };
 }
 
-function readCookie(request, name) {
-  const header = request.headers.get('cookie') || '';
-  for (const part of header.split(';')) {
-    const [key, ...value] = part.trim().split('=');
-    if (key === name) return value.join('=');
-  }
-  return null;
-}
-
-function sessionCookie(request, value, maxAge) {
-  const secure = new URL(request.url).protocol === 'https:' ? '; Secure' : '';
-  return `${SESSION_COOKIE}=${value}; Path=/api/tm; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`;
-}
-
 async function readJson(request) {
   if (!(request.headers.get('content-type') || '').includes('application/json')) {
     throw new HttpError(415, 'Send JSON');
   }
   try { return await request.json(); } catch { throw new HttpError(400, 'Invalid JSON'); }
-}
-
-async function currentUser(request, env) {
-  const id = readCookie(request, SESSION_COOKIE);
-  if (!id || !/^[0-9a-f]{64}$/.test(id)) return null;
-  const row = await env.DB.prepare('SELECT username FROM sessions WHERE id = ? AND expires_at > ?')
-    .bind(await sha256Hex(id), Date.now()).first();
-  return row?.username ?? null;
 }
 
 // The event a request is about: the x-event-id header, or the first event.
@@ -124,54 +95,23 @@ async function listEvents(env) {
   return json({ events: rows.results.map(row => ({ ...toEvent(row), total: row.total, present: row.present })) });
 }
 
-async function login(request, env, ctx) {
+async function login(request, env) {
   const body = await readJson(request);
-  const username = String(body.username ?? '').trim().toLowerCase().slice(0, 64);
-  const password = String(body.password ?? '').slice(0, 256);
-  if (!username || !password) throw new HttpError(400, 'Enter your ID and password');
-
-  const now = Date.now();
-  const failures = await env.DB.prepare('SELECT COUNT(*) AS count FROM login_failures WHERE username = ? AND failed_at > ?')
-    .bind(username, now - FAILURE_WINDOW).first();
-  if ((failures?.count ?? 0) >= MAX_FAILURES) throw new HttpError(429, 'Too many attempts. Wait 15 minutes and try again.');
-
-  const organizer = await env.DB.prepare('SELECT password_hash FROM organizers WHERE username = ?').bind(username).first();
-  const valid = await verifyPassword(password, organizer?.password_hash ?? DUMMY_HASH);
-  if (!organizer || !valid) {
-    ctx.waitUntil(env.DB.batch([
-      env.DB.prepare('INSERT INTO login_failures (username, failed_at) VALUES (?, ?)').bind(username, now),
-      env.DB.prepare('DELETE FROM login_failures WHERE failed_at < ?').bind(now - 24 * 3600 * 1000),
-    ]));
-    throw new HttpError(401, 'Wrong ID or password');
-  }
-
-  const sessionId = randomHex(32);
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO sessions (id, username, expires_at) VALUES (?, ?, ?)')
-      .bind(await sha256Hex(sessionId), username, now + SESSION_HOURS * 3600 * 1000),
-    env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?').bind(now),
-    env.DB.prepare('DELETE FROM login_failures WHERE username = ?').bind(username),
-  ]);
-  return json({ username, event: await getEvent(env, DEFAULT_EVENT) }, 200, {
-    'set-cookie': sessionCookie(request, sessionId, SESSION_HOURS * 3600),
-  });
+  const { user, cookie } = await signIn(request, env, body.username, body.password);
+  return json({ ...user, event: await getEvent(env, DEFAULT_EVENT) }, 200, { 'set-cookie': cookie });
 }
 
 async function logout(request, env) {
-  const id = readCookie(request, SESSION_COOKIE);
-  if (id && /^[0-9a-f]{64}$/.test(id)) {
-    await env.DB.prepare('DELETE FROM sessions WHERE id = ?').bind(await sha256Hex(id)).run();
-  }
-  return json({ ok: true }, 200, { 'set-cookie': sessionCookie(request, '', 0) });
+  return json({ ok: true }, 200, { 'set-cookie': await signOut(request, env) });
 }
 
-async function bootstrap(env, username, ev) {
+async function bootstrap(env, user, ev) {
   const [event, attendees, support] = await Promise.all([
     getEvent(env, ev),
     env.DB.prepare(`SELECT ${ATTENDEE_COLUMNS} FROM attendees WHERE event_id = ? ORDER BY name COLLATE NOCASE`).bind(ev).all(),
     supportSummary(env).catch(() => ({ waiting: 0, unread: 0 })),
   ]);
-  return json({ username, event, attendees: attendees.results.map(toAttendee), support, serverTime: Date.now() });
+  return json({ username: user.username, role: user.role, event, attendees: attendees.results.map(toAttendee), support, serverTime: Date.now() });
 }
 
 async function checkIn(request, env, ctx, username) {
@@ -476,15 +416,18 @@ async function route(request, env, ctx) {
     if (origin && origin !== url.origin) throw new HttpError(403, 'Cross origin request blocked');
   }
 
-  if (path === 'login' && method === 'POST') return login(request, env, ctx);
+  if (path === 'login' && method === 'POST') return login(request, env);
   if (path === 'logout' && method === 'POST') return logout(request, env);
   if (path.startsWith('mail/runner/')) return handleRunnerApi(request, env, path);
 
-  const username = await currentUser(request, env);
-  if (!username) throw new HttpError(401, 'Please log in');
+  const user = await sessionUser(request, env);
+  if (!user) throw new HttpError(401, 'Please log in');
+  const { username } = user;
+  if (path === 'session' && method === 'GET') return json(user);
+  if (user.role !== 'super' && !helperMay(method, path)) throw new HttpError(403, SUPER_ONLY);
   const ev = eventIdOf(request);
 
-  if (path === 'bootstrap' && method === 'GET') return bootstrap(env, username, ev);
+  if (path === 'bootstrap' && method === 'GET') return bootstrap(env, user, ev);
   if (path === 'checkin' && method === 'POST') return checkIn(request, env, ctx, username);
   if (path === 'events' && method === 'GET') return listEvents(env);
   if (path === 'events' && method === 'POST') return createEvent(request, env);
@@ -529,7 +472,7 @@ export async function handleTicketApi(request, env, ctx) {
     await ensureTicketSchema(env);
     return await route(request, env, ctx);
   } catch (error) {
-    if (error instanceof HttpError || error instanceof MailError || error instanceof CaseError || error instanceof SupportError) return json({ error: error.message }, error.status);
+    if (error instanceof HttpError || error instanceof MailError || error instanceof CaseError || error instanceof SupportError || error instanceof AccountError) return json({ error: error.message }, error.status);
     console.error('Ticket API error', error);
     return json({ error: 'Something went wrong. Try again.' }, 500);
   }

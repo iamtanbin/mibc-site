@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
-import { api, ApiError, formatTime, getActiveEvent, normalizeToken, setActiveEvent, type Attendee, type Bootstrap, type CheckInResult, type EventInfo, type SupportSummary } from './api';
+import { api, ApiError, formatTime, getActiveEvent, normalizeToken, setActiveEvent, type Attendee, type Bootstrap, type CheckInResult, type EventInfo, type Role, type SupportSummary } from './api';
 import { Dashboard } from './dashboard';
 import { MailPanel } from './mail';
 import { HelpDesk } from './help-desk';
@@ -31,6 +31,7 @@ function saveQueue(queue: Pending[]) {
 export function TicketApp() {
   const [phase, setPhase] = useState<'loading' | 'login' | 'ready'>('loading');
   const [username, setUsername] = useState('');
+  const [role, setRole] = useState<Role>('helper');
   const [event, setEvent] = useState<EventInfo | null>(null);
   const [attendees, setAttendees] = useState<Attendee[]>([]);
   const [tab, setTabState] = useState<Tab>('scan');
@@ -95,6 +96,8 @@ export function TicketApp() {
       setEvent(data.event);
       if (data.support) setSupport(data.support);
       setUsername(data.username);
+      setRole(data.role);
+      window.dispatchEvent(new Event('mibc-account'));
       setOffline(false);
       setPhase('ready');
     } catch (error) {
@@ -229,6 +232,7 @@ export function TicketApp() {
     signedOut();
   }, [signedOut]);
 
+  const superAdmin = role === 'super';
   const counted = useMemo(() => attendees.filter(attendee => attendee.source !== 'test'), [attendees]);
   const present = useMemo(() => counted.filter(attendee => attendee.checkedInAt).length, [counted]);
 
@@ -265,6 +269,7 @@ export function TicketApp() {
               event={event}
               attendees={attendees}
               username={username}
+              superAdmin={superAdmin}
               onEvent={setEvent}
               onUpsert={upsert}
               onRemove={remove}
@@ -275,14 +280,15 @@ export function TicketApp() {
             />
           </section>
         )}
-        {tab === 'mail' && (
+        {tab === 'mail' && !superAdmin && <section className={`${styles.panel} ${styles.scroll}`}><p className={styles.splash}>Only a super admin can send ticket emails.</p></section>}
+        {tab === 'mail' && superAdmin && (
           <section className={`${styles.panel} ${styles.scroll}`}>
             <MailPanel active={tab === 'mail'} eventName={event?.name ?? ''} onUnauthorized={signedOut} />
           </section>
         )}
         {tab === 'support' && (
           <section className={styles.panel}>
-            <HelpDesk active={tab === 'support'} username={username} request={api} onUnauthorized={signedOut} onSummary={setSupport} />
+            <HelpDesk active={tab === 'support'} canEditQuestions={superAdmin} username={username} request={api} onUnauthorized={signedOut} onSummary={setSupport} />
           </section>
         )}
       </main>
@@ -296,10 +302,10 @@ export function TicketApp() {
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg>
           Event
         </button>
-        <button type="button" aria-current={tab === 'mail' ? 'page' : undefined} onClick={() => { setTab('mail'); }}>
+        {superAdmin && <button type="button" aria-current={tab === 'mail' ? 'page' : undefined} onClick={() => { setTab('mail'); }}>
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" /></svg>
           Mail
-        </button>
+        </button>}
         <button type="button" aria-current={tab === 'support' ? 'page' : undefined} onClick={() => { setTab('support'); }}>
           <span className={styles.tabIcon}>
             <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" /></svg>

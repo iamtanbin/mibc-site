@@ -96,7 +96,8 @@
 
 .tabs {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   border-top: 1px solid var(--line);
   background: rgba(26, 7, 12, .98);
   padding-bottom: env(safe-area-inset-bottom);

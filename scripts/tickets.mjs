@@ -6,7 +6,7 @@
 //   npm run tickets -- render [--remote] [--template tickets/template.webp]
 //   npm run tickets -- upload [--remote]
 //   npm run tickets -- upload-template [--remote]
-//   npm run tickets -- organizer <id> [--password <password>] [--remote]
+//   npm run tickets -- organizer <id> [--role super|helper] [--name <name>] [--password <password>] [--remote]
 //
 // Without --remote the commands use the local development database.
 
@@ -251,9 +251,13 @@ async function organizer() {
   if (!username || !/^[a-z0-9._-]{3,64}$/.test(username)) throw new Error('Give an organizer ID of 3 to 64 letters, numbers, dots, dashes or underscores.');
   const password = option('--password') ?? readablePassword();
   if (password.length < 8) throw new Error('Use a password of at least 8 characters.');
+  const role = option('--role');
+  if (role && !['super', 'helper'].includes(role)) throw new Error('--role is super or helper.');
+  const name = option('--name')?.slice(0, 80);
   const hash = await hashPassword(password);
-  await runSql([`INSERT INTO organizers (username, password_hash, created_at) VALUES (${sqlText(username)}, ${sqlText(hash)}, ${Date.now()})
-    ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash;`, `DELETE FROM sessions WHERE username = ${sqlText(username)};`]);
+  // A new account is a helper unless told otherwise; resetting a password keeps the role.
+  await runSql([`INSERT INTO organizers (username, password_hash, created_at, role, display_name) VALUES (${sqlText(username)}, ${sqlText(hash)}, ${Date.now()}, ${sqlText(role || 'helper')}, ${sqlText(name)})
+    ON CONFLICT(username) DO UPDATE SET password_hash = excluded.password_hash${role ? ', role = excluded.role' : ''}${name ? ', display_name = excluded.display_name' : ''};`, `DELETE FROM sessions WHERE username = ${sqlText(username)};`]);
   await mkdir(ticketsDir, { recursive: true });
   const target = remote ? 'mibc-site' : 'local dev';
   await appendFile(path.join(ticketsDir, 'organizer-logins.txt'), `${new Date().toISOString()}  ${target}  ID: ${username}  Password: ${password}\n`);
@@ -267,7 +271,7 @@ try {
   else if (command === 'upload-template') await uploadTemplate();
   else if (command === 'organizer') await organizer();
   else {
-    console.log('Usage:\n  npm run tickets -- import <file.csv> [--test] [--remote]\n  npm run tickets -- render [--remote] [--template <file>]\n  npm run tickets -- upload [--remote]\n  npm run tickets -- upload-template [--remote]\n  npm run tickets -- organizer <id> [--password <password>] [--remote]');
+    console.log('Usage:\n  npm run tickets -- import <file.csv> [--test] [--remote]\n  npm run tickets -- render [--remote] [--template <file>]\n  npm run tickets -- upload [--remote]\n  npm run tickets -- upload-template [--remote]\n  npm run tickets -- organizer <id> [--role super|helper] [--name <name>] [--password <password>] [--remote]');
     process.exitCode = command ? 1 : 0;
   }
 } catch (error) {

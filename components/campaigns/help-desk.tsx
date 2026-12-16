@@ -38,7 +38,7 @@ export function AdminHelpDesk({ me }: { me: Me }) {
         {summary && summary.waiting > 0 ? ` ${summary.waiting} waiting for a reply.` : ""}
       </p>
       <div className={ticketStyles.embed} data-isolate="">
-        <HelpDesk active username={me.name} request={request} onUnauthorized={signedOut} onSummary={setSummary} />
+        <HelpDesk active canEditQuestions={me.role === "admin"} username={me.name} request={request} onUnauthorized={signedOut} onSummary={setSummary} />
       </div>
     </section>
   );

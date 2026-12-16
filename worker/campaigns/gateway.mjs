@@ -1,4 +1,30 @@
 // The public site forwards only campaign API calls to the isolated email service.
+// Sign-in happens here, against the one organizer account list; the service is
+// told who is asking and never sees the browser's cookie.
+import { AccountError, sessionUser, signIn, signOut } from "../accounts.mjs";
+
+const reply = (body, status = 200, headers = {}) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store", ...headers },
+  });
+// The email tool calls a super admin "admin".
+const toMe = (user) => ({ username: user.username, name: user.name, role: user.role === "super" ? "admin" : "helper" });
+
+async function account(request, env, path) {
+  if (request.method !== "POST") return null;
+  const origin = request.headers.get("origin");
+  if (origin && origin !== new URL(request.url).origin)
+    return reply({ error: "Cross-origin request blocked" }, 403);
+  if (path === "login") {
+    const body = await request.json().catch(() => ({}));
+    const { user, cookie } = await signIn(request, env, body.username, body.password);
+    return reply(toMe(user), 200, { "set-cookie": cookie });
+  }
+  if (path === "logout") return reply({ ok: true }, 200, { "set-cookie": await signOut(request, env) });
+  return null;
+}
+
 export async function campaignGateway(request, env) {
   if ((!env.CAMPAIGN_SERVICE && !env.CAMPAIGN_API_ORIGIN) || !env.CAMPAIGN_GATEWAY_TOKEN)
     return new Response(
@@ -12,7 +38,31 @@ export async function campaignGateway(request, env) {
       },
     );
   const url = new URL(request.url);
+  const path = url.pathname.replace(/^\/api\/campaigns\/?/, "").replace(/\/$/, "");
+  // The email sender signs in with its own token, not an organizer account.
+  let me = null;
+  if (!path.startsWith("runner/")) {
+    try {
+      const answered = await account(request, env, path);
+      if (answered) return answered;
+      const user = await sessionUser(request, env);
+      if (!user) return reply({ error: "Please sign in" }, 401);
+      me = toMe(user);
+    } catch (error) {
+      if (error instanceof AccountError) return reply({ error: error.message }, error.status);
+      console.error("Sign-in failed", error.message);
+      return reply({ error: "Something went wrong. Try again." }, 500);
+    }
+  }
   const headers = new Headers(request.headers);
+  headers.delete("cookie");
+  // Never pass on an identity the browser made up.
+  for (const name of ["x-campaign-user", "x-campaign-role", "x-campaign-name"]) headers.delete(name);
+  if (me) {
+    headers.set("x-campaign-user", me.username);
+    headers.set("x-campaign-role", me.role);
+    headers.set("x-campaign-name", encodeURIComponent(me.name));
+  }
   headers.set("x-campaign-gateway", env.CAMPAIGN_GATEWAY_TOKEN);
   // Preserve the client address for login throttling across the service boundary.
   headers.set(

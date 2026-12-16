@@ -122,53 +122,9 @@ async function main() {
     return;
   }
   if (operation === "user") {
-    if (process.stdin.isTTY)
-      throw new Error(
-        'Pass {"username":"...","password":"..."} as JSON over standard input. Do not put passwords in command arguments.',
-      );
-    let input = "";
-    for await (const chunk of process.stdin) input += chunk;
-    // Main admins sign in with an nsumibc.online address. Helpers use a short
-    // username and can only manage team lists.
-    const { username, password, role = "admin", name = "" } = JSON.parse(input);
-    if (
-      !["admin", "helper"].includes(role) ||
-      typeof password !== "string" ||
-      password.length < 8 ||
-      (role === "admin"
-        ? !/^[^\s@]+@nsumibc\.online$/.test(username)
-        : !/^[a-z][a-z0-9._-]{2,31}$/.test(username))
-    )
-      throw new Error(
-        "Main admins need an nsumibc.online address, helpers a short lowercase username, and both a password of at least 8 characters.",
-      );
-    const hash = await hashPassword(password),
-      file = resolve(root, `.wrangler/campaign-account-${randomUUID()}.sql`);
-    const quote = (text) => `'${String(text).replaceAll("'", "''")}'`;
-    const user = quote(username.toLowerCase());
-    await mkdir(resolve(root, ".wrangler"), { recursive: true });
-    await writeFile(
-      file,
-      `INSERT INTO admins(username,password_hash,role,display_name) VALUES(${user},${quote(hash)},${quote(role)},${name ? quote(name.slice(0, 80)) : "NULL"}) ON CONFLICT(username) DO UPDATE SET password_hash=excluded.password_hash,role=excluded.role,display_name=COALESCE(excluded.display_name,admins.display_name);\nDELETE FROM admin_sessions WHERE username=${user};`,
+    throw new Error(
+      "Accounts are shared with the ticket desk now: npm run tickets -- organizer <id> --role helper|super --remote",
     );
-    try {
-      await run([
-        "d1",
-        "execute",
-        db,
-        local ? "--local" : "--remote",
-        "--config",
-        configPath,
-        "--file",
-        file,
-      ]);
-    } finally {
-      await unlink(file);
-    }
-    console.log(
-      "Campaign account saved; existing sessions for it were revoked.",
-    );
-    return;
   }
   throw new Error(
     "Usage: node scripts/campaigns.mjs local-config | init | migrate [--local] | user [--local]",

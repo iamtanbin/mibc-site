@@ -5,7 +5,7 @@ export default {
   fetch(request, env) {
     const path = new URL(request.url).pathname;
     return path.startsWith("/api/campaigns/")
-      ? handleCampaignApi(request, env)
+      ? handleCampaignApi(request, env, { username: "local-admin", name: "Local admin", role: "admin" })
       : path.startsWith("/admin")
         ? serveAdmin(request, env)
         : env.ASSETS.fetch(request);

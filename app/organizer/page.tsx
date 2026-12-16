@@ -20,7 +20,7 @@ export default function OrganizerPage() {
       <OrganizerNav />
       <main className={styles.home}>
         <h1>Organizer tools</h1>
-        <p>Pick what you want to do. Each tool still asks you to sign in for now.</p>
+        <p>Pick what you want to do. Sign in once and it works for every tool.</p>
         <ul>
           {ORGANIZER_MENU.slice(1).map(item => (
             <li key={item.href}>

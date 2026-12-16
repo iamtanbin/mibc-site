@@ -1,5 +1,5 @@
 import sanitizeHtml from "sanitize-html";
-import { sha256Hex, randomHex, verifyPassword } from "./shared.mjs";
+import { sha256Hex, randomHex } from "./shared.mjs";
 import {
   CampaignError,
   activity,
@@ -634,7 +634,7 @@ async function campaigns(ctx) {
   fail(404, "Unknown action");
 }
 
-async function route(request, env) {
+async function route(request, env, actor) {
   const db = env.CAMPAIGN_DB;
   if (!db) fail(503, "Campaign database setup is pending");
   const url = new URL(request.url),
@@ -648,77 +648,18 @@ async function route(request, env) {
   )
     fail(403, "Cross-origin request blocked");
   if (path.startsWith("runner/")) return runner(request, env, path.slice(7));
-  if (path === "login" && method === "POST") {
-    const b = await body(request),
-      username = clean(b.username).toLowerCase();
-    const now = Date.now();
-    const ip = request.headers.get("cf-connecting-ip") || "local";
-    // Per account 8 tries; per network 30, so one typo-prone helper on the
-    // shared campus Wi-Fi cannot lock everyone else out.
-    const failures = await db
-      .prepare(
-        "SELECT SUM(key=?) AS user, SUM(key=?) AS ip FROM admin_failures WHERE (key=? OR key=?) AND at>?",
-      )
-      .bind(username, ip, username, ip, now - 900000)
-      .first();
-    if ((failures?.user || 0) >= 8 || (failures?.ip || 0) >= 30)
-      fail(429, "Too many attempts. Try again in 15 minutes.");
-    const user = await db
-      .prepare("SELECT * FROM admins WHERE username=?")
-      .bind(username)
-      .first();
-    const valid = await verifyPassword(
-      String(b.password || "").slice(0, 256),
-      user?.password_hash ||
-        "pbkdf2_sha256$100000$AAAAAAAAAAAAAAAAAAAAAA$AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
-    );
-    if (!user || !valid) {
-      await db.batch([
-        db.prepare("INSERT INTO admin_failures VALUES(?,?)").bind(username, now),
-        db.prepare("INSERT INTO admin_failures VALUES(?,?)").bind(ip, now),
-      ]);
-      fail(401, "Incorrect username or password");
-    }
-    const token = randomHex(32);
-    await db.batch([
-      db
-        .prepare("INSERT INTO admin_sessions VALUES(?,?,?)")
-        .bind(await sha256Hex(token), username, now + 8 * 3600000),
-      db.prepare("DELETE FROM admin_sessions WHERE expires_at<?").bind(now),
-      db.prepare("DELETE FROM admin_failures WHERE at<?").bind(now - 86400000),
-    ]);
-    return json(
-      { username, name: user.display_name || username, role: user.role || "admin" },
-      200,
-      {
-        "set-cookie": `campaign_session=${token}; Path=/api/campaigns; HttpOnly; SameSite=Strict; Max-Age=28800${url.protocol === "https:" ? "; Secure" : ""}`,
-      },
-    );
-  }
-  const token = (request.headers.get("cookie") || "").match(
-    /(?:^|;\s*)campaign_session=([a-f0-9]{64})(?:;|$)/,
-  )?.[1];
-  const session =
-    token &&
-    (await db
-      .prepare(
-        "SELECT s.username, COALESCE(a.role,'admin') AS role, COALESCE(a.display_name,s.username) AS name FROM admin_sessions s JOIN admins a ON a.username=s.username WHERE s.id=? AND s.expires_at>?",
-      )
-      .bind(await sha256Hex(token), Date.now())
-      .first());
-  if (!session) fail(401, "Please sign in");
-  const { username: user, role } = session;
-  if (path === "session" && method === "GET")
-    return json({ username: user, name: session.name, role });
-  if (path === "logout" && method === "POST") {
+  // The main site has already checked who this is (see gateway.mjs).
+  if (!actor) fail(401, "Please sign in");
+  const { username: user, role } = actor;
+  if (path === "session" && method === "GET") {
+    // Keep a copy of the name and role so the activity log can show them.
     await db
-      .prepare("DELETE FROM admin_sessions WHERE id=?")
-      .bind(await sha256Hex(token))
+      .prepare(
+        "INSERT INTO admins(username,password_hash,role,display_name) VALUES(?,'!',?,?) ON CONFLICT(username) DO UPDATE SET role=excluded.role,display_name=excluded.display_name",
+      )
+      .bind(user, role, actor.name)
       .run();
-    return json({ ok: true }, 200, {
-      "set-cookie":
-        "campaign_session=; Path=/api/campaigns; HttpOnly; SameSite=Strict; Max-Age=0",
-    });
+    return json({ username: user, name: actor.name, role });
   }
   const parts = path.split("/");
   const ctx = { db, env, user, role, request, url, method, parts };
@@ -892,9 +833,9 @@ async function job(db, env, p) {
     subject: (p.is_test ? "[TEST] " : "") + rendered.subject,
   };
 }
-export async function handleCampaignApi(request, env) {
+export async function handleCampaignApi(request, env, actor = null) {
   try {
-    return await route(request, env);
+    return await route(request, env, actor);
   } catch (error) {
     if (error instanceof CampaignError)
       return json({ error: error.message, ...(error.data || {}) }, error.status);

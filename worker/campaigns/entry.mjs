@@ -13,6 +13,15 @@ export default {
         (await sha256Hex(env.CAMPAIGN_GATEWAY_TOKEN))
     )
       return new Response("Not found", { status: 404 });
+    // Only the main site knows the gateway token, so these can be believed.
+    const username = request.headers.get("x-campaign-user");
+    const actor = username
+      ? {
+          username,
+          role: request.headers.get("x-campaign-role") === "admin" ? "admin" : "helper",
+          name: decodeURIComponent(request.headers.get("x-campaign-name") || "") || username,
+        }
+      : null;
     const headers = new Headers(request.headers);
     headers.set(
       "cf-connecting-ip",
@@ -20,6 +29,7 @@ export default {
     );
     headers.delete("x-campaign-gateway");
     headers.delete("x-campaign-client-ip");
+    for (const name of ["x-campaign-user", "x-campaign-role", "x-campaign-name"]) headers.delete(name);
     const incoming = new Request(
       `${env.PUBLIC_ORIGIN || "https://nsumibc.online"}${url.pathname}${url.search}`,
       {
@@ -31,6 +41,6 @@ export default {
           : request.body,
       },
     );
-    return handleCampaignApi(incoming, env);
+    return handleCampaignApi(incoming, env, actor);
   },
 };

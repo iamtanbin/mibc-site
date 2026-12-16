@@ -6,6 +6,7 @@
 // No email or account is needed. When an issue is opened the visitor's browser
 // gets a random secret; only its hash is stored, and every later request for
 // that chat must present it.
+import { SUPER_ONLY, helperMay, sessionUser } from './accounts.mjs';
 import { randomHex, sha256Hex } from './ticketing-shared.mjs';
 import { DEFAULT_FAQ, DEFAULT_GREETING } from './support-defaults.mjs';
 
@@ -495,46 +496,10 @@ export async function handleSupportAdminApi(request, env, path, username) {
   return null;
 }
 
-// ---------- Campaign admin access (/admin), for main admins and helpers ----------
-// Their accounts live in the separate campaign service, so each request is
-// checked by asking that service who the campaign_session cookie belongs to.
-// Answers are remembered for a minute so live chat polling stays cheap.
+// ---------- The help desk inside /admin ----------
+// Same accounts as the ticket desk, served under /api/campaigns/support.
 
 export const ADMIN_SUPPORT_PREFIX = '/api/campaigns/support';
-const ADMIN_CHECK_MS = 60_000;
-const adminSessions = new Map();
-
-async function campaignAdmin(request, env) {
-  const token = (request.headers.get('cookie') || '').match(/(?:^|;\s*)campaign_session=([a-f0-9]{64})(?:;|$)/)?.[1];
-  if (!token) return null;
-  const key = await sha256Hex(`admin-session:${token}`);
-  const now = Date.now();
-  const cached = adminSessions.get(key);
-  if (cached && cached.until > now) return cached.me;
-  if (!env.CAMPAIGN_SERVICE && !env.CAMPAIGN_API_ORIGIN) throw new SupportError(503, 'Admin sign in is not available right now');
-  // Workers in one account cannot fetch each other over workers.dev, so use the service binding when it is set.
-  const send = env.CAMPAIGN_SERVICE ? (u, init) => env.CAMPAIGN_SERVICE.fetch(u, init) : fetch;
-  let response;
-  try {
-    response = await send(`${env.CAMPAIGN_API_ORIGIN || 'https://campaigns.internal'}/api/campaigns/session`, {
-      headers: {
-        cookie: `campaign_session=${token}`,
-        ...(env.CAMPAIGN_GATEWAY_TOKEN ? { 'x-campaign-gateway': env.CAMPAIGN_GATEWAY_TOKEN } : {}),
-        'x-campaign-client-ip': request.headers.get('cf-connecting-ip') || 'unknown',
-      },
-    });
-  } catch {
-    throw new SupportError(503, 'Could not check your sign in. Try again.');
-  }
-  if (response.status === 401) { adminSessions.delete(key); return null; }
-  if (!response.ok) throw new SupportError(503, 'Could not check your sign in. Try again.');
-  const data = await response.json().catch(() => null);
-  if (!data?.username) return null;
-  const me = { username: String(data.username), name: String(data.name || data.username), role: data.role === 'helper' ? 'helper' : 'admin' };
-  if (adminSessions.size > 500) adminSessions.clear();
-  adminSessions.set(key, { me, until: now + ADMIN_CHECK_MS });
-  return me;
-}
 
 export async function handleAdminSupport(request, env) {
   try {
@@ -544,10 +509,11 @@ export async function handleAdminSupport(request, env) {
       const origin = request.headers.get('origin');
       if (origin && origin !== url.origin) throw new SupportError(403, 'Cross origin request blocked');
     }
-    const me = await campaignAdmin(request, env);
+    const me = await sessionUser(request, env);
     if (!me) throw new SupportError(401, 'Please sign in');
     const path = url.pathname.slice('/api/campaigns/'.length).replace(/\/$/, '');
     if (path === 'support/me' && request.method === 'GET') return json(me);
+    if (me.role !== 'super' && !helperMay(request.method, path)) throw new SupportError(403, SUPER_ONLY);
     const response = await handleSupportAdminApi(request, env, path, me.name);
     if (response) return response;
     throw new SupportError(404, 'Not found');

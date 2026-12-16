@@ -12,7 +12,7 @@ const PAGE = 150;
 type Props = {
   event: EventInfo;
   attendees: Attendee[];
-  username: string;
+  username: string; superAdmin: boolean;
   onEvent: (event: EventInfo) => void;
   onUpsert: (attendee: Attendee) => void;
   onRemove: (id: number) => void;
@@ -27,7 +27,7 @@ function csvCell(value: string | number | null) {
   return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
-export function Dashboard({ event, attendees, username, onEvent, onUpsert, onRemove, onReload, onLogout, onSwitchEvent, onOpenMail }: Props) {
+export function Dashboard({ event, attendees, username, superAdmin, onEvent, onUpsert, onRemove, onReload, onLogout, onSwitchEvent, onOpenMail }: Props) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<Filter>('all');
   const [limit, setLimit] = useState(PAGE);
@@ -86,8 +86,8 @@ export function Dashboard({ event, attendees, username, onEvent, onUpsert, onRem
 
   return (
     <div className={styles.dashboard}>
-      <EventBar current={event} onSwitch={onSwitchEvent} />
-      <Checklist
+      <EventBar current={event} onSwitch={onSwitchEvent} canCreate={superAdmin} />
+      {superAdmin && <Checklist
         event={event}
         attendees={attendees}
         onSettings={() => setPanel('settings')}
@@ -95,14 +95,14 @@ export function Dashboard({ event, attendees, username, onEvent, onUpsert, onRem
         onTickets={() => setTicketRun(run => run + 1)}
         onUpsert={onUpsert}
         onOpenMail={onOpenMail}
-      />
+      />}
 
-      <div className={styles.actions}>
+      {superAdmin && <div className={styles.actions}>
         <button type="button" className={styles.secondary} aria-expanded={panel === 'settings'} onClick={() => setPanel(panel === 'settings' ? 'none' : 'settings')}>Event settings</button>
         <button type="button" className={styles.secondary} aria-expanded={panel === 'import'} onClick={() => setPanel(panel === 'import' ? 'none' : 'import')}>Import CSV</button>
         <button type="button" className={styles.secondary} aria-expanded={panel === 'add'} onClick={() => setPanel(panel === 'add' ? 'none' : 'add')}>Add person</button>
         <button type="button" className={styles.secondary} onClick={exportCsv} disabled={!total}>Export CSV</button>
-      </div>
+      </div>}
 
       {panel !== 'none' && (
         <div ref={panelRef} className={styles.panelArea}>
@@ -172,6 +172,7 @@ export function Dashboard({ event, attendees, username, onEvent, onUpsert, onRem
 
       {current && (
         <PersonSheet
+          canRemove={superAdmin}
           attendee={current}
           eventName={event.name}
           onClose={() => setSelected(null)}
@@ -406,7 +407,8 @@ function queuedMessage(state: string) {
     : 'Queued. The sender picks it up within about 10 minutes, or start it from GitHub Actions.';
 }
 
-function PersonSheet({ attendee, eventName, onClose, onUpsert, onRemove }: {
+function PersonSheet({ canRemove, attendee, eventName, onClose, onUpsert, onRemove }: {
+  canRemove: boolean;
   attendee: Attendee; eventName: string; onClose: () => void; onUpsert: (attendee: Attendee) => void; onRemove: (id: number) => void;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -555,7 +557,7 @@ function PersonSheet({ attendee, eventName, onClose, onUpsert, onRemove }: {
               >
                 Download ticket
               </button>
-              <button type="button" className={styles.danger} disabled={busy} onClick={removePerson}>Remove</button>
+              {canRemove && <button type="button" className={styles.danger} disabled={busy} onClick={removePerson}>Remove</button>}
             </div>
           </>
         )}
@@ -580,7 +582,7 @@ Warm regards,
 NSU MIBC`;
 
 // The one place to see which event you are working on, switch to another, or start a new one.
-function EventBar({ current, onSwitch }: { current: EventInfo; onSwitch: (id: number) => void }) {
+function EventBar({ current, onSwitch, canCreate }: { current: EventInfo; onSwitch: (id: number) => void; canCreate: boolean }) {
   const [events, setEvents] = useState<EventSummary[] | null>(null);
   const [creating, setCreating] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -626,7 +628,7 @@ function EventBar({ current, onSwitch }: { current: EventInfo; onSwitch: (id: nu
         </select>
       </label>
       <p className={styles.hint}>{details || 'No date or venue yet. Add them in Event settings.'}</p>
-      {!creating && <button type="button" className={styles.secondary} onClick={() => setCreating(true)}>+ New event</button>}
+      {canCreate && !creating && <button type="button" className={styles.secondary} onClick={() => setCreating(true)}>+ New event</button>}
       {creating && (
         <form className={styles.editForm} onSubmit={create}>
           <h2>Start a new event</h2>

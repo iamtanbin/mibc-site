@@ -24,7 +24,7 @@ The campaign backend does not have ticket database or ticket-image bindings. The
 - **Helpers** sign in with a short username. They see only Team lists: they can create lists from a sheet, add teams from another sheet, edit, add, delete and restore teams, and move teams between rounds. Emails, sending and the activity log are hidden from them.
 - Every change by anyone is written to the activity log with the person's name, what changed, and the old and new values.
 
-Add or reset an account by passing JSON over standard input to `node scripts/campaigns.mjs user`: `{"username":"...","password":"...","role":"admin"|"helper","name":"Display name"}`. Never put passwords in saved commands or repository files.
+Organizers have one account for every tool. Add one with `npm run tickets -- organizer <id> --role helper --name "Display name" --remote` (use `--role super` for a super admin). Running it again for the same ID resets the password, signs that person out and keeps the role. The password is saved in `tickets/organizer-logins.txt`, which stays on your computer.
 
 ## Team lists
 
@@ -73,7 +73,7 @@ Other secrets:
 - `CAMPAIGN_RUNNER_TOKEN`: the same private value in the campaign Worker and the GitHub Actions secret. It does not authorize the ticket sender.
 - `CAMPAIGN_SMTP_PASSWORD`: optional dedicated Actions secret. If absent, the campaign workflow uses the already configured `SMTP_PASSWORD` for `info@nsumibc.online`. It does not replace that existing secret.
 
-Only password hashes are stored in D1. There are no login passwords in repository files. To add or reset an account, pass JSON with `username` and `password` through standard input to `node scripts/campaigns.mjs user`. Use an interactive credential prompt or password manager; do not put real passwords in saved shell commands. This revokes the account's existing sessions. `--local` changes only the local preview database.
+Only password hashes are stored in D1. There are no login passwords in repository files. Organizers have one account for every tool. Add one with `npm run tickets -- organizer <id> --role helper --name "Display name" --remote` (use `--role super` for a super admin). Running it again for the same ID resets the password, signs that person out and keeps the role. The password is saved in `tickets/organizer-logins.txt`, which stays on your computer.
 
 API sessions expire after eight hours. Login failures are throttled by username and client address. Session cookies are HttpOnly, Secure on production and SameSite Strict. Administrative pages and APIs are not cached or indexed and do not initialize PostHog. Templates are sanitized on save and again after personalization; previews run in a sandboxed frame.
 

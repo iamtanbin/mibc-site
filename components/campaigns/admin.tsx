@@ -40,6 +40,11 @@ export function CampaignAdmin() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The shared menu shows what this account can use.
+  useEffect(() => {
+    window.dispatchEvent(new Event("mibc-account"));
+  }, [me]);
+
   if (loading)
     return (
       <div className={styles.app}>
@@ -66,7 +71,7 @@ export function CampaignAdmin() {
         >
           <img src="/images/mibc-logo.webp" alt="MIBC" width="84" height="60" />
           <h1>MIBC team emails</h1>
-          <p className={styles.helper}>Sign in with the username you were given.</p>
+          <p className={styles.helper}>Use your organizer ID and password, the same as the ticket desk.</p>
           <label>
             Username
             <input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required />
