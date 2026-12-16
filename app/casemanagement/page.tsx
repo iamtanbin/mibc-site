@@ -3,7 +3,7 @@ import { OrganizerNav } from '@/components/organizer/nav';
 import { CaseAdmin } from '@/components/cases/case-admin';
 
 export const metadata: Metadata = {
-  title: 'Case desk',
+  title: 'Case files',
   description: 'Organizer uploads for MIBC case files.',
   robots: { index: false, follow: false, nocache: true },
   alternates: { canonical: null },

@@ -46,6 +46,7 @@ export function EmailsScreen() {
         }),
         api<{ events: EventSummary[] }>('events'),
       ]);
+      setActiveEvent(data.event.id);
       setEvent(data.event);
       setPeople(data.attendees.filter(person => person.source !== 'test'));
       setEvents(list.events);

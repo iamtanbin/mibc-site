@@ -94,7 +94,9 @@ async function listEvents(env) {
       (SELECT COUNT(*) FROM attendees WHERE event_id = events.id) AS total,
       (SELECT COUNT(*) FROM attendees WHERE event_id = events.id AND checked_in_at IS NOT NULL) AS present
     FROM events ORDER BY id DESC`).all();
-  return json({ events: rows.results.map(row => ({ ...toEvent(row), total: row.total, present: row.present })) });
+  // The first event cannot be deleted, so it is hidden while empty and another exists.
+  const shown = rows.results.filter(row => row.id !== DEFAULT_EVENT || row.total || rows.results.length === 1);
+  return json({ events: shown.map(row => ({ ...toEvent(row), total: row.total, present: row.present })) });
 }
 
 async function login(request, env) {
@@ -107,7 +109,14 @@ async function logout(request, env) {
   return json({ ok: true }, 200, { 'set-cookie': await signOut(request, env) });
 }
 
-async function bootstrap(env, user, ev) {
+async function bootstrap(env, user, asked) {
+  // Nobody lands on the hidden first event: they get the newest one instead.
+  let ev = asked;
+  if (ev === DEFAULT_EVENT) {
+    const other = await env.DB.prepare(`SELECT MAX(id) AS id FROM events WHERE id != ?
+      AND NOT EXISTS (SELECT 1 FROM attendees WHERE event_id = ?)`).bind(DEFAULT_EVENT, DEFAULT_EVENT).first();
+    if (other?.id) ev = other.id;
+  }
   const [event, attendees, support] = await Promise.all([
     getEvent(env, ev),
     env.DB.prepare(`SELECT ${ATTENDEE_COLUMNS} FROM attendees WHERE event_id = ? ORDER BY name COLLATE NOCASE`).bind(ev).all(),

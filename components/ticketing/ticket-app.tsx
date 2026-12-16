@@ -1,5 +1,6 @@
 'use client';
 
+import { SignIn } from '@/components/organizer/sign-in';
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import { api, ApiError, formatTime, getActiveEvent, normalizeToken, setActiveEvent, type Attendee, type Bootstrap, type CheckInResult, type EventInfo, type Role, type SupportSummary } from './api';
 import { Dashboard } from './dashboard';
@@ -95,6 +96,7 @@ export function TicketApp() {
       // Keep check-ins that are still waiting to reach the server.
       setAttendees(data.attendees.map(attendee => (!attendee.checkedInAt && waiting.has(attendee.token)
         ? { ...attendee, checkedInAt: waiting.get(attendee.token)!, checkedInBy: data.username } : attendee)));
+      setActiveEvent(data.event.id);
       setEvent(data.event);
       if (data.support) setSupport(data.support);
       setUsername(data.username);
@@ -244,7 +246,7 @@ export function TicketApp() {
   const present = useMemo(() => counted.filter(attendee => attendee.checkedInAt).length, [counted]);
 
   if (phase === 'loading') return <div className={styles.app}><div className={styles.splash}>Loading…</div></div>;
-  if (phase === 'login') return <Login onDone={() => { setPhase('loading'); void load(); }} />;
+  if (phase === 'login') return <SignIn onDone={() => { setPhase('loading'); void load(); }} />;
 
   return (
     <div className={styles.app}>
@@ -364,42 +366,3 @@ function ScanCard({ overlay, eventName, onClose, onSwitch }: { overlay: Overlay;
   );
 }
 
-function Login({ onDone }: { onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function submit(formEvent: FormEvent<HTMLFormElement>) {
-    formEvent.preventDefault();
-    const form = new FormData(formEvent.currentTarget);
-    setBusy(true);
-    setError('');
-    try {
-      await api('login', { method: 'POST', body: { username: form.get('username'), password: form.get('password') } });
-      onDone();
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : 'Could not log in');
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className={`${styles.app} ${styles.loginScreen}`}>
-      <form className={styles.loginCard} onSubmit={submit}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/mibc-logo.webp" alt="MIBC" width={96} height={69} className={styles.loginLogo} />
-        <h1>Ticket desk</h1>
-        <p>Organizer sign in for event check-in.</p>
-        <label>
-          <span>Organizer ID</span>
-          <input name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
-        </label>
-        <label>
-          <span>Password</span>
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        {error && <p className={styles.errorText} role="alert">{error}</p>}
-        <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      </form>
-    </div>
-  );
-}

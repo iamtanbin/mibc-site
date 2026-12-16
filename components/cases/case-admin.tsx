@@ -1,5 +1,6 @@
 'use client';
 
+import { SignIn } from '@/components/organizer/sign-in';
 import { useCallback, useEffect, useRef, useState, type DragEvent, type FormEvent } from 'react';
 import { adminApi, ApiError, caseLink, formatBytes, formatDate, formatDeadline, fromLocalInput, shortTimeLeft, submissionLinkError, toLocalInput, uploadForm, type CaseItem } from './api';
 import styles from './cases.module.css';
@@ -53,24 +54,15 @@ export function CaseAdmin() {
   };
 
   if (phase === 'loading') return <div className={styles.adminApp}><div className={styles.emptyState} role="status"><p>Loading…</p></div></div>;
-  if (phase === 'login') return <Login onDone={() => { setPhase('loading'); void load(); }} />;
+  if (phase === 'login') return <SignIn onDone={() => { setPhase('loading'); void load(); }} />;
 
   const totalViews = cases.reduce((sum, item) => sum + item.views, 0);
   const totalDownloads = cases.reduce((sum, item) => sum + item.downloads, 0);
 
   return (
     <div className={styles.adminApp}>
-      <header className={styles.adminHeader}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/mibc-logo.webp" alt="MIBC" width={48} height={35} />
-        <div className={styles.headerTitle}>
-          <strong>Case files</strong>
-        </div>
-        <span className={styles.who}>{username}</span>
-        <button type="button" className={styles.secondary} onClick={logout}>Sign out</button>
-      </header>
-
       <main className={styles.adminMain}>
+        <h1 className={styles.pageTitle}>Case files</h1>
         <dl className={styles.stats}>
           <div><dt>Cases</dt><dd>{cases.length}</dd></div>
           <div><dt>Live</dt><dd>{cases.filter(item => item.published).length}</dd></div>
@@ -446,42 +438,3 @@ function CaseRow({ canEdit, item, maxBytes, onChange, onRemove, onUnauthorized }
   );
 }
 
-function Login({ onDone }: { onDone: () => void }) {
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setBusy(true);
-    setError('');
-    try {
-      await adminApi('login', { method: 'POST', body: { username: form.get('username'), password: form.get('password') } });
-      onDone();
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : 'Could not sign in');
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className={`${styles.adminApp} ${styles.loginScreen}`}>
-      <form className={styles.loginCard} onSubmit={submit}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/images/mibc-logo.webp" alt="MIBC" width={84} height={61} />
-        <h1>Case desk</h1>
-        <p>Sign in with your ticket desk organizer ID to upload and share case files.</p>
-        <label className={styles.field}>
-          <span>Organizer ID</span>
-          <input name="username" autoComplete="username" autoCapitalize="none" autoCorrect="off" spellCheck={false} required />
-        </label>
-        <label className={styles.field}>
-          <span>Password</span>
-          <input name="password" type="password" autoComplete="current-password" required />
-        </label>
-        {error && <p className={styles.errorText} role="alert">{error}</p>}
-        <button type="submit" className={styles.primary} disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
-      </form>
-    </div>
-  );
-}

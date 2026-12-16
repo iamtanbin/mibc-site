@@ -1,10 +1,11 @@
 'use client';
 
-import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { api, ApiError, type Role } from '@/components/ticketing/api';
 import desk from '@/components/ticketing/ticketing.module.css';
 import { OrganizerNav } from './nav';
 import styles from './pages.module.css';
+import { SignIn } from './sign-in';
 
 export type User = { username: string; name: string; role: Role };
 
@@ -26,31 +27,11 @@ export function Gate({ children }: { children: (user: User) => ReactNode }) {
   }, []);
   useEffect(() => { void load(); }, [load]);
 
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    setError('');
-    try {
-      await api('login', { method: 'POST', body: { username: form.get('username'), password: form.get('password') } });
-      await load();
-    } catch (problem) {
-      setError(problem instanceof Error ? problem.message : 'Could not sign in');
-    }
-  }
-
   return (
     <>
       <OrganizerNav />
       <main className={`${styles.page} ${desk.embed}`}>
-        {loading ? <p className={desk.hint}>Loading…</p> : user ? children(user) : (
-          <form className={`${desk.card} ${styles.login}`} onSubmit={signIn}>
-            <h1>Organizer sign in</h1>
-            <label><span>Organizer ID</span><input name="username" autoComplete="username" autoCapitalize="none" spellCheck={false} required /></label>
-            <label><span>Password</span><input name="password" type="password" autoComplete="current-password" required /></label>
-            {error && <p className={desk.errorText} role="alert">{error}</p>}
-            <button type="submit" className={desk.primary}>Sign in</button>
-          </form>
-        )}
+        {loading ? <p className={desk.hint}>Loading…</p> : user ? children(user) : <SignIn onDone={() => void load()} />}
         {user && error && <p className={desk.errorText} role="alert">{error}</p>}
       </main>
     </>

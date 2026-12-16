@@ -118,6 +118,12 @@
 .tabs button[aria-current='page'] { color: var(--ink) !important; }
 .tabs button[aria-current='page'] svg { color: #ff6b78; }
 
+/* On a laptop the left menu already has these sections, and pages can be wider. */
+@media (min-width: 900px) {
+  .tabs { display: none; }
+  .main .dashboard { max-width: 1040px; padding-inline: 32px; }
+}
+
 /* Scanner */
 .scanner { position: absolute; inset: 0; overflow: hidden; background: #000; }
 .video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }

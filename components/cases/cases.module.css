@@ -24,7 +24,7 @@
 
 /* Public viewer */
 .caseApp { position: fixed; inset: 0; display: flex; flex-direction: column; }
-.caseHeader, .adminHeader {
+.caseHeader {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -33,7 +33,7 @@
   background: var(--bg);
 }
 .brand { display: flex; flex: none; }
-.caseHeader img, .adminHeader img { width: 44px; height: auto; display: block; }
+.caseHeader img { width: 44px; height: auto; display: block; }
 .headerTitle { min-width: 0; flex: 1; }
 .headerTitle strong { display: block; font-size: 1rem; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -160,8 +160,7 @@
 
 /* Organizer dashboard */
 .adminApp { min-height: 100dvh; }
-.adminHeader { position: sticky; top: var(--org-top, 0px); z-index: 2; }
-.who { color: var(--muted); font-size: .9rem; }
+.pageTitle { margin: 0; font-size: clamp(1.6rem, 6vw, 2.2rem); line-height: 1.15; letter-spacing: -.02em; }
 .adminMain { width: 100%; max-width: 920px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right)) 48px max(16px, env(safe-area-inset-left)); display: grid; gap: 20px; }
 
 .stats { margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
