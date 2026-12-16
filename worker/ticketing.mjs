@@ -10,7 +10,7 @@ import { SupportError, handleSupportAdminApi, supportSummary } from './support.m
 export const API_PREFIX = '/api/tm/';
 const DEFAULT_EVENT = 1;
 const IMPORT_CHUNK = 500;
-const ATTENDEE_COLUMNS = 'id, token, name, student_id, email, phone, team, source, created_at, checked_in_at, checked_in_by, mail_status, mail_sent_at, ticket_ready_at';
+const ATTENDEE_COLUMNS = 'id, token, name, student_id, email, phone, team, leader, source, created_at, checked_in_at, checked_in_by, mail_status, mail_sent_at, ticket_ready_at';
 const MAX_TICKET_BYTES = 3 * 1024 * 1024;
 const MAX_TEMPLATE_BYTES = 10 * 1024 * 1024;
 const TEMPLATE_KEY = 'template';
@@ -40,6 +40,7 @@ function toAttendee(row) {
     email: row.email,
     phone: row.phone ?? null,
     team: row.team ?? null,
+    leader: Boolean(row.leader),
     source: row.source,
     createdAt: row.created_at,
     checkedInAt: row.checked_in_at,
@@ -217,9 +218,9 @@ async function insertAttendees(env, ev, attendees, source) {
   for (let start = 0; start < attendees.length; start += IMPORT_CHUNK) {
     const chunk = attendees.slice(start, start + IMPORT_CHUNK).map(attendee => ({ ...attendee, token: createToken() }));
     // One statement per chunk keeps large imports inside D1's per request query limit.
-    const result = await env.DB.prepare(`INSERT OR IGNORE INTO attendees (event_id, token, name, student_id, email, phone, team, source, created_at)
+    const result = await env.DB.prepare(`INSERT OR IGNORE INTO attendees (event_id, token, name, student_id, email, phone, team, leader, source, created_at)
       SELECT ?, json_extract(value, '$.token'), json_extract(value, '$.name'), json_extract(value, '$.studentId'),
-        json_extract(value, '$.email'), json_extract(value, '$.phone'), json_extract(value, '$.team'), ?, ? FROM json_each(?) RETURNING ${ATTENDEE_COLUMNS}`)
+        json_extract(value, '$.email'), json_extract(value, '$.phone'), json_extract(value, '$.team'), json_extract(value, '$.leader'), ?, ? FROM json_each(?) RETURNING ${ATTENDEE_COLUMNS}`)
       .bind(ev, source, now, JSON.stringify(chunk)).all();
     added.push(...result.results.map(toAttendee));
   }
@@ -269,7 +270,7 @@ async function importAttendees(request, env, ev) {
   const unique = attendees.filter(attendee => {
     const skip = reason => {
       const { name, studentId, email, phone, team } = attendee;
-      skipped.push({ line: attendee.line ?? null, name, reason, row: { name, studentId: studentId ?? '', email: email ?? '', phone: phone ?? '', team: team ?? '' } });
+      skipped.push({ line: attendee.line ?? null, label: attendee.label, name, reason, row: { name, studentId: studentId ?? '', email: email ?? '', phone: phone ?? '', team: team ?? '' } });
       return false;
     };
     if (attendee.email && seenEmails.has(attendee.email)) return skip('This email is already on the event');

@@ -13,6 +13,7 @@ import { hashPassword } from "../worker/campaigns/shared.mjs";
 import service from "../worker/campaigns/entry.mjs";
 import { campaignGateway } from "../worker/campaigns/gateway.mjs";
 import { helperMay } from "../worker/accounts.mjs";
+import { attendeesFromCsv } from "../worker/ticketing-shared.mjs";
 
 // Real SQLite statements behind the same binding interface, without network or SMTP.
 const sqlite = new DatabaseSync(":memory:");
@@ -512,6 +513,16 @@ assert.equal(variants[0].leader_email, "lead@example.com");
 assert.equal(variants[0].members[0].phone, "01811111111");
 assert.deepEqual(variants[0].members.map((m) => m.name), ["Lead Person", "Second", "Third"]);
 assert.equal(variants[0].members[2].email, "third@example.com");
+
+// An event takes a team sheet (one team per row) or one person per row.
+const teamSheet = "Team Name,Name,Student ID,Email,Phone,Name,Student ID,Email,Phone\nAlpha,Rafi,1,rafi@x.com,1712345678,Nila,2,nila@x,\n";
+const fromTeams = attendeesFromCsv(teamSheet);
+assert.deepEqual(fromTeams.attendees.map((p) => [p.name, p.team, p.leader, p.phone]), [["Rafi", "Alpha", 1, "01712345678"]]);
+assert.equal(fromTeams.invalid[0].label, "Row 2, member 2");
+const fixed = attendeesFromCsv(teamSheet, { [fromTeams.invalid[0].line]: { email: "nila@x.com" } });
+assert.deepEqual(fixed.attendees.map((p) => p.leader), [1, 0]);
+const perPerson = attendeesFromCsv("Name,Email,Team Name\nA,a@x.com,Beta\nB,b@x.com,Beta\nC,c@x.com,\n");
+assert.deepEqual(perPerson.attendees.map((p) => p.leader), [1, 0, 0]);
 
 sqlite.close();
 console.log(

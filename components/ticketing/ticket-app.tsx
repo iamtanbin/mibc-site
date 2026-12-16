@@ -49,6 +49,7 @@ export function TicketApp() {
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, []);
+  const [events, setEvents] = useState<{ id: number; name: string }[]>([]);
   const [support, setSupport] = useState<SupportSummary>({ waiting: 0, unread: 0 });
   const [overlay, setOverlay] = useState<Overlay | null>(null);
   const [pendingCount, setPendingCount] = useState(0);
@@ -107,6 +108,11 @@ export function TicketApp() {
       else setPhase(current => (current === 'loading' ? 'login' : current));
     }
   }, [signedOut]);
+
+  useEffect(() => {
+    if (phase !== 'ready' || tab !== 'scan') return;
+    api<{ events: { id: number; name: string }[] }>('events').then(data => setEvents(data.events)).catch(() => undefined);
+  }, [phase, tab, event?.id]);
 
   const switchEvent = useCallback((id: number) => {
     setActiveEvent(id);
@@ -244,7 +250,11 @@ export function TicketApp() {
       <header className={styles.topbar}>
         <div className={styles.topTitle}>
           <span className={styles.kicker}>Ticket desk</span>
-          <strong>{event?.name}</strong>
+          {tab === 'scan' && events.length > 1
+            ? <select className={styles.scanEvent} value={event?.id} onChange={change => switchEvent(Number(change.target.value))} aria-label="Event you are scanning for">
+              {events.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+            : <strong>{event?.name}</strong>}
         </div>
         <div className={styles.topCount} aria-label={`${present} of ${counted.length} checked in`}>
           <b>{present}</b><span>/{counted.length}</span>

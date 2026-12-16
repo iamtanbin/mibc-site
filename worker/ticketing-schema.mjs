@@ -18,6 +18,7 @@ const EVENT_COLUMNS = [
 const ATTENDEE_COLUMNS = [
   ['phone', 'TEXT'],
   ['team', 'TEXT'],
+  ['leader', 'INTEGER'],
 ];
 
 let ready = null;

@@ -1,3 +1,4 @@
+import { fixPhone, parseTeamSheet } from './campaigns/teams.mjs';
 // Shared by the Worker and the local ticket scripts. Uses only Web Crypto, so it
 // runs unchanged in Cloudflare Workers and in Node 20 or later.
 
@@ -100,6 +101,20 @@ export function cleanAttendee(input) {
   return { attendee: { name, studentId, email, phone, team } };
 }
 
+// A team sheet has one row per team with repeated member columns (the Google
+// Forms export). It becomes one row per person; the first member is the leader.
+function teamSheetRows(text, header) {
+  const labels = header.map(cell => cell.trim().toLowerCase().replace(/[^a-z]/g, ''));
+  const names = labels.filter(label => /(^(full)?name|name$)/.test(label) && !/(team|institut|universit|school|college|user|nick|company|organi[sz])/.test(label));
+  if (names.length < 2 || !labels.some(label => label.startsWith('teamname') || label === 'team')) return null;
+  return parseTeamSheet(text).flatMap(team => team.members.map((member, index) => ({
+    line: team.row * 100 + index,
+    label: `Row ${team.row}, member ${index + 1}`,
+    cells: { name: member.name, studentId: member.studentId, email: member.email, phone: member.phone, team: team.team },
+    leader: index === 0,
+  })));
+}
+
 // Finds Name, ID and Email columns by header, in any order. Serial number
 // columns and anything else are ignored, so exported sheets work as they are.
 export function attendeesFromCsv(text, fixes = {}) {
@@ -111,24 +126,36 @@ export function attendeesFromCsv(text, fixes = {}) {
   const emailColumn = labels.findIndex(label => label.includes('mail'));
   const phoneColumn = labels.findIndex(label => ['phone', 'phonenumber', 'mobile', 'mobilenumber', 'contact', 'contactnumber', 'whatsapp', 'cell'].includes(label));
   const teamColumn = labels.findIndex(label => ['team', 'teamname', 'group', 'groupname'].includes(label));
-  if (nameColumn < 0) return { attendees: [], invalid: [], error: 'Add a Name column header to the CSV' };
+  let members;
+  try { members = teamSheetRows(text, header); } catch (problem) { return { attendees: [], invalid: [], error: problem.message }; }
+  if (!members && nameColumn < 0) return { attendees: [], invalid: [], error: 'Add a Name column header to the CSV' };
   const attendees = [];
   const invalid = [];
-  body.forEach((cells, index) => {
+  const rows = members ?? body.map((cells, index) => ({
+    line: index + 2,
+    cells: {
+      name: cells[nameColumn],
+      studentId: idColumn >= 0 ? cells[idColumn] : '',
+      email: emailColumn >= 0 ? cells[emailColumn] : '',
+      phone: phoneColumn >= 0 ? fixPhone(cells[phoneColumn] ?? '') : '',
+      team: teamColumn >= 0 ? cells[teamColumn] : '',
+    },
+  }));
+  // In a one-person-per-row sheet the first person listed in a team leads it.
+  const led = new Set();
+  rows.forEach(({ line, label, cells, leader }) => {
     // The organizer can correct a row from the preview. Their text replaces the file's cell for that row number.
-    const fix = fixes?.[index + 2] ?? null;
-    const pick = (key, value) => (fix && typeof fix[key] === 'string' ? fix[key] : value ?? '');
-    const raw = {
-      name: pick('name', cells[nameColumn]),
-      studentId: pick('studentId', idColumn >= 0 ? cells[idColumn] : ''),
-      email: pick('email', emailColumn >= 0 ? cells[emailColumn] : ''),
-      phone: pick('phone', phoneColumn >= 0 ? cells[phoneColumn] : ''),
-      team: pick('team', teamColumn >= 0 ? cells[teamColumn] : ''),
-    };
+    const fix = fixes?.[line] ?? null;
+    const raw = Object.fromEntries(Object.entries(cells).map(([key, value]) => [key, fix && typeof fix[key] === 'string' ? fix[key] : value ?? '']));
     const result = cleanAttendee(raw);
-    if (result.error) invalid.push({ line: index + 2, reason: result.error, row: raw });
-    else attendees.push({ ...result.attendee, line: index + 2 });
+    const where = label ? { line, label } : { line };
+    if (result.error) return invalid.push({ ...where, reason: result.error, row: raw });
+    const { team } = result.attendee;
+    const leads = Boolean(team) && (members ? leader : !led.has(team.toLowerCase()));
+    if (team) led.add(team.toLowerCase());
+    attendees.push({ ...result.attendee, leader: leads ? 1 : 0, ...where });
   });
+  if (members) return { attendees, invalid, columns: { name: true, email: true, phone: true, team: true, studentId: true } };
   const columns = { name: true, email: emailColumn >= 0, phone: phoneColumn >= 0, team: teamColumn >= 0, studentId: idColumn >= 0 };
   return { attendees, invalid, columns };
 }

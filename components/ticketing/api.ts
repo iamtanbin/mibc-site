@@ -6,6 +6,7 @@ export type Attendee = {
   email: string | null;
   phone: string | null;
   team: string | null;
+  leader?: boolean;
   source: string;
   createdAt: number;
   checkedInAt: number | null;
@@ -60,9 +61,9 @@ export type ImportPreview = {
   ready: number;
   noEmail: number;
   columns: { name: boolean; email: boolean; phone: boolean; team: boolean; studentId: boolean };
-  skipped: { line: number | null; name: string; reason: string; row: RowFields }[];
+  skipped: { line: number | null; label?: string; name: string; reason: string; row: RowFields }[];
   skippedCount: number;
-  invalid: { line: number; reason: string; row: RowFields }[];
+  invalid: { line: number; label?: string; reason: string; row: RowFields }[];
   invalidCount: number;
   sample: { name: string; email: string | null; phone: string | null; team: string | null }[];
 };

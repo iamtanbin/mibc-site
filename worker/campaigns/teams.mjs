@@ -103,7 +103,7 @@ export function parseTeamSheet(csv) {
     );
   if (data.length > MAX_TEAMS) fail(400, "Upload at most 10,000 teams at once");
   const teams = [];
-  for (const row of data) {
+  for (const [index, row] of data.entries()) {
     const members = starts
       .map((start, n) => {
         const end = starts[n + 1] ?? header.length;
@@ -127,7 +127,7 @@ export function parseTeamSheet(csv) {
       .filter((m, index) => index === 0 || Object.values(m).some(Boolean));
     const team = normalizeTeam({ team: row[teamColumn], members });
     if (!team.team && !Object.values(team.members[0]).some(Boolean)) continue;
-    teams.push(team);
+    teams.push({ ...team, row: index + 2 });
   }
   if (!teams.length) fail(400, "The sheet has headings but no teams");
   return teams.sort(byTeamName);

@@ -151,7 +151,7 @@ export function Dashboard({ event, attendees, username, superAdmin, onEvent, onU
             <button type="button" onClick={() => setSelected(attendee)}>
               <span className={styles.personText}>
                 <b>{attendee.name}</b>
-                <small>{[attendee.team, attendee.studentId, attendee.email].filter(Boolean).join(' · ')}</small>
+                <small>{[attendee.team && attendee.leader ? `${attendee.team} (leader)` : attendee.team, attendee.studentId, attendee.email].filter(Boolean).join(' · ')}</small>
               </span>
               <span className={styles.pill} data-present={attendee.checkedInAt ? 'yes' : 'no'}>
                 {attendee.checkedInAt ? formatTime(attendee.checkedInAt) : 'Not yet'}
@@ -312,7 +312,7 @@ function ImportCsv({ onImported }: { onImported: () => Promise<void> }) {
     }
   }
 
-  function problemRow(item: { line: number | null; reason: string; row: RowFields }, index: number) {
+  function problemRow(item: { line: number | null; label?: string; reason: string; row: RowFields }, index: number) {
     const line = item.line;
     const open = line !== null && openLine === line && draft !== null;
     const field = (key: keyof RowFields, label: string, type = 'text') => (
@@ -320,7 +320,7 @@ function ImportCsv({ onImported }: { onImported: () => Promise<void> }) {
     );
     return (
       <li key={line ?? index}>
-        {line ? `Row ${line}: ` : ''}{item.row.name || 'No name'}. {item.reason}.{' '}
+        {item.label ? `${item.label}: ` : line ? `Row ${line}: ` : ''}{item.row.name || 'No name'}. {item.reason}.{' '}
         {line !== null && !open && <button type="button" className={styles.linkButton} disabled={busy} onClick={() => startFix(line, item.row)}>Fix this row</button>}
         {open && line !== null && (
           <div className={styles.editForm}>
@@ -346,7 +346,7 @@ function ImportCsv({ onImported }: { onImported: () => Promise<void> }) {
     <div className={styles.card}>
       <h2>Add people from a CSV</h2>
       <p className={styles.hint}>
-        Save your sheet as CSV with the columns <b>Name</b>, <b>Email</b>, <b>Phone</b> and <b>Team name</b>. Only Name is required, but a person without an email cannot be sent a ticket.
+        Save your sheet as CSV. It can be one person per row, with the columns <b>Name</b>, <b>Email</b>, <b>Phone</b> and <b>Team name</b>, or your team registration form with one team per row, where the first member is the leader. A person without an email cannot be sent a ticket.
         You will see a preview before anything is saved.
       </p>
       <button type="button" className={styles.linkButton} onClick={downloadSampleCsv}>Download a sample CSV</button>
@@ -359,7 +359,7 @@ function ImportCsv({ onImported }: { onImported: () => Promise<void> }) {
 
       {preview && (
         <div className={styles.preview}>
-          <p><b>{preview.ready}</b> of {preview.total} rows are ready to import.</p>
+          <p><b>{preview.ready}</b> of {preview.total} people are ready to import.</p>
           {preview.sample.length > 0 && (
             <ul className={styles.previewSample}>
               {preview.sample.map((person, index) => (
