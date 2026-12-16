@@ -98,6 +98,12 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 - Failed addresses are listed and can be fixed and resent on their own.
 - Resending a ticket gives the person the same QR code.
 
+### Team lists live inside events (agreed 2026-12-17)
+- There is no separate team list. Every list of people belongs to an event.
+- A person in a team event also has a team name and may be its leader. Workshop attendees do not.
+- The menu becomes Home, Check-in, Events, Emails, Case files, Help desk.
+- Current team lists are copied into events. The old ones are kept until the copy has been checked.
+
 ### Chat
 - The help bubble goes on the public website first, before the other steps. Its ready-made answers are checked before it goes live.
 - Any helper or super admin can answer. Visitors are told a reply may take up to a day.
