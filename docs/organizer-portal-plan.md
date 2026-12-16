@@ -103,7 +103,7 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 
 ## 5. Questions for our talk
 1. Is the Helper column above right? In particular: can helpers fix attendee details? (Decided 2026-12-16: helpers can see personal details such as phone numbers.)
-2. Should there be more than one super admin? Recommended: two, so one person being away never blocks the club.
+2. Should there be more than one super admin? (Decided 2026-12-17: five super admins.)
 3. Should the help desk stay? If yes, the help bubble needs to go back on the website.
 4. Is the usage dashboard for super admins only, or should it go away?
 5. Should the "Today" page show one event at a time or everything coming up?
