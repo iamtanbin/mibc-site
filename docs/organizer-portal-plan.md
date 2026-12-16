@@ -1,6 +1,6 @@
 # One roof for all organizer tools: findings and plan
 
-Written 2026-12-11. Decisions agreed 2026-12-17. Build steps 1 to 6 are built. Still open: some of problems 5 to 13, the separate case desk look, and automatic sender start, which needs the `GITHUB_DISPATCH_TOKEN` secret (see docs/setup.md). The Team page gives a new password to pass on instead of a sign-in link. Section 1 below describes the tools as they were before this work.
+Written 2026-12-11. Decisions agreed 2026-12-17. Build steps 1 to 6 are built. Still open: some of problems 5 to 13, the separate case desk look. Send starts the sender by itself (see docs/setup.md). The Team page gives a new password to pass on instead of a sign-in link. Section 1 below describes the tools as they were before this work.
 
 ## 1. What we have today
 
