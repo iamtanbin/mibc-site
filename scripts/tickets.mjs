@@ -34,7 +34,7 @@ const option = name => {
 const positional = args.slice(1).filter((arg, index, list) => !arg.startsWith('--') && !list[index - 1]?.startsWith('--'));
 
 function wrangler(extra) {
-  return execFileSync('npx', ['wrangler', 'd1', 'execute', DATABASE, remote ? '--remote' : '--local', '--yes', ...extra], {
+  return execFileSync(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'd1', 'execute', DATABASE, remote ? '--remote' : '--local', '--yes', ...extra], {
     cwd: root,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -221,7 +221,7 @@ async function upload() {
       const batch = items.slice(start, start + 25);
       const entries = await Promise.all(batch.map(async item => ({ key: item.token, value: (await readFile(item.file)).toString('base64'), base64: true })));
       await writeFile(batchFile, JSON.stringify(entries));
-      execFileSync('npx', ['wrangler', 'kv', 'bulk', 'put', batchFile, '--binding', 'TICKET_IMAGES', remote ? '--remote' : '--local'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+      execFileSync(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'kv', 'bulk', 'put', batchFile, '--binding', 'TICKET_IMAGES', remote ? '--remote' : '--local'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
       const tokens = batch.map(item => sqlText(item.token)).join(', ');
       await runSql([`UPDATE attendees SET ticket_ready_at = ${Date.now()} WHERE event_id = ${EVENT_ID} AND token IN (${tokens});`]);
       console.log(`Uploaded ${Math.min(start + 25, items.length)} of ${items.length}`);
@@ -237,7 +237,7 @@ async function upload() {
 // name or student ID is corrected.
 async function uploadTemplate() {
   const file = await findTemplate();
-  execFileSync('npx', ['wrangler', 'kv', 'key', 'put', 'template', '--path', file, '--binding', 'TICKET_IMAGES', remote ? '--remote' : '--local'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
+  execFileSync(process.execPath, [path.join(root, 'node_modules/wrangler/bin/wrangler.js'), 'kv', 'key', 'put', 'template', '--path', file, '--binding', 'TICKET_IMAGES', remote ? '--remote' : '--local'], { cwd: root, stdio: ['ignore', 'pipe', 'pipe'] });
   console.log(`${remote ? 'Remote' : 'Local'}: uploaded ${path.relative(root, file)} as the ticket template.`);
 }
 
