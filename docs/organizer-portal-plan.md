@@ -58,7 +58,7 @@ Every organizer gets one account, and each account is either a Super admin or a 
 | Can they... | Super admin | Helper |
 | --- | --- | --- |
 | Scan tickets at the door | Yes | Yes |
-| Look up and search attendees | Yes | Yes |
+| Look up and search attendees, including phone numbers and other personal details | Yes | Yes |
 | Fix an attendee's details, resend one ticket | Yes | Yes |
 | Answer help desk chats | Yes | Yes |
 | Fix rows in team lists | Yes | Yes |
@@ -102,7 +102,7 @@ Accounts would be managed from the Team page, so nobody needs to run commands to
 | Cloudflare or GitHub account trouble | Weekly database export to a file the super admin can download, and setup steps written down in `docs/setup.md`. |
 
 ## 5. Questions for our talk
-1. Is the Helper column above right? In particular: can helpers fix attendee details, and can they see personal data such as phone numbers?
+1. Is the Helper column above right? In particular: can helpers fix attendee details? (Decided 2026-12-16: helpers can see personal details such as phone numbers.)
 2. Should there be more than one super admin? Recommended: two, so one person being away never blocks the club.
 3. Should the help desk stay? If yes, the help bubble needs to go back on the website.
 4. Is the usage dashboard for super admins only, or should it go away?
