@@ -1,4 +1,4 @@
-// Sends queued ticket emails through the club mailbox, at most five per minute (one every INTERVAL_SECONDS, set in the workflow).
+// Sends queued ticket emails through the club mailbox, with a random gap between emails (MIN_ and MAX_INTERVAL_SECONDS, set in the workflow).
 // Asks the Worker for the next person, sends with SMTP, reports the result, and
 // stops when the queue is paused, finished or idle. Run by GitHub Actions.
 //
@@ -15,7 +15,9 @@ for (const name of ['MAIL_API', 'MAIL_RUNNER_TOKEN', 'SMTP_HOST', 'SMTP_USER', '
   if (!env[name]) { console.error(`Missing ${name}`); process.exit(1); }
 }
 
-const INTERVAL_MS = Number(env.INTERVAL_SECONDS || 60) * 1000;
+const MIN_GAP_MS = Number(env.MIN_INTERVAL_SECONDS || 4.6) * 1000;
+const MAX_GAP_MS = Number(env.MAX_INTERVAL_SECONDS || 12) * 1000;
+const gap = () => MIN_GAP_MS + Math.random() * (MAX_GAP_MS - MIN_GAP_MS);
 const deadline = Date.now() + Number(env.MAX_MINUTES || 330) * 60_000;
 const port = Number(env.SMTP_PORT || 465);
 const fromName = env.MAIL_FROM_NAME || 'NSU MIBC';
@@ -130,7 +132,7 @@ while (Date.now() < deadline) {
   const after = await call('report', result);
   if (after.stop) { console.log('Queue paused or finished. Stopping.'); break; }
 
-  const wait = lastSendAt + INTERVAL_MS - Date.now();
+  const wait = lastSendAt + gap() - Date.now();
   if (wait > 0) await sleep(wait);
 }
 

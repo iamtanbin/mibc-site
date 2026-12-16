@@ -1,6 +1,6 @@
 name: Mail sender
 
-# Sends queued emails from the organiser Emails screen, up to 20 per minute,
+# Sends queued emails from the organiser Emails screen, about 5 to 13 per minute,
 # through the club's Hostinger mailbox. Cloudflare Workers cannot reach
 # Hostinger SMTP, so this job does the sending and the Worker keeps the queue.
 # Each run exits at once when nothing is waiting.
@@ -41,4 +41,5 @@ jobs:
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           MAIL_FROM_NAME: NSU MIBC
           MAX_MINUTES: '330'
-          INTERVAL_SECONDS: '3'
+          MIN_INTERVAL_SECONDS: '4.6'
+          MAX_INTERVAL_SECONDS: '12'
