@@ -28,6 +28,13 @@ All emails are written on the organizer Emails screen and queued in the site dat
 
 Ticket emails and campaign emails are sent by GitHub Actions (`mail-sender.yml`, `campaign-sender.yml`) through the Hostinger mailbox, because Cloudflare cannot reach Hostinger mail. They check every 10 minutes, but GitHub often skips those checks, so after pressing Send in the tools, press Run workflow on the sender in GitHub Actions.
 
+## Protection from floods and bots
+
+- Cloudflare blocks large traffic floods on its own. Nothing to set up.
+- Request limits (`worker/protect.mjs`, `ratelimits` in `wrangler.jsonc`): per visitor address, 10 sign-in tries a minute, 20 help chat sends a minute and 600 other server requests a minute. The email sender's own routes are not limited. Over the limit, the visitor sees "Too many requests. Wait a minute and try again."
+- Bot check on the help chat form: Cloudflare Turnstile widget "MIBC site help chat". Its public key is `TURNSTILE_SITE_KEY` in `wrangler.jsonc` and its private key is the `TURNSTILE_SECRET` Worker secret. Remove that secret and the check switches off. When the site moves to a new address, add that address to the widget's domains in the Cloudflare dashboard (Turnstile), or the help chat form stops working there.
+- Browser safety rules are in `public/_headers`. A new outside script, font or frame must be added to its `Content-Security-Policy` line, or browsers will block it.
+
 ## Moving to nsumibc.online later
 
 Only when told to. Add the domain to the `mibc-site` Worker as a custom domain, change `PUBLIC_ORIGIN` in `wrangler.campaigns.jsonc` and the `MAIL_API` and `CAMPAIGN_API` addresses in the two sender workflows, and let search engines in through `public/robots.txt`.

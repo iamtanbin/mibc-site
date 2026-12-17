@@ -21,6 +21,13 @@
       "migrations_dir": "migrations"
     }
   ],
+  // Request limits per visitor address, used by worker/protect.mjs.
+  // The period can only be 10 or 60 seconds.
+  "ratelimits": [
+    { "name": "LOGIN_LIMITER", "namespace_id": "1001", "simple": { "limit": 10, "period": 60 } },
+    { "name": "FORM_LIMITER", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } },
+    { "name": "API_LIMITER", "namespace_id": "1003", "simple": { "limit": 600, "period": 60 } }
+  ],
   "kv_namespaces": [
     {
       "binding": "TICKET_IMAGES",
@@ -37,6 +44,9 @@
   "vars": {
     "SMTP_USER": "info@nsumibc.online",
     "MAIL_DAILY_LIMIT": "2700",
+    // Public key of the Cloudflare Turnstile bot check on the help chat. Its private
+    // half is the TURNSTILE_SECRET Worker secret. Without that secret the check is off.
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAG0D6M-JRNR654_r",
     "CAMPAIGN_API_ORIGIN": "https://mibc-site-campaigns.tanbinislam35.workers.dev"
   }
 }

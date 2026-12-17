@@ -9,6 +9,7 @@
 import { SUPER_ONLY, helperMay, sessionUser } from './accounts.mjs';
 import { randomHex, sha256Hex } from './ticketing-shared.mjs';
 import { DEFAULT_FAQ, DEFAULT_GREETING } from './support-defaults.mjs';
+import { passedBotCheck, turnstileSiteKey } from './protect.mjs';
 
 export const PUBLIC_SUPPORT_API = '/api/support/';
 const CODE_ALPHABET = '23456789ABCDEFGHJKMNPQRSTUVWXYZ';
@@ -127,6 +128,7 @@ async function publicFaq(env) {
   ]);
   return new Response(JSON.stringify({
     greeting,
+    turnstileSiteKey: turnstileSiteKey(env),
     questions: results.map(row => ({ id: String(row.id), topic: row.topic, question: row.question, answer: splitAnswer(row.answer) })),
   }), {
     headers: {
@@ -270,6 +272,9 @@ async function createThread(request, env) {
   const message = cleanText(body.message, MAX_MESSAGE);
   if (!name) throw new SupportError(400, 'Tell us your name');
   if (message.length < 5) throw new SupportError(400, 'Describe the issue in a few words');
+  if (!await passedBotCheck(request, env, body.turnstile)) {
+    throw new SupportError(403, 'The security check did not pass. Reload the page and try again.');
+  }
 
   const now = Date.now();
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';

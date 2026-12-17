@@ -205,6 +205,10 @@
 .back { display: inline-flex; align-items: center; justify-content: center; justify-self: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--s-accent) !important; font-size: .86rem; font-weight: 600; }
 
 .pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
+/* Cloudflare's bot check. Empty and invisible unless it asks for a click. */
+.botCheck { max-width: 100%; overflow: hidden; }
+.botCheck:empty { display: none; }
+
 .field { display: grid; gap: 5px; }
 .field > span { color: var(--s-muted); font-size: .8rem; font-weight: 600; }
 .field small { font-weight: 400; }

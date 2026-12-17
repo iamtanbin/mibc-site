@@ -4,7 +4,8 @@
 import { DEFAULT_FAQ, DEFAULT_GREETING, OTHER_TOPIC } from '@/worker/support-defaults.mjs';
 
 export type SupportFaq = { id: string; topic: string; question: string; answer: string[] };
-export type SupportContent = { greeting: string; questions: SupportFaq[] };
+// turnstileSiteKey is set when the server wants a bot check before a new chat.
+export type SupportContent = { greeting: string; questions: SupportFaq[]; turnstileSiteKey?: string | null };
 
 export const SUPPORT_OTHER_TOPIC: string = OTHER_TOPIC;
 

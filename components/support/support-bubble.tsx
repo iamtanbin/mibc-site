@@ -51,6 +51,30 @@ async function call<T>(path: string, secret: string | null, body?: unknown): Pro
   return data as T;
 }
 
+// Cloudflare Turnstile, the bot check on the new chat form. It is loaded only
+// when the server sends a site key, and stays invisible unless Cloudflare needs
+// the visitor to tick a box.
+type Turnstile = {
+  render(element: HTMLElement, options: Record<string, unknown>): string;
+  reset(id: string): void;
+  remove(id: string): void;
+};
+declare global { interface Window { turnstile?: Turnstile } }
+
+let turnstileLoad: Promise<Turnstile> | null = null;
+function loadTurnstile(): Promise<Turnstile> {
+  turnstileLoad ??= new Promise<Turnstile>((resolve, reject) => {
+    if (window.turnstile) { resolve(window.turnstile); return; }
+    const script = document.createElement('script');
+    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    script.async = true;
+    script.onload = () => (window.turnstile ? resolve(window.turnstile) : reject(new Error('turnstile')));
+    script.onerror = () => reject(new Error('turnstile'));
+    document.head.appendChild(script);
+  }).catch(error => { turnstileLoad = null; throw error; });
+  return turnstileLoad;
+}
+
 function time(value: number) {
   return new Date(value).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
 }
@@ -81,6 +105,44 @@ export function SupportBubble() {
   openRef.current = open;
 
   useEffect(() => { setSaved(loadSaved()); }, []);
+
+  // Bot check on the new chat form.
+  const siteKey = content?.turnstileSiteKey || null;
+  const botBox = useRef<HTMLDivElement>(null);
+  const botWidget = useRef<string | null>(null);
+  const botToken = useRef<string | null>(null);
+  useEffect(() => {
+    const box = botBox.current;
+    if (view !== 'form' || !siteKey || !box) return;
+    let cancelled = false;
+    loadTurnstile().then(turnstile => {
+      if (cancelled) return;
+      botWidget.current = turnstile.render(box, {
+        sitekey: siteKey,
+        action: 'support-chat',
+        appearance: 'interaction-only',
+        size: 'flexible',
+        theme: 'dark',
+        callback: (token: string) => { botToken.current = token; },
+        'expired-callback': () => { botToken.current = null; },
+        'error-callback': () => { botToken.current = null; },
+      });
+    }).catch(() => undefined);
+    return () => {
+      cancelled = true;
+      if (botWidget.current) window.turnstile?.remove(botWidget.current);
+      botWidget.current = null;
+      botToken.current = null;
+    };
+  }, [view, siteKey]);
+
+  // Waits briefly for the check, which usually finishes while the visitor types.
+  async function waitForBotToken() {
+    for (let waited = 0; !botToken.current && waited < 10000; waited += 250) {
+      await new Promise(done => setTimeout(done, 250));
+    }
+    return botToken.current;
+  }
 
   const forget = useCallback(() => {
     store(null);
@@ -204,8 +266,10 @@ export function SupportBubble() {
     setBusy(true);
     setError('');
     try {
+      const turnstile = siteKey ? await waitForBotToken() : null;
+      if (siteKey && !turnstile) throw new Error('The security check has not finished. Wait a moment and try again.');
       const data = await call<{ thread: Thread; secret: string; messages: Message[] }>('threads', null, {
-        name: form.get('name'), studentId: form.get('studentId'), topic: form.get('topic'), message: form.get('message'),
+        name: form.get('name'), studentId: form.get('studentId'), topic: form.get('topic'), message: form.get('message'), turnstile,
       });
       const last = data.messages[data.messages.length - 1]?.id ?? 0;
       lastId.current = last;
@@ -217,6 +281,11 @@ export function SupportBubble() {
       setView('chat');
     } catch (problem) {
       setError(problem instanceof Error ? problem.message : 'Could not send. Try again.');
+      // A check token works once, so get a fresh one for the next try.
+      if (botWidget.current && botToken.current) {
+        botToken.current = null;
+        window.turnstile?.reset(botWidget.current);
+      }
     } finally {
       setBusy(false);
     }
@@ -342,6 +411,7 @@ export function SupportBubble() {
                   <span>What do you need?</span>
                   <textarea name="message" required minLength={5} maxLength={1000} rows={2} placeholder="A sentence or two is enough" />
                 </label>
+                {siteKey && <div ref={botBox} className={styles.botCheck} />}
               </div>
               <div className={styles.footer}>
                 {error && <p className={styles.error} role="alert">{error}</p>}
