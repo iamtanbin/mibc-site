@@ -2,7 +2,7 @@
 // The home page (site/10-home.html) becomes out/index.html. Edit the site in site/, see site/WEBSITE.md.
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, cpSync } from 'node:fs';
 import { join } from 'node:path';
-import { build } from 'esbuild';
+import { build, transform } from 'esbuild';
 
 const SRC = 'site';
 const OUT = 'out';
@@ -26,7 +26,11 @@ await build({
   entryPoints: { chat: 'components/support/widget.tsx' },
   outdir: join(OUT, 'a'),
   bundle: true,
-  minify: true,
+  // Full minify here would shorten the chat's CSS module class names to one letter (.c, .i), which then
+  // restyle the site's own classes with the same name (it squeezed the Journal date bar).
+  // So class names stay long (support_mark) and the script is shrunk in a second step below.
+  minifyWhitespace: true,
+  minifySyntax: true,
   format: 'iife',
   jsx: 'automatic',
   loader: { '.module.css': 'local-css' },
@@ -34,6 +38,8 @@ await build({
   define: { 'process.env.NODE_ENV': '"production"' },
   logLevel: 'warning',
 });
+const chatJs = join(OUT, 'a/chat.js');
+writeFileSync(chatJs, (await transform(readFileSync(chatJs, 'utf8'), { minify: true, loader: 'js' })).code);
 const addChat = (file, up) => {
   const html = readFileSync(file, 'utf8');
   writeFileSync(file, html.replace('</body>', () => `<link rel="stylesheet" href="${up}a/chat.css"><script src="${up}a/chat.js" defer></script>\n</body>`));
