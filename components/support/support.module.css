@@ -108,7 +108,7 @@
   transition: background .15s, transform .1s;
 }
 .close:hover { background: rgba(23, 13, 18, .85); }
-.close:active { transform: scale(.92); }
+.close:active { transform: scale(.96); }
 .identity { display: flex; align-items: flex-end; gap: 12px; margin-top: -30px; }
 .mark { flex: none; display: grid; place-items: center; width: 54px; height: 54px; border-radius: 16px; background: var(--s-crimson); box-shadow: 0 0 0 3px var(--s-ground), 0 8px 18px rgba(0, 0, 0, .35); }
 .mark img { width: 40px; height: auto; }
@@ -122,7 +122,7 @@
 .compact { padding: 10px 60px 10px 16px; }
 .compact .cover { display: none; }
 .compact .identity { align-items: center; margin-top: 0; }
-.compact .mark { width: 42px; height: 42px; border-radius: 13px; box-shadow: none; }
+.compact .mark { width: 42px; height: 42px; border-radius: 12px; box-shadow: none; }
 .compact .mark img { width: 31px; }
 .compact .close { top: 13px; }
 
@@ -157,7 +157,7 @@
 }
 .bot { display: grid; gap: 8px; align-self: flex-start; border-radius: 18px 18px 18px 6px; background: var(--s-bubble); }
 .me { align-self: flex-end; border-radius: 18px 18px 6px 18px; background: var(--s-accent); color: var(--s-accent-ink); font-weight: 500; }
-@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.97); } }
+@keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.96); } }
 .bot time, .me time { display: block; margin-top: 3px; font-size: .7rem; opacity: .7; }
 .me time { text-align: right; }
 .author { display: block; margin-bottom: 1px; color: var(--s-accent); font-size: .75rem; }
@@ -185,7 +185,7 @@
   transition: background .15s, transform .1s;
 }
 .replies button:hover { background: rgba(239, 119, 126, .12); }
-.replies button:active { transform: scale(.97); }
+.replies button:active { transform: scale(.96); }
 .replies .team { border-color: transparent; background: var(--s-cream); color: var(--s-ground); font-weight: 600; }
 .replies .team:hover { background: #fff; }
 
@@ -201,10 +201,10 @@
   transition: background .15s, transform .1s;
 }
 .primary:hover:not(:disabled) { background: #8f222c; }
-.primary:active:not(:disabled) { transform: scale(.98); }
+.primary:active:not(:disabled) { transform: scale(.96); }
 .back { display: inline-flex; align-items: center; justify-content: center; justify-self: center; gap: 5px; min-height: 36px; padding: 0 10px; border: 0; background: none; color: var(--s-accent) !important; font-size: .86rem; font-weight: 600; }
 
-.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 7px; }
 .field { display: grid; gap: 5px; }
 .field > span { color: var(--s-muted); font-size: .8rem; font-weight: 600; }
 .field small { font-weight: 400; }
@@ -212,7 +212,7 @@
   width: 100%;
   padding: 10px 13px;
   border: 1px solid rgba(245, 239, 223, .14);
-  border-radius: 13px;
+  border-radius: 14px;
   background: rgba(23, 13, 18, .6);
   color: var(--s-ink);
   font: inherit;
@@ -234,13 +234,13 @@
 .error { color: #ff9a9a; font-size: .86rem; line-height: 1.45; }
 .chatError { padding: 0 16px 8px; }
 
-.footer { display: grid; gap: 6px; padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--s-line); }
+.footer { display: grid; gap: 6px; padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); border-top: 1px solid var(--s-line); }
 .composer { display: flex; align-items: flex-end; gap: 8px; }
 .composer textarea { flex: 1; min-height: 44px; max-height: 120px; padding: 10px 16px; border: 0; border-radius: 22px; background: var(--s-bubble); resize: none; field-sizing: content; }
 .composer textarea:focus { outline: none; box-shadow: inset 0 0 0 1px var(--s-accent); }
 .send { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--s-accent); color: var(--s-accent-ink) !important; transition: background .15s, transform .1s; }
 .send:hover:not(:disabled) { background: var(--s-accent-soft); }
-.send:active:not(:disabled) { transform: scale(.92); }
+.send:active:not(:disabled) { transform: scale(.96); }
 .solved { justify-self: center; padding: 4px 8px; border: 0; background: none; color: var(--s-muted) !important; font-size: .8rem; text-decoration: underline; text-underline-offset: 3px; }
 
 @media (prefers-reduced-motion: reduce) {
