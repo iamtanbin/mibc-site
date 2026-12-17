@@ -3,6 +3,8 @@
 .btn { display: inline-flex; align-items: center; gap: .6rem; min-height: 50px; padding: 0 1.35rem; border-radius: 999px; background: var(--cream); color: var(--ink); font-weight: 600; font-size: .95rem; }
 .btn:hover { background: #fff; }
 .btn.ghost { background: rgb(244 239 228 / .08); color: var(--cream); }
+.btn { transition-property: scale, background-color, color, box-shadow; transition-duration: .2s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.btn:active { scale: .96; }
 .btn.ghost:hover { background: rgb(244 239 228 / .16); }
 .lnk { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; font-weight: 500; text-decoration: underline; text-decoration-color: rgb(244 239 228 / .35); text-decoration-thickness: 1px; transition-property: color, text-decoration-color; transition-duration: .2s; }
 .lnk:hover { color: var(--rose); text-decoration-color: var(--rose); }

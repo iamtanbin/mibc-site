@@ -179,6 +179,7 @@ ${ICONS}
 </footer>
 <nav class="concepts" aria-label="Pages"><span>Page</span><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html" aria-current="page">Events</a><a href="people.html">People</a></nav>
 <script src="a/event.js" defer></script>
+<script src="a/motion.js" defer></script>
 </body>
 </html>
 `;

@@ -49,6 +49,12 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2026-12-17: motion on the inner pages
+
+- New shared `a/motion.js` on every page except the home page and story.html (generated pages get it from `build-people.mjs` and `build-events.mjs`). Section headings rise word by word and blocks below the fold fade up as they arrive; rows of cards arrive one by one, rows of small buttons as one piece. Only content that starts off screen is hidden, everything shows at the page bottom, the footer keeps its own motion, and it is off under reduced motion. Styles are in `a/base.css` (`.mo`, `.mrv`, `.mup`) and use `translate` so card hover lifts still work.
+- Pages cross-fade when you move between them, in browsers that support it (`@view-transition` in `a/base.css`).
+- `.btn` buttons now ease their hover colour and press in slightly, like `.press`.
+
 ### 2026-12-11: home scroll motion and dot-grid footer (published, preview version 1796938393-9117)
 
 - Scroll motion modelled on auxia.io, written from scratch: headings rise word by word, blocks fade up, the history line draws with the scroll and lights its dots, event covers settle in, people cards blur in from the left. Off under reduced motion. Reveals check position on scroll so phones and jump links never leave items hidden.

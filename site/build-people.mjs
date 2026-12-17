@@ -110,6 +110,7 @@ const foot = (pageScript = '') => `
 })();
 ${pageScript}
 </script>
+<script src="a/motion.js" defer></script>
 </body>
 </html>
 `;
