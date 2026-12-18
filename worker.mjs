@@ -3,6 +3,7 @@ import { campaignGateway, serveAdmin } from './worker/campaigns/gateway.mjs';
 import { PUBLIC_CASE_API, handlePublicCaseApi, serveCasePage } from './worker/cases.mjs';
 import { limitRequest } from './worker/protect.mjs';
 import { ADMIN_SUPPORT_PREFIX, PUBLIC_SUPPORT_API, handleAdminSupport, handlePublicSupportApi } from './worker/support.mjs';
+import { PUBLIC_CONTACT_API, handlePublicContact } from './worker/contact.mjs';
 import { PUBLIC_NEWSLETTER_API, TRACK_PREFIX, handlePublicNewsletter, startDueNewsletters } from './worker/newsletter.mjs';
 
 export default {
@@ -17,6 +18,7 @@ export default {
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return serveAdmin(request, env);
     if (url.pathname.startsWith(API_PREFIX)) return handleTicketApi(request, env, ctx);
     if (url.pathname.startsWith(PUBLIC_NEWSLETTER_API) || url.pathname.startsWith(TRACK_PREFIX)) return handlePublicNewsletter(request, env, ctx);
+    if (url.pathname.startsWith(PUBLIC_CONTACT_API)) return handlePublicContact(request, env);
     if (url.pathname.startsWith(PUBLIC_SUPPORT_API)) return handlePublicSupportApi(request, env);
     if (url.pathname.startsWith(PUBLIC_CASE_API)) return handlePublicCaseApi(request, env, ctx);
     if (url.pathname === '/case' || url.pathname.startsWith('/case/')) return serveCasePage(request, env, '/case/', ctx);

@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Contact | NSU Marketing &amp; International Business Club</title>
+<meta name="description" content="Get in touch with the Marketing and International Business Club at North South University. Pick a door: partner with us, ask about an event, press and media, or just say hi.">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="a/fonts/instrument-serif.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<link rel="stylesheet" href="a/lp.css">
+<link rel="stylesheet" href="a/site.css">
+<!-- Contact page: four doors, each with its own short form. Messages go to /api/contact/send (worker/contact.mjs). -->
+<style>
+.page { padding: 8.2rem var(--gutter) clamp(4rem, 10vh, 6.4rem); }
+.intro { display: grid; gap: 1.1rem; padding: 2.2rem 0 clamp(2.4rem, 6vh, 3.6rem); max-width: 46rem; }
+.intro .role { display: inline-flex; align-items: center; gap: .6rem; font-size: .95rem; color: var(--rose); font-weight: 500; }
+.intro .role::before { content: ""; width: 28px; height: 1px; background: currentColor; }
+.intro h1 { font: 400 clamp(3.2rem, 8vw, 6.6rem)/.95 var(--serif); letter-spacing: -.02em; color: var(--cream); }
+.intro p { font-size: 1.15rem; line-height: 1.55; color: #e2d6d3; max-width: 38ch; }
+
+/* The four doors. Each is a button: a frame, a glowing room behind, and a door panel on a left hinge. */
+.doors { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(.9rem, 2vw, 1.6rem); list-style: none; padding: 0; margin: 0; }
+.door { --hue: var(--crimson); position: relative; display: block; width: 100%; aspect-ratio: 3 / 5; padding: 0; border: 0; background: none; color: var(--cream); cursor: pointer; perspective: 1400px; text-align: left; font: inherit; }
+.door[data-door="partner"] { --hue: #a52c35; }
+.door[data-door="events"] { --hue: #b8443c; }
+.door[data-door="press"] { --hue: #8f2a3f; }
+.door[data-door="hi"] { --hue: #c0505a; }
+.frame { position: absolute; inset: 0; border-radius: 999px 999px 10px 10px / 34% 34% 10px 10px; background: #12090d; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .14), 0 30px 60px rgb(0 0 0 / .35); overflow: hidden; }
+.room { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(70% 55% at 50% 55%, color-mix(in srgb, var(--hue) 70%, #f5efdf) 0%, var(--hue) 45%, #2a0b14 100%); }
+.room svg { width: 46%; height: auto; stroke: var(--cream); fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; opacity: .95; transform: scale(.8); transition: transform .7s var(--ease) .15s; }
+.panel { position: absolute; inset: 7px 7px 0; border-radius: 999px 999px 6px 6px / 33% 33% 6px 6px; background: linear-gradient(180deg, color-mix(in srgb, var(--hue) 92%, #fff) 0%, var(--hue) 60%, color-mix(in srgb, var(--hue) 75%, #000) 100%); transform-origin: left center; transform: rotateY(0deg); transition: transform .9s var(--ease), filter .3s; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); display: grid; grid-template-rows: 1fr auto; padding: clamp(1rem, 2.2vw, 1.6rem); backface-visibility: hidden; }
+.panel::before, .panel::after { content: ""; position: absolute; left: 14%; right: 14%; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16), inset 0 -10px 20px rgb(0 0 0 / .12); }
+.panel::before { top: 18%; height: 30%; border-radius: 999px 999px 6px 6px / 45% 45% 6px 6px; }
+.panel::after { top: 53%; height: 22%; }
+.knob { position: absolute; right: 11%; top: 54%; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); box-shadow: 0 2px 0 rgb(0 0 0 / .3), 0 0 0 3px rgb(0 0 0 / .12); }
+.plate { position: relative; justify-self: center; align-self: start; margin-top: 4%; padding: .2rem .6rem; border-radius: 4px; background: rgb(23 13 18 / .35); font: 500 .78rem/1.4 var(--sans); letter-spacing: .12em; color: var(--paper); }
+.label { position: relative; display: grid; gap: .25rem; }
+.label b { font: 400 clamp(1.5rem, 2.2vw, 2rem)/1 var(--serif); color: #fff; }
+.label small { font-size: .86rem; line-height: 1.35; color: rgb(255 255 255 / .82); }
+
+.door:hover .panel, .door:focus-visible .panel { transform: rotateY(-16deg); }
+.door:hover .room svg, .door:focus-visible .room svg { transform: scale(.9); }
+.door:focus-visible { outline: none; }
+.door:focus-visible .frame { box-shadow: inset 0 0 0 1px rgb(244 239 228 / .14), 0 0 0 3px var(--rose-soft); }
+.door[aria-expanded="true"] .panel { transform: rotateY(-82deg); filter: brightness(.7); }
+.door[aria-expanded="true"] .room svg { transform: scale(1); }
+.label, .plate, .knob { transition: opacity .3s; }
+.door[aria-expanded="true"] :is(.label, .plate, .knob) { opacity: 0; }
+.doors.chosen .door[aria-expanded="false"] { opacity: .45; filter: saturate(.6); transition: opacity .4s, filter .4s; }
+.doors.chosen .door[aria-expanded="false"]:hover { opacity: .8; }
+
+/* The form that comes out from behind the chosen door. */
+.room-form { margin-top: clamp(1.6rem, 4vw, 2.6rem); display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(1.6rem, 5vw, 4.8rem); padding: clamp(1.6rem, 4vw, 3rem); border-radius: 18px; background: #1d0e15; box-shadow: inset 0 0 0 1px rgb(244 239 228 / .1); animation: rise .6s var(--ease); scroll-margin-top: 6.5rem; }
+.room-form[hidden] { display: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+.room-form .side { display: grid; align-content: start; gap: .9rem; }
+.room-form .side .tag { color: var(--rose); font-size: .9rem; font-weight: 500; }
+.room-form h2 { font: 400 clamp(2.2rem, 4.4vw, 3.4rem)/1 var(--serif); color: var(--cream); outline: none; }
+.room-form .side p { color: #e2d6d3; line-height: 1.55; max-width: 34ch; }
+.again { justify-self: start; margin-top: .6rem; padding: .6rem 0; background: none; border: 0; color: var(--blush); font: inherit; font-size: .95rem; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.again:hover { color: var(--cream); }
+form.f { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem 1.1rem; }
+.fld { display: grid; gap: .45rem; }
+.fld.wide { grid-column: 1 / -1; }
+.fld label { font-size: .86rem; font-weight: 500; color: var(--mauve); }
+.fld label i { font-style: normal; color: rgb(194 168 172 / .7); font-weight: 400; }
+.fld input, .fld select, .fld textarea { width: 100%; min-height: 50px; padding: .8rem 1rem; border-radius: 12px; border: 1px solid var(--wine-line); background: #140a0f; color: var(--cream); font: inherit; font-size: 16px; }
+.fld textarea { min-height: 150px; resize: vertical; line-height: 1.5; }
+.fld select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--mauve) 50%), linear-gradient(135deg, var(--mauve) 50%, transparent 50%); background-position: calc(100% - 22px) 50%, calc(100% - 16px) 50%; background-size: 6px 6px; background-repeat: no-repeat; padding-right: 2.6rem; }
+.fld input:focus-visible, .fld select:focus-visible, .fld textarea:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 1px; border-color: transparent; }
+.fld input[aria-invalid="true"], .fld textarea[aria-invalid="true"] { border-color: var(--rose); }
+.room-form [hidden] { display: none !important; }
+.trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.foot { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: .4rem; }
+.foot .btn { background: var(--crimson); color: #fff; border: 0; cursor: pointer; font: inherit; font-weight: 600; }
+.foot .btn:hover { background: var(--poster); }
+.foot .btn[disabled] { opacity: .6; cursor: progress; }
+.foot .err { flex: 1 1 16rem; margin: 0; color: var(--rose-soft); font-size: .92rem; min-height: 1.3em; }
+.ts:empty { display: none; }
+.ts { grid-column: 1 / -1; }
+
+/* After sending: the door's own small surprise. */
+.done { grid-column: 1 / -1; display: grid; justify-items: center; gap: 1rem; padding: clamp(1rem, 4vw, 2.6rem) 0; text-align: center; position: relative; }
+.done[hidden] { display: none; }
+.done .big { width: clamp(110px, 18vw, 160px); height: auto; stroke: var(--cream); fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.done h2 { font: 400 clamp(2.4rem, 5vw, 3.8rem)/1 var(--serif); }
+.done p { color: #e2d6d3; line-height: 1.55; max-width: 40ch; }
+.done .again { justify-self: center; }
+.burst { position: absolute; left: 50%; top: 30%; width: 0; height: 0; pointer-events: none; }
+.burst i { position: absolute; width: 8px; height: 14px; border-radius: 2px; background: var(--c); opacity: 0; animation: pop 1.3s var(--ease) var(--d) forwards; }
+@keyframes pop { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+.done[data-door="partner"] .big { animation: shake .5s ease-in-out 3; transform-origin: 50% 60%; }
+.done[data-door="events"] .big { animation: hop .6s var(--ease); }
+.done[data-door="press"] .big .wave { animation: ring 1.2s ease-out infinite; transform-origin: 50% 40%; transform-box: view-box; }
+.done[data-door="hi"] .big { animation: wave 1.6s ease-in-out; transform-origin: 70% 85%; }
+@keyframes shake { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+@keyframes hop { 0% { transform: scale(.4) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.1) rotate(6deg); opacity: 1; } 100% { transform: none; } }
+@keyframes ring { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(1.2); } }
+@keyframes wave { 0%, 100% { transform: rotate(0); } 15%, 45%, 75% { transform: rotate(16deg); } 30%, 60% { transform: rotate(-10deg); } }
+
+.direct { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; margin-top: clamp(2rem, 5vw, 3rem); color: var(--mute); font-size: .95rem; }
+.direct a { color: #e2d6d3; text-decoration: underline; text-decoration-color: rgb(244 239 228 / .3); text-underline-offset: 4px; padding-block: .5rem; }
+.direct a:hover { color: var(--cream); }
+
+@media (max-width: 900px) {
+  .doors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .door { aspect-ratio: 4 / 5; }
+  .room-form { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .page { padding-top: 6.6rem; }
+  form.f { grid-template-columns: 1fr; }
+  .label small { display: none; }
+  .knob { top: 44%; width: 10px; height: 10px; }
+  .door { aspect-ratio: 3 / 4; }
+  .room-form { padding: 1.4rem 1.1rem; border-radius: 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .panel, .room svg { transition: opacity .3s; }
+  .door:hover .panel, .door:focus-visible .panel { transform: none; }
+  .door[aria-expanded="true"] .panel { transform: none; opacity: 0; }
+  .room-form { animation: none; }
+  .done .big, .done .big .wave, .burst i { animation: none !important; }
+}
+</style>
+<link rel="stylesheet" href="a/nav-dd.css">
+</head>
+<body>
+<script>document.documentElement.classList.add("js"); if (new URLSearchParams(location.search).has("still")) document.documentElement.classList.add("is-capture");</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="mail" viewBox="0 0 24 24"><rect x="3.5" y="5.5" width="17" height="13" rx="2"/><path d="m4 7 8 6 8-6"/></symbol>
+</defs></svg>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a href="10-home.html" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <nav aria-label="Main"><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><div class="dd"><a href="people.html">People</a><div class="dd-menu"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i><span>Executive Body<small>The seven who lead</small></span></a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i><span>Senior Members<small>The honour roll</small></span></a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i><span>General Members<small>The whole community</small></span></a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="contact.html" aria-current="page">Contact</a></nav>
+  <button class="burger press" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><span></span><span></span></button>
+</header>
+<nav class="sheet" id="sheet" aria-label="Menu"><a href="10-home.html">Home</a><a href="about.html">About us</a><a href="events.html">Events</a><a href="people.html">People</a><div class="sheet-sub"><a href="people.html#executives" style="--d:#ef6a72"><i aria-hidden="true"></i>Executive Body</a><a href="people.html#sub-executives" style="--d:#ef9d9d"><i aria-hidden="true"></i>Sub Executives</a><a href="people.html#senior" style="--d:#e8bdb8"><i aria-hidden="true"></i>Senior Members</a><a href="people.html#general" style="--d:#f4efe4"><i aria-hidden="true"></i>General Members</a><a href="hall-of-fame.html" style="--d:#fbe3dc"><i aria-hidden="true"></i>Hall of Fame</a></div><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a><a href="partners.html">Partners</a><a href="contact.html" aria-current="page">Contact</a></nav>
+
+<main id="main" class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="10-home.html">Home</a><svg class="ico" aria-hidden="true"><use href="#chev"/></svg><span aria-current="page">Contact</span></nav>
+
+  <section class="intro" aria-labelledby="c-h">
+    <span class="role">Contact</span>
+    <h1 id="c-h">Pick a <span class="serif">door.</span></h1>
+    <p>Tell us why you're here and we'll take you to the right people. Every door ends at the same team.</p>
+  </section>
+
+  <ul class="doors" id="doors" aria-label="Why are you getting in touch?">
+    <li><button class="door" type="button" data-door="partner" aria-label="Partner with us" aria-expanded="false" aria-controls="room">
+      <span class="frame"><span class="room" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="25" cy="32" r="15"/><circle cx="39" cy="32" r="15"/><path d="M32 20.5v23"/></svg></span>
+      <span class="panel"><span class="plate" aria-hidden="true">01</span><span class="knob" aria-hidden="true"></span><span class="label"><b>Partner with us</b><small>Sponsors, brands and other clubs</small></span></span></span>
+    </button></li>
+    <li><button class="door" type="button" data-door="events" aria-label="Events" aria-expanded="false" aria-controls="room">
+      <span class="frame"><span class="room" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M10 22h44v6a4 4 0 0 0 0 8v6H10v-6a4 4 0 0 0 0-8z"/><path d="M40 22v20" stroke-dasharray="3 3"/><path d="M18 30h14M18 35h10"/></svg></span>
+      <span class="panel"><span class="plate" aria-hidden="true">02</span><span class="knob" aria-hidden="true"></span><span class="label"><b>Events</b><small>Questions about a club event</small></span></span></span>
+    </button></li>
+    <li><button class="door" type="button" data-door="press" aria-label="Press and media" aria-expanded="false" aria-controls="room">
+      <span class="frame"><span class="room" aria-hidden="true"><svg viewBox="0 0 64 64"><rect x="24" y="8" width="16" height="28" rx="8"/><path d="M18 30a14 14 0 0 0 28 0M32 44v10M24 54h16"/></svg></span>
+      <span class="panel"><span class="plate" aria-hidden="true">03</span><span class="knob" aria-hidden="true"></span><span class="label"><b>Press and media</b><small>Stories, interviews and coverage</small></span></span></span>
+    </button></li>
+    <li><button class="door" type="button" data-door="hi" aria-label="Just say hi" aria-expanded="false" aria-controls="room">
+      <span class="frame"><span class="room" aria-hidden="true"><svg viewBox="0 0 64 64"><path d="M12 14h40a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H30l-10 9v-9h-8a4 4 0 0 1-4-4V18a4 4 0 0 1 4-4z"/><path d="M24 24v12M24 30h8M32 24v12M40 24v12"/></svg></span>
+      <span class="panel"><span class="plate" aria-hidden="true">04</span><span class="knob" aria-hidden="true"></span><span class="label"><b>Just say hi</b><small>Anything else on your mind</small></span></span></span>
+    </button></li>
+  </ul>
+
+  <section class="room-form" id="room" aria-labelledby="room-h" hidden>
+    <div class="side" id="side">
+      <span class="tag" id="room-tag"></span>
+      <h2 id="room-h" tabindex="-1"></h2>
+      <p id="room-p"></p>
+      <button class="again" type="button" data-again>Pick another door</button>
+    </div>
+    <form class="f" id="f" novalidate>
+      <div class="fld"><label for="f-name">Your name</label><input id="f-name" name="name" autocomplete="name" maxlength="80" required></div>
+      <div class="fld"><label for="f-email">Your email</label><input id="f-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="you@example.com" required></div>
+      <div id="extras" style="display:contents"></div>
+      <div class="fld wide"><label for="f-msg" id="f-msg-l">Your message</label><textarea id="f-msg" name="message" maxlength="2000" required></textarea></div>
+      <div class="trap" aria-hidden="true"><label for="f-web">Leave this empty</label><input id="f-web" name="website" tabindex="-1" autocomplete="off"></div>
+      <div class="ts" id="ts"></div>
+      <div class="foot"><p class="err" id="err" role="alert"></p><button class="btn press" type="submit" id="send">Send message<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+    </form>
+    <div class="done" id="done" hidden aria-live="polite">
+      <div class="burst" id="burst" aria-hidden="true"></div>
+      <svg class="big" id="done-ico" viewBox="0 0 64 64" aria-hidden="true"></svg>
+      <h2 id="done-h" tabindex="-1"></h2>
+      <p id="done-p"></p>
+      <button class="again" type="button" data-again>Open another door</button>
+    </div>
+  </section>
+
+  <p class="direct">Rather write directly? <a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="https://www.instagram.com/nsumibc/">Instagram</a><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn</a><a href="https://www.facebook.com/NSUMIBC">Facebook</a></p>
+</main>
+
+<footer class="close" id="contact">
+  <div class="wrap">
+    <div class="close-row">
+      <h2 id="close-h">Follow the club <span class="serif">beyond borders.</span></h2>
+      <ul class="socials" aria-labelledby="close-h">
+        <li><a href="https://www.instagram.com/nsumibc/">Instagram<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="https://www.facebook.com/NSUMIBC">Facebook<svg class="ico"><use href="#out"/></svg></a></li>
+        <li><a href="mailto:info@nsumibc.online">Write to us<svg class="ico"><use href="#out"/></svg></a></li>
+      </ul>
+    </div>
+    <div class="fmeta">
+      <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
+      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
+      <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
+      <div><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+    </div>
+  </div>
+  <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>
+</footer>
+<script>
+(() => {
+  const burger = document.querySelector('.burger'), sheet = document.getElementById('sheet');
+  const setMenu = open => { burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Close menu' : 'Open menu'); sheet.classList.toggle('open', open); document.documentElement.style.overflow = open ? 'hidden' : ''; };
+  burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
+  sheet.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+  addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+  const wm = document.getElementById('wordmark'), ft = document.getElementById('contact');
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const rise = () => { const r = ft.getBoundingClientRect(); wm.style.setProperty('--w', Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height * .9))).toFixed(3)); }; let rq = 0; addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; rise(); }); }, { passive: true }); rise(); }
+})();
+</script>
+<script>
+// Contact page: four doors, each opening its own short form. Messages go to
+// /api/contact/send (worker/contact.mjs), reach the organizer Messages screen
+// and a copy goes to the club inbox.
+(() => {
+  const $ = id => document.getElementById(id);
+  const doorsList = $('doors'), room = $('room'), form = $('f'), extras = $('extras'), err = $('err'), send = $('send'), done = $('done'), side = $('side');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const EVENTS = ['Marxcellence', 'Innovade', 'Amelior', 'Intra Ignite', 'Something else'];
+  const DOORS = {
+    partner: {
+      tag: 'Door 01', title: 'Let\u2019s build something.', text: 'Sponsorships, brand partnerships and collaborations with other clubs. Tell us who you are and what you have in mind.',
+      fields: [['organization', 'Organization', 'text', true], ['kind', 'Interested in', ['Sponsorship', 'Collaboration', 'Something else'], false]],
+      msg: 'What do you have in mind?', doneTitle: 'It\u2019s a deal.', icon: '<path d="M6 34l10-10 8 4 8-6 8 4 8-6 10 10"/><path d="M16 24l10 14a4 4 0 0 0 6 0l4-4 4 4a4 4 0 0 0 6-6"/><path d="M24 40l4 4M30 44l2 2"/>',
+    },
+    events: {
+      tag: 'Door 02', title: 'Ask about an event.', text: 'Dates, teams, rules or anything else about a club event. Pick the event so the right organizers see it first.',
+      fields: [['event', 'Which event', EVENTS, false]],
+      msg: 'Your question', doneTitle: 'You\u2019re on our list.', icon: '<path d="M10 22h44v6a4 4 0 0 0 0 8v6H10v-6a4 4 0 0 0 0-8z"/><path d="M40 22v20" stroke-dasharray="3 3"/><path d="M18 30h14M18 35h10"/>',
+    },
+    press: {
+      tag: 'Door 03', title: 'On the record.', text: 'Writing a story, planning an interview or covering an event? Tell us your outlet and deadline.',
+      fields: [['outlet', 'Outlet', 'text', true], ['deadline', 'Deadline', 'text', false, 'Optional, like 20 January']],
+      msg: 'What are you working on?', doneTitle: 'Message received, loud and clear.', icon: '<rect x="24" y="8" width="16" height="28" rx="8"/><path d="M18 30a14 14 0 0 0 28 0M32 44v10M24 54h16"/><path class="wave" d="M8 18a24 24 0 0 0 0 20M56 18a24 24 0 0 1 0 20"/>',
+    },
+    hi: {
+      tag: 'Door 04', title: 'Well, hello.', text: 'Feedback, a question, or a hello. Anything that did not fit behind the other doors.',
+      fields: [],
+      msg: 'Your message', doneTitle: 'Hi back!', icon: '<path d="M26 54c-8-3-14-12-14-20V22a3 3 0 0 1 6 0v8"/><path d="M18 28V12a3 3 0 0 1 6 0v16M24 26V9a3 3 0 0 1 6 0v17M30 26V11a3 3 0 0 1 6 0v19"/><path d="M36 30l4-6a3 3 0 0 1 5 3l-6 13c-2 5-6 10-13 14"/>',
+    },
+  };
+  let current = null;
+  let tsKey = null, tsWidget = null, tsToken = '';
+
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const field = ([key, label, type, required, hint]) => {
+    const id = 'f-' + key;
+    const opt = required ? '' : ' <i>optional</i>';
+    const control = Array.isArray(type)
+      ? `<select id="${id}" name="${key}"><option value="">Choose one</option>${type.map(o => `<option>${esc(o)}</option>`).join('')}</select>`
+      : `<input id="${id}" name="${key}" maxlength="120"${required ? ' required' : ''}${hint ? ` placeholder="${esc(hint)}"` : ''}>`;
+    return `<div class="fld"><label for="${id}">${esc(label)}${opt}</label>${control}</div>`;
+  };
+
+  // Cloudflare's bot check, loaded only when a door opens and only if it is turned on.
+  const config = fetch('/api/contact/config', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(d => { tsKey = d.turnstileSiteKey || null; }).catch(() => {});
+  let tsLoad = null;
+  const loadTs = () => tsLoad ??= new Promise((ok, no) => {
+    if (window.turnstile) return ok(window.turnstile);
+    const s = document.createElement('script');
+    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+    s.async = true; s.onload = () => ok(window.turnstile); s.onerror = no;
+    document.head.appendChild(s);
+  });
+  async function botCheck() {
+    await config;
+    if (!tsKey || tsWidget !== null) return;
+    try {
+      const ts = await loadTs();
+      tsWidget = ts.render('#ts', { sitekey: tsKey, theme: 'dark', callback: t => { tsToken = t; }, 'expired-callback': () => { tsToken = ''; } });
+    } catch { /* The server still checks; it will say if the check is missing. */ }
+  }
+
+  function open(btn) {
+    const key = btn.dataset.door, d = DOORS[key];
+    current = key;
+    doorsList.classList.add('chosen');
+    doorsList.querySelectorAll('.door').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+    $('room-tag').textContent = d.tag;
+    $('room-h').textContent = d.title;
+    $('room-p').textContent = d.text;
+    $('f-msg-l').textContent = d.msg;
+    extras.innerHTML = d.fields.map(field).join('');
+    err.textContent = '';
+    form.querySelectorAll('[aria-invalid]').forEach(el => el.removeAttribute('aria-invalid'));
+    side.hidden = false; form.hidden = false; done.hidden = true;
+    room.hidden = false;
+    // Let the door swing first, then bring the form into view.
+    setTimeout(() => {
+      // Keep the bottom of the open door in sight above the form.
+      scrollTo({ top: room.getBoundingClientRect().top + scrollY - Math.min(innerHeight * .3, 240), behavior: calm ? 'auto' : 'smooth' });
+      $('room-h').focus({ preventScroll: true });
+    }, calm ? 0 : 380);
+    botCheck();
+  }
+
+  function close() {
+    current = null;
+    doorsList.classList.remove('chosen');
+    doorsList.querySelectorAll('.door').forEach(b => b.setAttribute('aria-expanded', 'false'));
+    room.hidden = true;
+    doorsList.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    const first = doorsList.querySelector('.door'); if (first) first.focus({ preventScroll: true });
+  }
+
+  doorsList.addEventListener('click', e => {
+    const btn = e.target.closest('.door');
+    if (!btn) return;
+    if (btn.getAttribute('aria-expanded') === 'true') close(); else open(btn);
+  });
+  room.querySelectorAll('[data-again]').forEach(b => b.addEventListener('click', close));
+  form.addEventListener('input', e => { e.target.removeAttribute('aria-invalid'); err.textContent = ''; });
+
+  function invalid(el, message) {
+    el.setAttribute('aria-invalid', 'true');
+    err.textContent = message;
+    el.focus();
+    return false;
+  }
+  function check() {
+    const name = $('f-name'), email = $('f-email'), msg = $('f-msg');
+    if (!name.value.trim()) return invalid(name, 'Tell us your name.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) return invalid(email, 'That email address looks wrong.');
+    for (const [key, label, , required] of DOORS[current].fields) {
+      const el = $('f-' + key);
+      if (required && !el.value.trim()) return invalid(el, `Fill in ${label.toLowerCase()}.`);
+    }
+    if (msg.value.trim().length < 5) return invalid(msg, 'Write a few words in your message.');
+    return true;
+  }
+
+  function celebrate(key, firstName, email) {
+    const d = DOORS[key];
+    side.hidden = true; form.hidden = true;
+    done.dataset.door = key;
+    $('done-ico').innerHTML = d.icon;
+    $('done-h').textContent = d.doneTitle;
+    $('done-p').textContent = `Thanks, ${firstName}. Your message is with the MIBC team, and we'll write back to ${email}.`;
+    done.hidden = false;
+    $('done-h').focus({ preventScroll: true });
+    room.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
+    const burst = $('burst');
+    burst.innerHTML = '';
+    if (calm) return;
+    const colors = ['#ef6a72', '#f5efdf', '#ef9d9d', '#a52c35', '#e5b6b5', '#f4e8d1'];
+    const count = key === 'events' ? 46 : 26;
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2, r = 120 + Math.random() * (key === 'events' ? 260 : 170);
+      const p = document.createElement('i');
+      p.style.cssText = `--c:${colors[i % colors.length]};--x:${Math.cos(a) * r}px;--y:${Math.sin(a) * r - 40}px;--r:${Math.random() * 720 - 360}deg;--d:${Math.random() * .15}s`;
+      burst.appendChild(p);
+    }
+  }
+
+  form.addEventListener('submit', async e => {
+    e.preventDefault();
+    if (!current || !check()) return;
+    const data = new FormData(form);
+    const details = {};
+    for (const [key] of DOORS[current].fields) details[key] = String(data.get(key) || '').trim();
+    send.disabled = true;
+    err.textContent = '';
+    try {
+      const response = await fetch('/api/contact/send', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ door: current, name: data.get('name'), email: data.get('email'), message: data.get('message'), details, website: data.get('website'), turnstile: tsToken }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || 'Something went wrong. Try again.');
+      const first = String(data.get('name')).trim().split(/\s+/)[0];
+      celebrate(current, first, String(data.get('email')).trim());
+      form.reset();
+    } catch (problem) {
+      err.textContent = problem.message === 'Failed to fetch' ? 'No connection. Check the internet and try again.' : problem.message;
+    } finally {
+      send.disabled = false;
+      if (tsWidget !== null && window.turnstile) { window.turnstile.reset(tsWidget); tsToken = ''; }
+    }
+  });
+
+  // A link like contact.html#partner opens that door straight away.
+  const start = doorsList.querySelector(`.door[data-door="${location.hash.slice(1)}"]`);
+  if (start) open(start);
+})();
+</script>
+<script src="a/motion.js" defer></script>
+</body>
+</html>

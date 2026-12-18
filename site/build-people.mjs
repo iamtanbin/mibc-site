@@ -38,7 +38,7 @@ const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="
   <symbol id="share" viewBox="0 0 24 24"><path d="M12 15V3M7.5 7.5 12 3l4.5 4.5M5 12v6a3 3 0 0 0 3 3h8a3 3 0 0 0 3-3v-6"/></symbol>
 </defs></svg>`;
 
-const NAV = [['10-home.html', 'Home'], ['about.html', 'About'], ['events.html', 'Events'], ['people.html', 'People'], ['journal.html', 'Journal'], ['faculty-advisor.html', 'Faculty Advisor'], ['partners.html', 'Partners'], ['#contact', 'Contact']];
+const NAV = [['10-home.html', 'Home'], ['about.html', 'About'], ['events.html', 'Events'], ['people.html', 'People'], ['journal.html', 'Journal'], ['faculty-advisor.html', 'Faculty Advisor'], ['partners.html', 'Partners'], ['contact.html', 'Contact']];
 // The People menu item opens a dropdown with one entry per panel (the same markup is patched into the hand-made pages and build-events.mjs).
 const PANELS = [['people.html#executives', '#ef6a72', 'Executive Body', 'The seven who lead'], ['people.html#sub-executives', '#ef9d9d', 'Sub Executives', 'All 31, on one page'], ['people.html#senior', '#e8bdb8', 'Senior Members', 'The honour roll'], ['people.html#general', '#f4efe4', 'General Members', 'The whole community'], ['hall-of-fame.html', '#fbe3dc', 'Hall of Fame', 'Past EBs and sub EBs']];
 const PEOPLE_MENU = `<div class="dd-menu">${PANELS.map(([h, c, l, s]) => `<a href="${h}" style="--d:${c}"><i aria-hidden="true"></i><span>${l}<small>${s}</small></span></a>`).join('')}</div>`;

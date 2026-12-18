@@ -18,6 +18,7 @@ Nothing here is on nsumibc.online. Never deploy there without being told to.
 | `journal.html`, `article.html?s=<slug>` | articles live in `a/journal.js` |
 | `faculty-advisor.html` | current advisor, `#past` advisors |
 | `partners.html` | `#directory`, `#seasons`, `#partner-with-us`; partners live in `a/partners.js` |
+| `contact.html` | `#doors` four doors (partner, events, press, hi), `#room` the chosen door's form and thank-you. Messages go to `/api/contact/send` (`worker/contact.mjs`), show on the organizer Messages screen, and a copy goes to the club inbox. `contact.html#press` opens a door directly. |
 
 Shared styles: `a/lp.css`, `a/base.css`, `a/site.css` (header and footer), `a/nav-dd.css` (People menu), plus one CSS file per page family in `a/`. Every page ends with the same crimson footer.
 

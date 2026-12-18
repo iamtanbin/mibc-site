@@ -6,7 +6,7 @@ import { build, transform } from 'esbuild';
 
 const SRC = 'site';
 const OUT = 'out';
-const PAGE = /^(10-home|about|events|event-[a-z-]+|people|subeb|hall-of-fame|ebm-[a-z-]+|journal|article|faculty-advisor|partners|story|newsletter)\.html$/;
+const PAGE = /^(10-home|about|events|event-[a-z-]+|people|subeb|hall-of-fame|ebm-[a-z-]+|journal|article|faculty-advisor|partners|story|newsletter|contact)\.html$/;
 
 mkdirSync(OUT, { recursive: true });
 const pages = readdirSync(SRC).filter(f => PAGE.test(f));

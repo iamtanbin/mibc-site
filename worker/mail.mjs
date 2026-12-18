@@ -7,6 +7,7 @@
 import { renderEmail, ticketFileNameFor } from './mail-template.mjs';
 import { sha256Hex } from './ticketing-shared.mjs';
 import { joinLink, newsletterJob } from './newsletter.mjs';
+import { contactJob } from './contact.mjs';
 
 const STUCK_MS = 10 * 60 * 1000;
 const DAY = 24 * 3600 * 1000;
@@ -203,6 +204,7 @@ async function jobFor(env, recipientId, origin) {
       e.subject, e.body, e.ticket, e.event_id, e.kind, e.html, e.preheader
     FROM email_recipients r JOIN emails e ON e.id = r.email_id LEFT JOIN attendees a ON a.id = r.attendee_id WHERE r.id = ?`).bind(recipientId).first();
   if (row.kind === 'newsletter' || row.kind === 'newsletter_test') return json(await newsletterJob(env, row, origin));
+  if (row.kind === 'contact') return json(await contactJob(env, row));
   // Someone taken off the list, or a deleted event, must not jam the queue.
   const found = await loadEventRow(env, row.event_id).catch(() => null);
   if (!found || (row.attendee_id && !row.token)) {

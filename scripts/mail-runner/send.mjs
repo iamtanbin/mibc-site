@@ -96,7 +96,8 @@ async function claimNext() {
 function deliver(job) {
   return transport.sendMail({
     from: { name: fromName, address: env.SMTP_USER },
-    replyTo: { name: fromName, address: env.SMTP_USER },
+    // Contact page copies reply to the visitor who wrote in.
+    replyTo: job.replyTo?.email ? { name: job.replyTo.name || '', address: job.replyTo.email } : { name: fromName, address: env.SMTP_USER },
     to: { name: job.to.name, address: job.to.email },
     subject: job.subject,
     text: job.text,

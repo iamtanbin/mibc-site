@@ -10,6 +10,7 @@ function current(path: string, hash: string) {
   if (path.startsWith('/organizer/emails')) return '/organizer/emails/';
   if (path.startsWith('/organizer/team')) return '/organizer/team/';
   if (path.startsWith('/organizer/newsletter')) return '/organizer/newsletter/';
+  if (path.startsWith('/organizer/messages')) return '/organizer/messages/';
   if (path.startsWith('/organizer')) return '/organizer/';
   if (path.startsWith('/casemanagement')) return '/casemanagement/';
   const part = hash.slice(1).split('/')[0];

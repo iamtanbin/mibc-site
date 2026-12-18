@@ -10,12 +10,14 @@ export function HomeScreen({ user }: { user: User }) {
   const [events, setEvents] = useState<EventSummary[]>([]);
   const [waiting, setWaiting] = useState<number | null>(null);
   const [left, setLeft] = useState<number | null>(null);
+  const [fresh, setFresh] = useState<number | null>(null);
 
   useEffect(() => {
     api<{ events: EventSummary[] }>('events').then(data => setEvents(data.events)).catch(() => undefined);
     api<SupportSummary>('support/summary').then(data => setWaiting(data.waiting)).catch(() => undefined);
+    if (user.role === 'super') api<{ new: number }>('contact/summary').then(data => setFresh(data.new)).catch(() => undefined);
     api<{ quota: { used: number; limit: number } }>('emails').then(data => setLeft(Math.max(0, data.quota.limit - data.quota.used))).catch(() => undefined);
-  }, []);
+  }, [user.role]);
 
   return (
     <>
@@ -23,6 +25,7 @@ export function HomeScreen({ user }: { user: User }) {
       <p className={desk.hint}>Signed in as {user.name}{user.role === 'super' ? ', super admin' : ', helper'}.</p>
       <div className={styles.tiles}>
         <a className={desk.stat} href="/ticketmanagement/#support"><b>{waiting ?? '…'}</b><span>Chats waiting for a reply</span></a>
+        {user.role === 'super' && <a className={desk.stat} href="/organizer/messages/"><b>{fresh ?? '…'}</b><span>New contact messages</span></a>}
         <div className={desk.stat}><b>{left ?? '…'}</b><span>Emails left today</span></div>
       </div>
       <section className={desk.card}>
