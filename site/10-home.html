@@ -214,7 +214,7 @@
 .fbase { display: grid; gap: 1rem; font-size: .88rem; }
 .fbase p { max-width: 30ch; }
 .fbase .legal { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem .7rem; }
-.fbase .legal a { display: inline-block; }
+.fbase .legal a { display: inline-flex; align-items: center; min-height: 44px; }
 .fbase .legal i { width: 4px; height: 4px; border-radius: 50%; background: rgb(244 239 228 / .6); }
 .fnews p { font-size: .9rem; margin-bottom: .7rem; max-width: 34ch; color: rgb(244 239 228 / .94); }
 .fnews form { display: flex; gap: .4rem; }
@@ -448,7 +448,7 @@
       <div><h3>Club</h3><a href="about.html">About</a><a href="events.html">Events</a><a href="journal.html">Journal</a><a href="partners.html">Partners</a></div>
       <div><h3>People</h3><a href="people.html#executives">Executive body</a><a href="people.html#sub-executives">Sub executives</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
       <div><h3>Follow</h3><a href="https://www.instagram.com/nsumibc/">Instagram</a><a href="https://www.linkedin.com/company/nsumibc/">LinkedIn</a><a href="https://www.facebook.com/NSUMIBC">Facebook</a></div>
-      <div class="fnews"><h3>Newsletter</h3><p>One email when registration opens for an event.</p><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+      <div class="fnews"><h3>Newsletter</h3><p>One email when registration opens for an event.</p><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
     </div>
   </div>
   <p class="credits">Stand-in photographs via Wikimedia Commons (CC0, CC BY 4.0, CC BY-SA 3.0 and 4.0). History years and partner names are placeholders.</p>

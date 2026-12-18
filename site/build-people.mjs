@@ -88,7 +88,7 @@ const foot = (pageScript = '') => `
       <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
       <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
       <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
-      <div><h3>Newsletter</h3><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+      <div><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
     </div>
   </div>
   <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>

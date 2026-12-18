@@ -39,7 +39,7 @@ html { scroll-padding-top: 8rem; }
 .sheet a[aria-current] { color: var(--rose); }
 
 /* 1. The story scene: the globe holds, cracks, breaks, comes back and grows. */
-.story { position: relative; height: 380vh; }
+.story { position: relative; height: 290vh; }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; padding: 5.6rem var(--gutter) 4.4rem; }
 #globe { position: absolute; inset: 0; width: 100%; height: 100%; }
 .vign { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(70% 80% at 66% 50%, transparent 40%, var(--ink) 92%); }
@@ -67,6 +67,7 @@ html { scroll-padding-top: 8rem; }
 .hdr .chooser { top: var(--hh, 0px); }
 .chooser nav { display: flex; gap: .3rem; max-width: 100%; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
 .chooser nav::-webkit-scrollbar { display: none; }
+.chooser a:focus-visible { outline-offset: -3px; }
 .chooser a { flex: none; display: inline-flex; align-items: center; gap: .55rem; min-height: 44px; padding: 0 1.05rem; border-radius: 999px; font-size: .9rem; color: #e2d6d3; white-space: nowrap; transition-property: background-color, color; transition-duration: .2s; }
 .chooser a i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
 .chooser a[aria-current="true"] { background: var(--cream); color: var(--ink); }
@@ -148,7 +149,7 @@ html { scroll-padding-top: 8rem; }
 }
 /* Portrait screens (phones and upright tablets): the globe sits on top and the story reads below it. */
 @media (max-width: 600px), (max-aspect-ratio: 1/1) {
-  .story { height: 340vh; }
+  .story { height: 260vh; }
   .stage { grid-template-columns: minmax(0, 1fr); align-items: end; padding-bottom: 4.6rem; }
   .vign { background: linear-gradient(180deg, transparent 34%, rgb(23 13 18 / .9) 62%, var(--ink) 80%); }
   .cap h1, .cap h2 { font-size: clamp(2.3rem, 8.4vw, 4.4rem); }
@@ -290,7 +291,7 @@ html { scroll-padding-top: 8rem; }
       <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
       <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
       <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
-      <div id="newsletter"><h3>Newsletter</h3><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email" aria-label="Email for the newsletter"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+      <div id="newsletter"><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
     </div>
   </div>
   <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>

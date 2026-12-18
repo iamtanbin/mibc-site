@@ -266,4 +266,10 @@
   }
   .root:has(.panel) .launcher { display: none; }
 }
+/* Phones: a round icon button that waits off the first screen, so it never sits on the page's own buttons. */
+@media (max-width: 760px) {
+  .launcher { width: 54px; padding: 0; justify-content: center; transition: transform .25s var(--s-spring), opacity .25s, visibility 0s; }
+  .launcherLabel { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .atTop .launcher { opacity: 0; visibility: hidden; transform: translateY(16px); transition: transform .25s var(--s-spring), opacity .25s, visibility 0s .25s; }
+}
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }

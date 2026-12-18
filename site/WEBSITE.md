@@ -49,6 +49,15 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2026-12-18: review fixes
+
+- Help bubble (components/support): on phones it is a round icon and stays hidden on a page's first screen, then fades in after a scroll. Desktop unchanged.
+- Newsletter field has a visible "Your email" label (`.flab` in `a/base.css`) on every page and in both build templates.
+- Keyboard focus shows at once: a focused control inside a fading block appears immediately. Events filter bar draws its focus ring inside the button.
+- Events globe story is shorter (290vh, 260vh on tablets), so the captions change sooner.
+- "Back to top" has a 44px tap area on every page.
+- Still open: event photos are 960px wide and look soft on sharp screens; larger copies need downloading from Wikimedia Commons.
+
 ### 2026-12-17: motion on the inner pages
 
 - New shared `a/motion.js` on every page except the home page and story.html (generated pages get it from `build-people.mjs` and `build-events.mjs`). Section headings rise word by word and blocks below the fold fade up as they arrive; rows of cards arrive one by one, rows of small buttons as one piece. Only content that starts off screen is hidden, everything shows at the page bottom, the footer keeps its own motion, and it is off under reduced motion. Styles are in `a/base.css` (`.mo`, `.mrv`, `.mup`) and use `translate` so card hover lifts still work.

@@ -200,6 +200,17 @@ export function SupportBubble() {
 
   useEffect(() => () => clearTimeout(typingTimer.current), []);
 
+  // On a page's first screen the bubble would sit on its buttons, so phones show it (via CSS) only
+  // after the visitor scrolls. Pages too short to scroll show it at once.
+  const [atTop, setAtTop] = useState(false);
+  useEffect(() => {
+    const check = () => setAtTop(window.scrollY < window.innerHeight * .5 && document.documentElement.scrollHeight > window.innerHeight * 1.5);
+    check();
+    window.addEventListener('scroll', check, { passive: true });
+    window.addEventListener('resize', check);
+    return () => { window.removeEventListener('scroll', check); window.removeEventListener('resize', check); };
+  }, []);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (event: globalThis.KeyboardEvent) => {
@@ -344,7 +355,7 @@ export function SupportBubble() {
     : 'Real club members, real answers';
 
   return (
-    <div className={styles.root}>
+    <div className={atTop && !open && !unread ? `${styles.root} ${styles.atTop}` : styles.root}>
       {open && (
         <div ref={panelRef} className={styles.panel} role="dialog" aria-label="MIBC help">
           <header className={view === 'menu' ? styles.header : `${styles.header} ${styles.compact}`}>
