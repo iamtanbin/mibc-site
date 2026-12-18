@@ -6,7 +6,7 @@ import { build, transform } from 'esbuild';
 
 const SRC = 'site';
 const OUT = 'out';
-const PAGE = /^(10-home|about|events|event-[a-z-]+|people|subeb|hall-of-fame|ebm-[a-z-]+|journal|article|faculty-advisor|partners|story)\.html$/;
+const PAGE = /^(10-home|about|events|event-[a-z-]+|people|subeb|hall-of-fame|ebm-[a-z-]+|journal|article|faculty-advisor|partners|story|newsletter)\.html$/;
 
 mkdirSync(OUT, { recursive: true });
 const pages = readdirSync(SRC).filter(f => PAGE.test(f));
@@ -21,7 +21,7 @@ for (const page of pages) {
 for (const dir of ['a', 'p', 'share']) cpSync(join(SRC, dir), join(OUT, dir), { recursive: true });
 mkdirSync(join(OUT, 'people'), { recursive: true });
 cpSync(join(SRC, 'people/share.js'), join(OUT, 'people/share.js'));
-// The help bubble (components/support) goes on every public page.
+// The help bubble (components/support) and the newsletter Join boxes (a/newsletter.js) work on every public page.
 await build({
   entryPoints: { chat: 'components/support/widget.tsx' },
   outdir: join(OUT, 'a'),
@@ -42,7 +42,7 @@ const chatJs = join(OUT, 'a/chat.js');
 writeFileSync(chatJs, (await transform(readFileSync(chatJs, 'utf8'), { minify: true, loader: 'js' })).code);
 const addChat = (file, up) => {
   const html = readFileSync(file, 'utf8');
-  writeFileSync(file, html.replace('</body>', () => `<link rel="stylesheet" href="${up}a/chat.css"><script src="${up}a/chat.js" defer></script>\n</body>`));
+  writeFileSync(file, html.replace('</body>', () => `<link rel="stylesheet" href="${up}a/chat.css"><script src="${up}a/chat.js" defer></script><script src="${up}a/newsletter.js" defer></script>\n</body>`));
 };
 for (const page of pages) addChat(join(OUT, page === '10-home.html' ? 'index.html' : page), '');
 for (const page of readdirSync(join(OUT, 'p'))) addChat(join(OUT, 'p', page), '../');

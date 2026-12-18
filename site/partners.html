@@ -395,7 +395,6 @@ a.tile:hover .visit { rotate: 45deg; color: var(--cream); }
 
   const wm = $('wordmark'), ft = $('contact');
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) { const rise = () => { const r = ft.getBoundingClientRect(); wm.style.setProperty('--w', Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height * .9))).toFixed(3)); }; let rq = 0; addEventListener('scroll', () => { if (!rq) rq = requestAnimationFrame(() => { rq = 0; rise(); }); }, { passive: true }); rise(); }
-  $('nf').addEventListener('submit', e => { e.preventDefault(); $('nmsg').textContent = /^\S+@\S+\.\S+$/.test($('nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
 })();
 </script>
 <script src="a/motion.js" defer></script>

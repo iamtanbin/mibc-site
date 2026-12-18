@@ -3,6 +3,7 @@ import {
 import { handleTeamApi } from './team.mjs';
 import { AccountError, SUPER_ONLY, helperMay, sessionUser, signIn, signOut } from './accounts.mjs';
 import { MailError, handleMailApi, handleRunnerApi } from './mail.mjs';
+import { handleNewsletterAdmin } from './newsletter.mjs';
 import { DEFAULT_BODY, DEFAULT_SUBJECT } from './mail-template.mjs';
 import { ensureTicketSchema } from './ticketing-schema.mjs';
 import { CaseError, handleCaseAdminApi } from './cases.mjs';
@@ -451,6 +452,13 @@ async function route(request, env, ctx) {
   if (path === 'team' || path.startsWith('team/')) {
     if (user.role !== 'super') throw new HttpError(403, SUPER_ONLY);
     const response = await handleTeamApi(request, env, path, username);
+    if (response) return response;
+  }
+
+  if (path.startsWith('newsletter/')) {
+    // Subscriber lists are personal data, so helpers cannot even read them.
+    if (user.role !== 'super') throw new HttpError(403, SUPER_ONLY);
+    const response = await handleNewsletterAdmin(request, env, path, username);
     if (response) return response;
   }
 

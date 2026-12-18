@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Newsletter | NSU MIBC</title>
+<meta name="description" content="Join or leave the NSU MIBC newsletter: one email when registration opens for a club event.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#170d12">
+<link rel="icon" href="a/img/mibc-logo.webp">
+<link rel="preload" href="a/fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="a/base.css">
+<style>
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px; background: radial-gradient(120% 80% at 50% 0%, var(--wine-700) 0%, var(--wine-950) 62%); color: var(--cream); font-family: var(--sans); }
+  .card { width: 100%; max-width: 440px; display: grid; gap: 18px; padding: 32px 28px; border-radius: 20px; background: rgba(37, 10, 18, .78); border: 1px solid var(--wine-line); box-shadow: 0 30px 80px rgba(0, 0, 0, .35); }
+  .logo { width: 72px; height: auto; }
+  h1 { margin: 0; font-family: var(--grot); font-size: clamp(1.6rem, 6vw, 2rem); line-height: 1.15; letter-spacing: -.02em; }
+  p { margin: 0; color: var(--mauve); line-height: 1.55; }
+  b { color: var(--cream); font-weight: 600; }
+  form { display: grid; gap: 10px; }
+  label { display: grid; gap: 6px; font-size: .85rem; font-weight: 600; color: var(--mauve); }
+  input { min-height: 48px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--wine-line); background: var(--wine-900); color: var(--cream); font: inherit; font-size: 16px; }
+  input:focus-visible, button:focus-visible, a:focus-visible { outline: 2px solid var(--rose-soft); outline-offset: 2px; }
+  button { min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--crimson); color: #fff; font: inherit; font-weight: 700; cursor: pointer; transition: transform .12s var(--ease), background .2s; }
+  button:hover { background: var(--poster); }
+  button:active { transform: scale(.97); }
+  button[disabled] { opacity: .6; cursor: default; }
+  button.quiet { background: transparent; border: 1px solid var(--wine-line); color: var(--cream); }
+  .msg { min-height: 1.4em; color: var(--rose-soft); font-size: .92rem; }
+  .home { color: var(--blush); font-size: .92rem; text-underline-offset: 3px; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<main class="card" aria-live="polite">
+  <a href="10-home.html" aria-label="NSU MIBC home"><img class="logo" src="a/img/mibc-logo.webp" alt="MIBC" width="384" height="275"></a>
+  <h1 id="title">The MIBC newsletter</h1>
+  <p id="text">One email when registration opens for a club event, plus dates and results. Unsubscribe any time.</p>
+
+  <form id="joinForm" novalidate>
+    <label for="email">Your email</label>
+    <input id="email" type="email" autocomplete="email" placeholder="you@northsouth.edu">
+    <button type="submit">Join</button>
+  </form>
+  <button id="action" type="button" hidden></button>
+  <button id="undo" type="button" class="quiet" hidden></button>
+  <p class="msg" id="msg" role="status"></p>
+  <a class="home" href="10-home.html">Back to the website</a>
+</main>
+<script>
+(() => {
+  const params = new URLSearchParams(location.search);
+  const token = params.get('t') || '';
+  const join = params.get('j') || '';
+  const campaign = params.get('e') || '';
+  const $ = id => document.getElementById(id);
+  const title = $('title'), text = $('text'), form = $('joinForm'), action = $('action'), undo = $('undo'), msg = $('msg');
+  // Keep the private link out of the address bar and browser history.
+  if (token || join) history.replaceState(null, '', location.pathname);
+
+  async function call(path, body, method = 'POST') {
+    const response = await fetch('/api/newsletter/' + path, method === 'GET' ? { cache: 'no-store' } : { method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(data.error || 'Something went wrong. Try again in a minute.');
+    return data;
+  }
+  function show(heading, words, main, other) {
+    title.textContent = heading;
+    text.innerHTML = words;
+    form.hidden = true;
+    action.hidden = !main; if (main) { action.textContent = main.label; action.onclick = () => run(action, main.work); }
+    undo.hidden = !other; if (other) { undo.textContent = other.label; undo.onclick = () => run(undo, other.work); }
+  }
+  async function run(button, work) {
+    button.disabled = true; msg.textContent = '';
+    try { await work(); } catch (error) { msg.textContent = error.message; } finally { button.disabled = false; }
+  }
+  const safe = value => String(value).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  function subscribed(email) {
+    show('You are subscribed', `<b>${safe(email)}</b> gets an email when registration opens for a club event.`,
+      null, { label: 'Unsubscribe', work: leave });
+    if (!token) undo.hidden = true;
+  }
+  function unsubscribed(email) {
+    show('You are unsubscribed', `<b>${safe(email)}</b> will not get the MIBC newsletter any more. Changed your mind?`,
+      { label: 'Subscribe again', work: comeBack }, null);
+  }
+  let address = '';
+  async function leave() { await call('unsubscribe?t=' + encodeURIComponent(token) + (campaign ? '&e=' + encodeURIComponent(campaign) : ''), { t: token }); unsubscribed(address); }
+  async function comeBack() { await call('resubscribe', { t: token }); subscribed(address); }
+
+  if (token) {
+    show('One moment', 'Loading your subscription.', null, null);
+    call('status?t=' + encodeURIComponent(token), null, 'GET').then(data => {
+      address = data.email;
+      if (data.status === 'subscribed') show('Unsubscribe?', `Stop sending the MIBC newsletter to <b>${safe(address)}</b>?`, { label: 'Unsubscribe', work: leave }, null);
+      else unsubscribed(address);
+    }).catch(error => show('Link not valid', safe(error.message), null, null));
+  } else if (join) {
+    show('One moment', 'Loading.', null, null);
+    call('status?j=' + encodeURIComponent(join), null, 'GET').then(data => {
+      address = data.email;
+      if (data.status === 'subscribed') { show('Already on the list', `<b>${safe(address)}</b> already gets the MIBC newsletter.`, null, null); return; }
+      show('Join the MIBC newsletter', `Get one email at <b>${safe(address)}</b> when registration opens for a club event. Unsubscribe any time.`,
+        { label: 'Join', work: async () => { await call('join', { j: join }); show('You are in', `We will email <b>${safe(address)}</b> when registration opens.`, null, null); } }, null);
+    }).catch(error => show('Link not valid', safe(error.message) + ' You can still join below.', null, null) || (form.hidden = false));
+  }
+
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const email = $('email').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { msg.textContent = 'Enter an email like name@northsouth.edu.'; $('email').focus(); return; }
+    run(form.querySelector('button'), async () => {
+      await call('join', { email });
+      show('You are in', `We will email <b>${safe(email)}</b> when registration opens.`, null, null);
+    });
+  });
+})();
+</script>
+</body>
+</html>

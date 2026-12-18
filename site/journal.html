@@ -246,7 +246,6 @@
   $('#q').value = query;
   $('#sf').addEventListener('submit', e => e.preventDefault());
   $('#clear').addEventListener('click', () => { query = ''; $('#q').value = ''; shown = 4; render(true); $('#q').focus(); });
-  $('#nf').addEventListener('submit', e => { e.preventDefault(); $('#nmsg').textContent = /^\S+@\S+\.\S+$/.test($('#nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
   render(false);
 })();
 </script>

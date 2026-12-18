@@ -101,6 +101,8 @@ function deliver(job) {
     subject: job.subject,
     text: job.text,
     html: job.html,
+    // Newsletters carry List-Unsubscribe, so Gmail and others show their own unsubscribe button.
+    headers: job.headers && typeof job.headers === 'object' ? job.headers : undefined,
     attachments: job.attachment ? [{ filename: job.attachment.filename, contentType: job.attachment.contentType, content: job.attachment.base64, encoding: 'base64' }] : [],
   });
 }

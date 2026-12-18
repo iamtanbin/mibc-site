@@ -8,7 +8,7 @@
   "workers_dev": true,
   "assets": {
     "binding": "ASSETS",
-    "run_worker_first": ["/api/tm/*", "/ticketmanagement", "/ticketmanagement/*", "/api/campaigns", "/api/campaigns/*", "/admin", "/admin/*", "/api/cases/*", "/api/support/*", "/case", "/case/*", "/casemanagement", "/casemanagement/*"],
+    "run_worker_first": ["/api/tm/*", "/ticketmanagement", "/ticketmanagement/*", "/api/campaigns", "/api/campaigns/*", "/admin", "/admin/*", "/api/cases/*", "/api/support/*", "/case", "/case/*", "/casemanagement", "/casemanagement/*", "/api/newsletter/*", "/n/*"],
     "directory": "./out",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
@@ -38,8 +38,9 @@
   "services": [
     { "binding": "CAMPAIGN_SERVICE", "service": "mibc-site-campaigns" }
   ],
+  // Every five minutes: start scheduled newsletters (worker/newsletter.mjs).
   "triggers": {
-    "crons": []
+    "crons": ["*/5 * * * *"]
   },
   "vars": {
     "SMTP_USER": "info@nsumibc.online",

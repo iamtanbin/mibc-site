@@ -183,6 +183,18 @@ html { scroll-padding-top: 8rem; }
   .stage { grid-template-columns: 1fr; }
   #globe { grid-column: 1; height: 360px; }
 }
+.nlband { margin: 0 var(--gutter) clamp(4rem, 10vh, 6rem); padding: clamp(2rem, 5vw, 3.4rem); border-radius: 28px; background: radial-gradient(120% 140% at 0% 0%, #4b1a27 0%, #250a12 70%); border: 1px solid rgb(244 239 228 / .12); display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(1.6rem, 4vw, 3.4rem); align-items: center; }
+.nlband h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); line-height: 1.05; letter-spacing: -.025em; }
+.nlband p { margin-top: .9rem; color: rgb(244 239 228 / .78); max-width: 34rem; }
+.nlband form { display: flex; gap: .5rem; }
+.nlband input { flex: 1; min-width: 0; min-height: 52px; padding: 0 1.1rem; border-radius: 999px; border: 1px solid rgb(244 239 228 / .45); background: rgb(23 13 18 / .35); color: var(--cream); font: inherit; font-size: max(16px, 1em); }
+.nlband input::placeholder { color: rgb(244 239 228 / .7); }
+.nlband input:focus { outline: none; border-color: var(--cream); }
+.nlband .btn { min-height: 52px; }
+.nlband .fine { margin-top: .7rem; font-size: .84rem; color: rgb(244 239 228 / .65); }
+.nlband .msg { min-height: 1.3em; margin-top: .5rem; font-size: .9rem; color: var(--rose-soft); }
+@media (max-width: 860px) { .nlband { grid-template-columns: minmax(0, 1fr); border-radius: 22px; } }
+@media (max-width: 420px) { .nlband form { flex-direction: column; } .nlband .btn { justify-content: center; } }
 </style>
 <link rel="stylesheet" href="a/nav-dd.css">
 </head>
@@ -274,6 +286,19 @@ html { scroll-padding-top: 8rem; }
     </div>
     <figure class="media"><div class="ph img-line"><img src="a/photos/photo-f125372511-960.jpg" srcset="a/photos/photo-f125372511-500.jpg 500w, a/photos/photo-f125372511-960.jpg 960w" sizes="(max-width: 1100px) 88vw, 42vw" alt="Students working together in teams" loading="lazy" decoding="async"></div><img class="logo" src="a/img/intra-ignite-480.webp" alt="Intra-Ignite logo" loading="lazy" decoding="async"></figure>
   </section>
+
+  <section class="nlband" id="newsletter" aria-labelledby="nl-h">
+    <div>
+      <h2 id="nl-h">Never miss a <span class="serif">registration.</span></h2>
+      <p>Seats for MarXcellence, Innovade, Amelior and Intra-Ignite go fast. Join the newsletter and get one email the day registration opens, plus dates and results.</p>
+    </div>
+    <div>
+      <label class="flab" for="nl-email">Your email</label>
+      <form data-join novalidate><input id="nl-email" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form>
+      <p class="msg" role="status"></p>
+      <p class="fine">One click is enough. Unsubscribe any time.</p>
+    </div>
+  </section>
 </main>
 
 <footer class="close" id="contact">
@@ -291,7 +316,7 @@ html { scroll-padding-top: 8rem; }
       <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
       <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
       <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
-      <div id="newsletter"><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
+      <div><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
     </div>
   </div>
   <span class="wordmark" id="wordmark" aria-hidden="true">MI<span class="wm-b">B</span>C</span>
@@ -556,9 +581,8 @@ html { scroll-padding-top: 8rem; }
   document.querySelectorAll('.ev').forEach(s => io.observe(s));
 
   // ---------- Newsletter ----------
-  $('nf').addEventListener('submit', e => { e.preventDefault(); $('nmsg').textContent = /^\S+@\S+\.\S+$/.test($('nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
   // "Get updates" links land on the newsletter and put the cursor in the email box.
-  document.querySelectorAll('a[href="#newsletter"]').forEach(a => a.addEventListener('click', () => setTimeout(() => $('nm').focus({ preventScroll: true }), reduce ? 0 : 700)));
+  document.querySelectorAll('a[href="#newsletter"]').forEach(a => a.addEventListener('click', () => setTimeout(() => $('nl-email').focus({ preventScroll: true }), reduce ? 0 : 700)));
 })();
 </script>
 <script src="a/motion.js" defer></script>

@@ -61,13 +61,18 @@ export function renderEmail(person, event) {
   const text = fill(event.emailBody, values);
   const p = 'margin:0 0 16px;';
   const paragraphs = text.split(/\n{2,}/).map(block => `<p style="${p}">${linkify(block).replace(/\n/g, '<br>')}</p>`).join('\n');
+  // A quiet line at the end that invites the reader to the club newsletter in one click.
+  const join = event.joinUrl
+    ? `\n<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #eee;font-size:13px;color:#6f6266;">Want to hear when registration opens for our next event? <a href="${escapeHtml(event.joinUrl)}" style="color:#b0182a;">Join the MIBC newsletter</a> in one click.</p>`
+    : '';
   const html = `<!doctype html>
 <html><body style="margin:0;padding:0;background:#ffffff;">
 <div style="max-width:600px;margin:0 auto;padding:24px 20px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.6;color:#1f1f1f;">
-${paragraphs}
+${paragraphs}${join}
 </div>
 </body></html>`;
-  return { subject, text: `${text}\n`, html };
+  const joinText = event.joinUrl ? `\n--\nWant to hear when registration opens for our next event? Join the MIBC newsletter: ${event.joinUrl}\n` : '';
+  return { subject, text: `${text}\n${joinText}`, html };
 }
 
 function renderLegacy(name) {

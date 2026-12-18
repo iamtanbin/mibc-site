@@ -43,7 +43,7 @@ Shared styles: `a/lp.css`, `a/base.css`, `a/site.css` (header and footer), `a/na
 
 ## Still placeholder
 
-Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist), partner names and logos, event dates and winners, history years, journal articles, faculty advisor details, and all photographs (Wikimedia Commons stand-ins). The sign-up and newsletter forms only show a confirmation; no email backend is connected.
+Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist), partner names and logos, event dates and winners, history years, journal articles, faculty advisor details, and all photographs (Wikimedia Commons stand-ins). The newsletter Join boxes save real subscribers (see "Newsletter" below).
 
 ## Latest changes
 
@@ -91,8 +91,15 @@ Newest first. Add a dated entry after each published batch, and keep only the la
 - "What we do" rows show a visible link label with an arrow. Competitions goes to `events.html#marxcellence`, Industry talks to `#amelior`, Workshops to `events.html`, Running events to `people.html`.
 - Timeline uses the vertical layout from 1100px down, so there is no sideways scroll on tablets.
 - Reduced motion now stops the card drawing, pill spring, card lifts, photo zoom, row reveal and menu wipe.
-- Removed the `.concepts` page bar from about.html. "Back to top" goes to `#top`. The newsletter message says nothing was saved.
+- Removed the `.concepts` page bar from about.html. "Back to top" goes to `#top`. The newsletter message now confirms the real sign-up.
 - about.html now loads the shared header and footer from `a/site.css` instead of copying them. New colour tokens in `a/lp.css`: `--text-1`, `--text-2`, `--wine-1`, `--wine-2`, `--wine-3`. Sections use `.sec.flush` instead of inline `padding-top:0`.
 - Footer column headings in `a/site.css` are normal case at 0.95rem.
 
 Still to do: 10-home.html and events.html keep their own copy of the footer styles (footer headings still uppercase there) and still show the `.concepts` bar. Space Grotesk is flagged as an overused font. It is used site-wide and has not been decided.
+
+## Newsletter
+
+- Every Join box (footer `#nf`, the home page `#jf` form, the Journal box and any `form[data-join]`) is handled by `a/newsletter.js`, which the build adds to every page. One click on Join subscribes; there is no confirmation email. Pages no longer carry their own placeholder handler.
+- The Events page has a "Never miss a registration" band (`#newsletter`, `.nlband`) after the four events. Its "Get updates" links jump there.
+- `newsletter.html` (served at `/newsletter`) is the unsubscribe, subscribe again and one-click join page that newsletter footers and event emails link to.
+- Organizers write and send newsletters at `/organizer/newsletter/`. See `docs/email-campaigns.md`.

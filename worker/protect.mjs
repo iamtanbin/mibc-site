@@ -16,6 +16,8 @@ const RULES = [
   { name: 'chat-new', binding: 'FORM_LIMITER', match: (method, path) => method === 'POST' && /^\/api\/support\/threads\/?$/.test(path) },
   // A visitor writing in an open help chat.
   { name: 'chat-message', binding: 'FORM_LIMITER', match: (method, path) => method === 'POST' && /^\/api\/support\/threads\/[^/]+\/messages\/?$/.test(path) },
+  // A newsletter Join box, an unsubscribe or a resubscribe.
+  { name: 'newsletter', binding: 'FORM_LIMITER', match: (method, path) => method === 'POST' && /^\/api\/newsletter\/(join|unsubscribe|resubscribe)\/?$/.test(path) },
   // Everything else under /api.
   { name: 'api', binding: 'API_LIMITER', match: () => true },
 ];

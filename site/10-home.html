@@ -488,30 +488,31 @@
   const tiers = document.getElementById('tiers');
   if ('IntersectionObserver' in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { tiers.classList.add('in'); io.disconnect(); } }, { threshold: .25 }); io.observe(tiers); } else tiers.classList.add('in');
   const jf = document.getElementById('jf'), je = document.getElementById('je'), jerr = document.getElementById('jerr'), jdone = document.getElementById('jdone');
-  jf.addEventListener('submit', e => {
+  // Saves the address to the club newsletter (window.mibcJoin comes from a/newsletter.js).
+  jf.addEventListener('submit', async e => {
     e.preventDefault();
-    const ok = /^\S+@\S+\.\S+$/.test(je.value.trim());
+    const email = je.value.trim();
+    const ok = window.mibcValidEmail ? window.mibcValidEmail(email) : /^\S+@\S+\.\S+$/.test(email);
     je.setAttribute('aria-invalid', String(!ok));
     if (!ok) { jerr.textContent = 'Enter an email like name@northsouth.edu.'; je.classList.remove('shake'); void je.offsetWidth; je.classList.add('shake'); je.focus(); return; }
     jerr.textContent = '';
-    const jb = jf.querySelector('.join-btn'); jb.setAttribute('aria-busy', 'true'); jb.firstChild.textContent = 'Saving';
-    setTimeout(() => { jb.removeAttribute('aria-busy'); jb.firstChild.textContent = 'Keep me updated';
-    const name = document.getElementById('jn').value.trim().split(' ')[0];
-    document.getElementById('jdt').textContent = name ? 'You’re on the list, ' + name + '.' : 'You’re on the list.';
-    document.getElementById('jdp').textContent = 'We will email ' + je.value.trim() + ' about every MIBC event. (Saved on this page only until the sign-up backend is connected.)';
-    jdone.hidden = false; document.getElementById('jagain').focus();
-    }, 650);
+    const jb = jf.querySelector('.join-btn'); jb.setAttribute('aria-busy', 'true'); jb.disabled = true; jb.firstChild.textContent = 'Saving';
+    const full = document.getElementById('jn').value.trim();
+    try {
+      if (!window.mibcJoin) throw new Error('Could not join right now. Try again in a minute.');
+      await window.mibcJoin(email, full);
+      const name = full.split(' ')[0];
+      document.getElementById('jdt').textContent = name ? 'You’re on the list, ' + name + '.' : 'You’re on the list.';
+      document.getElementById('jdp').textContent = 'We will email ' + email + ' when registration opens, dates are set and results are out.';
+      jdone.hidden = false; document.getElementById('jagain').focus();
+    } catch (error) {
+      jerr.textContent = error.message;
+    } finally {
+      jb.removeAttribute('aria-busy'); jb.disabled = false; jb.firstChild.textContent = 'Keep me updated';
+    }
   });
-  document.getElementById('jagain').addEventListener('click', () => { jdone.hidden = true; je.focus(); });
+  document.getElementById('jagain').addEventListener('click', () => { jdone.hidden = true; je.value = ''; je.focus(); });
   je.addEventListener('input', () => { if (jerr.textContent) { jerr.textContent = ''; je.removeAttribute('aria-invalid'); } });
-  document.getElementById('nf').addEventListener('submit', e => {
-    e.preventDefault();
-    const nm = document.getElementById('nm'), msg = document.getElementById('nmsg'), b = e.target.querySelector('.btn');
-    msg.textContent = '';
-    if (!/^\S+@\S+\.\S+$/.test(nm.value.trim())) { nm.classList.remove('shake'); void nm.offsetWidth; nm.classList.add('shake'); msg.textContent = 'Enter an email like name@northsouth.edu.'; nm.focus(); return; }
-    b.setAttribute('aria-busy', 'true');
-    setTimeout(() => { b.removeAttribute('aria-busy'); msg.textContent = 'Saved on this page. Delivery connects when the sign-up backend is live.'; }, 650);
-  });
   document.querySelectorAll('.shake-host, #je, #nm').forEach(i => i.addEventListener('animationend', () => i.classList.remove('shake')));
 })();
 </script>

@@ -37,6 +37,5 @@
   if (!reduce) { let q = false; const rise = () => { q = false; const r = ft.getBoundingClientRect(); if (r.top < innerHeight) wm.style.setProperty('--w', Math.min(1, Math.max(0, (innerHeight - r.top) / (r.height * .9))).toFixed(3)); }; addEventListener('scroll', () => { if (!q) { q = true; requestAnimationFrame(rise); } }, { passive: true }); rise(); }
 
   // Newsletter (front end only until the sign-up backend exists)
-  $('nf').addEventListener('submit', e => { e.preventDefault(); $('nmsg').textContent = /^\S+@\S+\.\S+$/.test($('nm').value.trim()) ? 'Saved on this page. Delivery connects when the sign-up backend is live.' : 'Enter an email like name@northsouth.edu.'; });
   document.querySelectorAll('a[href="#newsletter"]').forEach(a => a.addEventListener('click', () => setTimeout(() => $('nm').focus({ preventScroll: true }), reduce ? 0 : 700)));
 })();

@@ -6,10 +6,14 @@
 
 import { renderEmail, ticketFileNameFor } from './mail-template.mjs';
 import { sha256Hex } from './ticketing-shared.mjs';
+import { joinLink, newsletterJob } from './newsletter.mjs';
 
 const STUCK_MS = 10 * 60 * 1000;
 const DAY = 24 * 3600 * 1000;
 const MAX_FAILURES_IN_ROW = 3;
+// Newsletters stop this many emails before the daily limit, so ticket and
+// event emails always have room.
+const NEWSLETTER_RESERVE = 300;
 const MAX_RECIPIENTS = 5000;
 const WORKFLOW = 'https://api.github.com/repos/iamtanbin/mibc-site/actions/workflows/mail-sender.yml/dispatches';
 
@@ -62,7 +66,7 @@ async function audience(env, ev, wanted, ticket) {
 }
 
 // Starts the sender at once. Without the token someone starts it on GitHub.
-async function wake(env) {
+export async function wake(env) {
   if (!env.GITHUB_DISPATCH_TOKEN) return false;
   try {
     const response = await fetch(WORKFLOW, {
@@ -194,10 +198,11 @@ async function fail(env, id, message) {
 const finish = (env, emailId) => env.DB.prepare(`UPDATE emails SET state = 'done' WHERE id = ? AND state = 'running'
   AND NOT EXISTS (SELECT 1 FROM email_recipients WHERE email_id = ? AND status IN ('pending', 'sending'))`).bind(emailId, emailId).run();
 
-async function jobFor(env, recipientId) {
-  const row = await env.DB.prepare(`SELECT r.id, r.email_id, r.attendee_id, r.name, r.team, COALESCE(a.email, r.email) AS email, r.test, a.token, a.name AS attendee_name, a.team AS attendee_team,
-      e.subject, e.body, e.ticket, e.event_id
+async function jobFor(env, recipientId, origin) {
+  const row = await env.DB.prepare(`SELECT r.id, r.email_id, r.attendee_id, r.subscriber_id, r.name, r.team, COALESCE(a.email, r.email) AS email, r.test, a.token, a.name AS attendee_name, a.team AS attendee_team,
+      e.subject, e.body, e.ticket, e.event_id, e.kind, e.html, e.preheader
     FROM email_recipients r JOIN emails e ON e.id = r.email_id LEFT JOIN attendees a ON a.id = r.attendee_id WHERE r.id = ?`).bind(recipientId).first();
+  if (row.kind === 'newsletter' || row.kind === 'newsletter_test') return json(await newsletterJob(env, row, origin));
   // Someone taken off the list, or a deleted event, must not jam the queue.
   const found = await loadEventRow(env, row.event_id).catch(() => null);
   if (!found || (row.attendee_id && !row.token)) {
@@ -208,6 +213,11 @@ async function jobFor(env, recipientId) {
   // Corrections made on the list since the email was queued are used.
   const person = { name: row.attendee_name ?? row.name, team: row.attendee_team ?? row.team, email: row.email };
   const event = { ...found, emailSubject: row.subject, emailBody: row.body };
+  // Event emails end with a one-click link to join the newsletter, unless the person already gets it.
+  if (row.email) {
+    const member = await env.DB.prepare("SELECT 1 FROM newsletter_subscribers WHERE email = ? AND status = 'subscribed'").bind(String(row.email).toLowerCase()).first().catch(() => null);
+    if (!member) event.joinUrl = await joinLink(env, origin, row.id);
+  }
   let attachment;
   if (row.ticket) {
     const image = row.token && env.TICKET_IMAGES ? await env.TICKET_IMAGES.get(row.token, 'arrayBuffer') : null;
@@ -228,25 +238,33 @@ async function jobFor(env, recipientId) {
 // receives the same person again rather than leaving them stuck.
 async function claim(request, env) {
   const now = Date.now();
+  const origin = new URL(request.url).origin;
   const body = await readBody(request);
   const claimId = /^[0-9a-f-]{36}$/.test(String(body.claimId)) ? String(body.claimId) : null;
   if (claimId) {
     const again = await env.DB.prepare("SELECT id FROM email_recipients WHERE status = 'sending' AND claim = ?").bind(claimId).first();
-    if (again) return jobFor(env, again.id);
+    if (again) return jobFor(env, again.id, origin);
   }
   // A send that never reported back may or may not have gone out. Mark it failed
   // so a person checks the inbox before retrying, rather than sending twice.
   await env.DB.prepare("UPDATE email_recipients SET status = 'failed', error = ? WHERE status = 'sending' AND started_at < ?")
     .bind('Interrupted while sending. Check the inbox before retrying.', now - STUCK_MS).run();
+  // Newsletter readers who unsubscribed, bounced or were removed since it was queued are skipped.
+  await env.DB.prepare(`UPDATE email_recipients SET status = 'skipped', error = 'Unsubscribed before it was sent'
+    WHERE status = 'pending' AND subscriber_id IS NOT NULL
+    AND NOT EXISTS (SELECT 1 FROM newsletter_subscribers s WHERE s.id = email_recipients.subscriber_id AND s.status = 'subscribed')`).run();
   const { used, limit } = await quota(env);
   if (used >= limit) return json({ stop: true, state: 'daily limit reached' });
+  const newsletterRoom = used < limit - NEWSLETTER_RESERVE ? 1 : 0;
 
+  // Tests first, then event emails, then newsletters.
   const person = await env.DB.prepare(`UPDATE email_recipients SET status = 'sending', started_at = ?, claim = ?, error = NULL
     WHERE id = (SELECT r.id FROM email_recipients r JOIN emails e ON e.id = r.email_id
-      WHERE e.state = 'running' AND r.status = 'pending' ORDER BY r.test DESC, e.id, r.id LIMIT 1)
+      WHERE e.state = 'running' AND r.status = 'pending' AND (e.kind != 'newsletter' OR ?)
+      ORDER BY r.test DESC, e.kind = 'newsletter', e.id, r.id LIMIT 1)
     AND status = 'pending' AND NOT EXISTS (SELECT 1 FROM email_recipients WHERE status = 'sending')
-    RETURNING id`).bind(now, claimId).first();
-  if (person) return jobFor(env, person.id);
+    RETURNING id`).bind(now, claimId, newsletterRoom).first();
+  if (person) return jobFor(env, person.id, origin);
 
   const busy = await env.DB.prepare("SELECT COUNT(*) AS n FROM email_recipients WHERE status = 'sending'").first();
   if (busy?.n) return json({ wait: true });
@@ -260,7 +278,7 @@ async function report(request, env) {
   const body = await readBody(request);
   const id = Number(body.id);
   if (!Number.isInteger(id)) throw new MailError(400, 'Missing id');
-  const row = await env.DB.prepare(`SELECT r.status, r.email_id, r.attendee_id, r.test, e.ticket, e.failures_in_row
+  const row = await env.DB.prepare(`SELECT r.status, r.email_id, r.attendee_id, r.subscriber_id, r.test, e.ticket, e.failures_in_row
     FROM email_recipients r JOIN emails e ON e.id = r.email_id WHERE r.id = ?`).bind(id).first();
   if (!row || row.status !== 'sending') return json({ ok: true, ignored: true });
 
@@ -284,6 +302,8 @@ async function report(request, env) {
         env.DB.prepare("UPDATE email_recipients SET status = 'failed', error = ? WHERE id = ?").bind(message, id),
         env.DB.prepare('UPDATE emails SET failures_in_row = ?, last_error = ?, state = CASE WHEN ? THEN \'paused\' ELSE state END WHERE id = ?')
           .bind(failures, message, failures >= MAX_FAILURES_IN_ROW ? 1 : 0, row.email_id),
+        // The mail server refused this reader's address, so later newsletters skip it.
+        ...(row.subscriber_id ? [env.DB.prepare("UPDATE newsletter_subscribers SET status = 'bounced', updated_at = ? WHERE id = ? AND status = 'subscribed'").bind(Date.now(), row.subscriber_id)] : []),
       ]);
     }
   }

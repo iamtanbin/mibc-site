@@ -61,6 +61,16 @@ Organizers have one account for every tool. Add one with `npm run tickets -- org
 
 For higher volume, `scripts/campaign-sender/send.mjs` has a separate Brevo transport. Before changing `CAMPAIGN_PROVIDER` to `brevo`, authenticate the sending domain, set the hidden `CAMPAIGN_BREVO_API_KEY` Actions secret, and choose an allowance/rate matching the purchased or free provider plan. The account is not created or activated by this code. Keep imports and templates unchanged when replacing a transport.
 
+## Newsletter
+
+Super admins run the club newsletter at `/organizer/newsletter/`. Helpers cannot see it, and the API refuses them even for reading. The code is `worker/newsletter.mjs`; the tables come from `migrations/0010_newsletter.sql`.
+
+- **Joining.** Visitors join with any Join box on the website (`site/a/newsletter.js`) or with the one-click link at the end of every event email. There is no confirmation email. Joining again turns a past unsubscribe back on. A hidden field and the request limit in `worker/protect.mjs` stop simple bots.
+- **Subscribers tab.** Search, filter by status or tag, add by hand, import a CSV (the email column is found by itself), export a CSV, edit name and tags, unsubscribe, subscribe again or delete. An import never re-subscribes someone who unsubscribed.
+- **Newsletters tab.** Start from a layout (event announcement, monthly roundup, results or blank), write in the editor (titles, headings, bold, lists, links, buttons, pictures by web address, lines), set the subject and preview text, and choose all subscribers or one tag. `{name}` becomes the reader's first name. Drafts save by themselves. Preview shows the real email on a computer or phone width. Send a test, then send now or schedule a date and time. The Worker's five-minute cron trigger starts scheduled newsletters.
+- **Every newsletter** carries the MIBC header, a footer with an unsubscribe link, and the `List-Unsubscribe` and `List-Unsubscribe-Post` headers, so Gmail and others show their own unsubscribe button.
+- **Reports.** Sent, opened, clicked, unsubscribed, failed and skipped, a sent to clicked bar, clicks per link, and a people list filtered by what each reader did. Opens come from a tracking picture (`/n/o/...`) and are estimates; clicks go through `/n/c/...`, which only redirects to links signed for that email.
+- **Sending.** Newsletters use the same queue and `mail-sender.yml` sender as event emails, through info@nsumibc.online. Tests go first, then event emails, then newsletters. Newsletters stop 300 emails before the daily limit so ticket and event emails always have room; the rest continue the next day. An address the mail server refuses is marked bounced and skipped from then on. Readers who unsubscribe while a newsletter is sending are skipped.
 ## Deployment and credentials
 
 Public website updates continue to use its existing Cloudflare deployment. The independent backend has the workflow **Deploy campaign backend**, triggered by changes to its modules, database migrations, dependency files or configuration on `main`. It applies only campaign migrations, runs campaign tests, and deploys only `mibc-campaigns`.
