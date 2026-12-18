@@ -150,8 +150,14 @@ function Overview({ go }: { go: (view: View) => void }) {
         </section>
       )}
       <section className={desk.card}>
-        <h2>Where people join</h2>
-        <p className={desk.hint}>The Join box in the footer of every website page, the “Get event dates by email” form on the home page, the Journal page, and a one-click link at the end of every event email. There is no confirmation email: one click on Join is enough.</p>
+        <h2>How people join</h2>
+        <ul className={desk.hint} style={{ margin: 0, paddingLeft: 20, display: 'grid', gap: 4 }}>
+          <li>The Join box at the bottom of every page</li>
+          <li>The sign-up form on the Home page</li>
+          <li>The sign-up box on the Events page</li>
+          <li>A Join link at the end of event emails</li>
+        </ul>
+        <p className={desk.hint}>They type their email and press Join. That's it.</p>
       </section>
     </>
   );
