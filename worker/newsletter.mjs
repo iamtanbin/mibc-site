@@ -9,9 +9,12 @@
 //   POST /api/newsletter/unsubscribe   the page's button, and Gmail's one-click unsubscribe
 //   POST /api/newsletter/resubscribe
 //   GET  /n/o/<row>/<sig>.gif          open tracking pixel
+//   GET  /n/i/<id>.<type>              a picture placed in an email
 //   GET  /n/c/<row>/<sig>?u=<link>     click tracking, then a redirect to the link
 // Organizer addresses are under /api/tm/newsletter/ (super admins only).
 
+import { applyStyle, cleanHtml, decode, escapeHtml, NEWSLETTER_STYLE, toText, transform } from './email-html.mjs';
+import { MAIL_IMAGE_PATH, serveMailImage } from './mail-images.mjs';
 import { MailError, quota, wake } from './mail.mjs';
 import { randomHex } from './ticketing-shared.mjs';
 
@@ -22,7 +25,6 @@ const DAY = 24 * 3600 * 1000;
 const PAGE_SIZE = 50;
 const MAX_IMPORT = 5000;
 const IMPORT_CHUNK = 500;
-const MAX_HTML = 100_000;
 const STATUSES = ['subscribed', 'unsubscribed', 'bounced'];
 const GIF = Uint8Array.from(atob('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'), c => c.charCodeAt(0));
 
@@ -36,9 +38,6 @@ function json(body, status = 200, headers = {}) {
 async function readBody(request) {
   try { return await request.json(); } catch { return {}; }
 }
-
-const escapeHtml = text => String(text ?? '')
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 export function cleanEmail(value) {
   const email = String(value ?? '').trim().toLowerCase();
@@ -85,66 +84,6 @@ export async function joinLink(env, origin, recipientId) {
 
 // ---------- Message content ----------
 
-const DROP = new Set(['script', 'style', 'iframe', 'object', 'embed', 'form', 'input', 'button', 'textarea', 'select', 'option', 'svg', 'math', 'link', 'meta', 'base', 'template', 'noscript', 'video', 'audio', 'canvas', 'frame', 'frameset', 'title', 'head']);
-const KEEP = new Set(['p', 'br', 'strong', 'b', 'em', 'i', 'u', 's', 'h1', 'h2', 'h3', 'ul', 'ol', 'li', 'a', 'img', 'hr', 'blockquote', 'div', 'span']);
-const ATTRIBUTES = { a: ['href', 'data-btn'], img: ['src', 'alt', 'width'] };
-
-const transform = (rewriter, html) => rewriter.transform(new Response(html, { headers: { 'content-type': 'text/html; charset=utf-8' } })).text();
-
-// Keeps only simple formatting, links and pictures. Everything an email client
-// would not show, or that could run code, is removed.
-export function cleanHtml(html) {
-  const rewriter = new HTMLRewriter()
-    .on('*', {
-      element(el) {
-        const tag = el.tagName;
-        if (DROP.has(tag)) { el.remove(); return; }
-        if (!KEEP.has(tag)) { el.removeAndKeepContent(); return; }
-        const allowed = ATTRIBUTES[tag] ?? [];
-        for (const [name] of [...el.attributes]) if (!allowed.includes(name)) el.removeAttribute(name);
-        if (tag === 'a' && !/^(https?:\/\/|mailto:)/i.test((el.getAttribute('href') || '').trim())) el.removeAttribute('href');
-        if (tag === 'img' && !/^https?:\/\//i.test((el.getAttribute('src') || '').trim())) el.remove();
-        if (tag === 'img' && el.hasAttribute('width') && !/^\d{1,4}$/.test(el.getAttribute('width'))) el.removeAttribute('width');
-      },
-    })
-    .onDocument({ comments(comment) { comment.remove(); }, doctype() {} });
-  return transform(rewriter, String(html ?? '').slice(0, MAX_HTML));
-}
-
-const STYLE = {
-  h1: 'margin:0 0 16px;font-size:28px;line-height:1.2;font-weight:700;color:#250a12;',
-  h2: 'margin:28px 0 12px;font-size:21px;line-height:1.3;font-weight:700;color:#250a12;',
-  h3: 'margin:24px 0 8px;font-size:17px;line-height:1.35;font-weight:700;color:#250a12;',
-  p: 'margin:0 0 16px;',
-  ul: 'margin:0 0 16px;padding-left:22px;',
-  ol: 'margin:0 0 16px;padding-left:22px;',
-  li: 'margin:0 0 6px;',
-  a: 'color:#a52c35;text-decoration:underline;',
-  img: 'display:block;max-width:100%;height:auto;border:0;border-radius:8px;margin:0 0 16px;',
-  hr: 'border:0;border-top:1px solid #eadfd7;margin:28px 0;',
-  blockquote: 'margin:0 0 16px;padding:4px 0 4px 16px;border-left:3px solid #a52c35;color:#5a4a4d;',
-};
-const BUTTON = 'display:inline-block;padding:13px 26px;background:#a52c35;color:#ffffff;text-decoration:none;border-radius:8px;font-weight:700;';
-
-const decode = text => String(text)
-  .replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
-const stripTags = html => html.replace(/<[^>]*>/g, '');
-
-// A plain text copy for email programs that do not show HTML, and for spam filters.
-function toText(html) {
-  return decode(stripTags(html
-    .replace(/<a\b[^>]*href="([^"]*)"[^>]*>([\s\S]*?)<\/a>/gi, (all, href, inner) => {
-      const label = decode(stripTags(inner)).trim();
-      const link = decode(href);
-      return label && label !== link ? `${label} (${link})` : link;
-    })
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<li[^>]*>/gi, '- ')
-    .replace(/<hr[^>]*>/gi, '\n----\n')
-    .replace(/<\/(p|div|h[1-3]|li|ul|ol|blockquote)>/gi, '\n')))
-    .replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
-}
-
 const firstName = name => String(name || '').trim().split(/\s+/)[0] || 'there';
 export const fillName = (text, name) => String(text ?? '').replace(/\{name\}/gi, firstName(name));
 
@@ -155,12 +94,11 @@ export async function renderNewsletter(env, { subject, preheader, html, name, or
   const rewriter = new HTMLRewriter().on('*', {
     async element(el) {
       const tag = el.tagName;
-      const isButton = tag === 'a' && el.hasAttribute('data-btn');
-      const style = isButton ? BUTTON : STYLE[tag];
-      if (style) el.setAttribute('style', style);
+      applyStyle(el, NEWSLETTER_STYLE);
       if (tag === 'a') {
         el.setAttribute('target', '_blank');
-        const href = (el.getAttribute('href') || '').trim();
+        // The address is read as written in the HTML, where & is &amp;.
+        const href = decode(el.getAttribute('href') || '').trim();
         if (track && /^https?:\/\//i.test(href)) {
           el.setAttribute('href', `${origin}/n/c/${recipientId}/${await sign(env, `c:${recipientId}:${href}`)}?u=${encodeURIComponent(href)}`);
         }
@@ -327,6 +265,7 @@ async function setStatus(request, env, url, wanted) {
 }
 
 async function trackRequest(request, env, url, ctx) {
+  if (url.pathname.startsWith(MAIL_IMAGE_PATH)) return serveMailImage(env, url);
   const open = url.pathname.match(/^\/n\/o\/(\d+)\/([0-9a-f]{24})\.gif$/);
   if (open) {
     const id = Number(open[1]);

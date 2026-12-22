@@ -4,6 +4,8 @@
 // Workers cannot send through Hostinger SMTP themselves: its servers sit on
 // Cloudflare IPs, which Worker sockets may not connect to.
 
+import { MAX_HTML, PLACEHOLDERS, prepareLetter, stripTags, toText, unknownPlaceholders } from './email-html.mjs';
+import { storeMailImage } from './mail-images.mjs';
 import { renderEmail, ticketFileNameFor } from './mail-template.mjs';
 import { sha256Hex } from './ticketing-shared.mjs';
 import { joinLink, newsletterJob } from './newsletter.mjs';
@@ -85,13 +87,52 @@ const insertRecipients = (env, emailId, people, test = 0) => env.DB.prepare(`INS
   SELECT ?, json_extract(value, '$.id'), json_extract(value, '$.name'), json_extract(value, '$.email'), json_extract(value, '$.team'), ? FROM json_each(?)`)
   .bind(emailId, test, JSON.stringify(people));
 
+const cleanSubject = value => String(value ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
+
+// The formatted message from the editor, cleaned and styled. Too long is an
+// error: cutting it short would send people half an email.
+async function letterFrom(body) {
+  if (typeof body.html !== 'string') return null;
+  if (body.html.length > MAX_HTML) throw new MailError(413, 'This message is too long to send as one email. Shorten it or link to a document.');
+  return prepareLetter(body.html);
+}
+
+// Exactly what one person will receive, for the preview under the editor.
+async function renderPreview(request, env, ev) {
+  const body = await readBody(request);
+  const event = await loadEventRow(env, ev);
+  const letter = await letterFrom(body);
+  const subject = cleanSubject(body.subject);
+  const row = await env.DB.prepare("SELECT name, email, team FROM attendees WHERE id = ? AND event_id = ? AND source != 'test'").bind(Number(body.personId) || 0, ev).first();
+  const person = row ?? { name: 'Test Person', email: '', team: null };
+  const member = row?.email ? await env.DB.prepare("SELECT 1 FROM newsletter_subscribers WHERE email = ? AND status = 'subscribed'").bind(row.email).first().catch(() => null) : null;
+  const joinUrl = member ? null : `${new URL(request.url).origin}/newsletter`;
+  const full = { ...event, emailSubject: subject || ' ', emailBody: ' ', emailHtml: letter || ' ', joinUrl };
+  const rendered = renderEmail(person, full);
+  const words = `${subject} ${stripTags(letter ?? '')}`;
+  const used = PLACEHOLDERS.filter(key => new RegExp(`\\{\\s*${key}\\s*\\}`, 'i').test(words));
+  const values = { event: event.name, date: event.eventDate, time: event.eventTime, venue: event.venue };
+  return json({
+    subject: subject ? rendered.subject : '', html: rendered.html, to: { name: person.name, email: person.email ?? '' },
+    attachment: body.ticket ? ticketFileNameFor(person, full) : null,
+    used, empty: used.filter(key => key in values && !values[key]), unknown: unknownPlaceholders(words),
+  });
+}
+
 async function create(request, env, ev, username) {
   const body = await readBody(request);
-  const subject = String(body.subject ?? '').replace(/\s+/g, ' ').trim().slice(0, 200);
-  const text = String(body.body ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 8000);
+  const subject = cleanSubject(body.subject);
+  const html = await letterFrom(body);
+  // The plain text is kept beside the formatted message for the record.
+  const text = html === null ? String(body.body ?? '').replace(/\r\n?/g, '\n').trim().slice(0, 8000)
+    : toText(html).slice(0, 8000) || (/<img\b/i.test(html) ? '(picture)' : '');
   const ticket = body.ticket ? 1 : 0;
   if (!env.MAIL_RUNNER_TOKEN) throw new MailError(409, 'The email sender is not set up yet');
   if (!subject || !text) throw new MailError(400, 'Write a subject and a message');
+  if (html !== null) {
+    const [unknown] = unknownPlaceholders(`${subject} ${stripTags(html)}`);
+    if (unknown) throw new MailError(400, `Nothing will fill in ${unknown}. Use ${PLACEHOLDERS.map(key => `{${key}}`).join(', ')}, or remove the brackets.`);
+  }
   await loadEventRow(env, ev);
 
   let people;
@@ -109,8 +150,8 @@ async function create(request, env, ev, username) {
     if (ticket && people.some(person => !person.ticket_ready_at)) throw new MailError(409, 'Some tickets are not drawn yet. Draw them first.');
   }
 
-  const email = await env.DB.prepare('INSERT INTO emails (event_id, subject, body, ticket, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?) RETURNING id')
-    .bind(ev, subject, text, ticket, username, Date.now()).first();
+  const email = await env.DB.prepare('INSERT INTO emails (event_id, subject, body, html, ticket, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id')
+    .bind(ev, subject, text, html, ticket, username, Date.now()).first();
   await insertRecipients(env, email.id, people, test ? 1 : 0).run();
   return json({ id: email.id, queued: people.length, started: await wake(env) }, 201);
 }
@@ -166,6 +207,11 @@ export async function handleMailApi(request, env, path, username, ev) {
   if (path === 'mail/resend' && method === 'POST') return resend(request, env, ev);
   if (path === 'emails' && method === 'GET') return list(env, ev);
   if (path === 'emails' && method === 'POST') return create(request, env, ev, username);
+  if (path === 'emails/render' && method === 'POST') return renderPreview(request, env, ev);
+  if (path === 'emails/image' && method === 'POST') {
+    const { status = 201, ...result } = await storeMailImage(request, env);
+    return json(result, status);
+  }
   if (path === 'emails/preview' && method === 'POST') {
     const body = await readBody(request);
     const { people, missingEmail } = await audience(env, ev, body.audience, body.ticket);
@@ -214,7 +260,7 @@ async function jobFor(env, recipientId, origin) {
   }
   // Corrections made on the list since the email was queued are used.
   const person = { name: row.attendee_name ?? row.name, team: row.attendee_team ?? row.team, email: row.email };
-  const event = { ...found, emailSubject: row.subject, emailBody: row.body };
+  const event = { ...found, emailSubject: row.subject, emailBody: row.body, emailHtml: row.html };
   // Event emails end with a one-click link to join the newsletter, unless the person already gets it.
   if (row.email) {
     const member = await env.DB.prepare("SELECT 1 FROM newsletter_subscribers WHERE email = ? AND status = 'subscribed'").bind(String(row.email).toLowerCase()).first().catch(() => null);

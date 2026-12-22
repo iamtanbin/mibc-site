@@ -1,0 +1,14 @@
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.head h2 { margin: 0; }
+.sizes { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 12px; }
+.sizes button { min-height: 40px; padding: 0 14px; border: 0; border-radius: 9px; background: transparent; color: var(--muted); font-weight: 650; }
+.sizes button[aria-pressed='true'] { background: var(--surface-2); color: var(--ink); }
+.mail { width: 100%; margin: 0 auto; overflow: hidden; border-radius: 12px; background: #fff; color: #1f1f1f; }
+.mail[data-size='phone'] { max-width: 390px; }
+.mail p { margin: 0; }
+.subject { padding: 18px 20px 6px; font: 400 1.3rem/1.35 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
+.from { display: flex; align-items: center; gap: 12px; padding: 8px 20px 12px; border-bottom: 1px solid #eee; font: .86rem/1.45 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }
+.from p span { color: #5f6368; }
+.face { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #a52c35; color: #fff; font-weight: 700; }
+.mail iframe { display: block; width: 100%; border: 0; background: #fff; }
+.file { margin: 0 20px 18px !important; padding: 12px 14px; border: 1px solid #ddd; border-radius: 10px; font: .86rem/1.4 Arial, Helvetica, sans-serif; overflow-wrap: anywhere; }

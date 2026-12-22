@@ -61,6 +61,22 @@ Organizers have one account for every tool. Add one with `npm run tickets -- org
 
 For higher volume, `scripts/campaign-sender/send.mjs` has a separate Brevo transport. Before changing `CAMPAIGN_PROVIDER` to `brevo`, authenticate the sending domain, set the hidden `CAMPAIGN_BREVO_API_KEY` Actions secret, and choose an allowance/rate matching the purchased or free provider plan. The account is not created or activated by this code. Keep imports and templates unchanged when replacing a transport.
 
+## Writing emails (organizer Emails and Newsletter)
+
+Both screens share one editor (`components/organizer/rich-editor.tsx`). Text pasted from Google Docs is turned into a small, safe set of formatting by `components/organizer/email-format.ts`; `worker/email-html.mjs` allows the same set and writes the inbox styles. Change them together.
+
+From draft to send:
+
+1. The publication team writes in Google Docs with real headings and lists, and types `{name}`, `{team}`, `{event}`, `{date}`, `{time}` or `{venue}` where a detail goes in.
+2. When the draft is approved, select all in the document, copy, and paste into the message box. Pasting over the untouched starting text replaces it.
+3. Read "How they will see it" on Computer and Phone. It is drawn by the same code that sends. Fix anything shown in red.
+4. Send a test and open it on a phone. A second person checks it. Then send.
+
+- **Kept:** headings, bold, italic, underline, strikethrough, colours, highlight, alignment, lists, links, tables, pictures and larger or smaller text. **Not kept:** fonts, columns, page breaks and comments.
+- A line whose detail is empty for a person is left out. A word in brackets that nothing fills in stops the send.
+- Pictures are stored in the ticket picture store and served from `/n/i/`. Pictures in a Google Docs paste are copied there, because Google's own addresses stop working.
+- An unsent event email is kept on that device, per event. Newsletters save as drafts for everyone.
+
 ## Newsletter
 
 Super admins run the club newsletter at `/organizer/newsletter/`. Helpers cannot see it, and the API refuses them even for reading. The code is `worker/newsletter.mjs`; the tables come from `migrations/0010_newsletter.sql`.

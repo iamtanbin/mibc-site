@@ -4,8 +4,7 @@ export const SUBJECT = 'Welcome to NSU MIBC: General Member Orientation, Recruit
 
 const FORM_URL = 'https://docs.google.com/forms/d/1tUe6KVa4EDVuNoHbL5fDDkyo-8WZYqp2xKIaTKkv2Xo/viewform?edit_requested=true';
 
-const escapeHtml = text => String(text)
-  .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+import { escapeHtml, fillLetter, toText } from './email-html.mjs';
 
 export function ticketFileName(name) {
   const safe = String(name).replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'Ticket';
@@ -31,8 +30,8 @@ NSU MIBC`;
 // placeholder has no value is dropped, so an event without a team has no blank "Team:" line.
 function fill(text, values) {
   return String(text).split('\n')
-    .filter(line => ![...line.matchAll(/\{(\w+)\}/g)].some(match => match[1] in values && !values[match[1]]))
-    .map(line => line.replace(/\{(\w+)\}/g, (all, key) => (key in values ? values[key] : all)))
+    .filter(line => ![...line.matchAll(/\{(\w+)\}/g)].some(([, key]) => key.toLowerCase() in values && !values[key.toLowerCase()]))
+    .map(line => line.replace(/\{(\w+)\}/g, (all, key) => (key.toLowerCase() in values ? values[key.toLowerCase()] : all)))
     .join('\n');
 }
 
@@ -48,7 +47,7 @@ export function ticketFileNameFor(person, event) {
 
 // Events with their own email text use it; event 1 (no text stored) keeps the original orientation email.
 export function renderEmail(person, event) {
-  if (!event.emailBody) return renderLegacy(person.name);
+  if (!event.emailBody && !event.emailHtml) return renderLegacy(person.name);
   const values = {
     name: person.name,
     team: person.team || '',
@@ -57,10 +56,13 @@ export function renderEmail(person, event) {
     time: event.eventTime || '',
     venue: event.venue || '',
   };
-  const subject = fill(event.emailSubject || DEFAULT_SUBJECT, values).replace(/\s+/g, ' ').trim();
-  const text = fill(event.emailBody, values);
+  // A subject is never blank: the sender cannot deliver one, and it would hold up the queue.
+  const subject = fill(event.emailSubject || DEFAULT_SUBJECT, values).replace(/\s+/g, ' ').trim() || event.name;
+  // Emails written in the editor are formatted; older ones are plain text.
+  const letter = event.emailHtml ? fillLetter(event.emailHtml, values) : '';
+  const text = letter ? toText(letter) : fill(event.emailBody, values);
   const p = 'margin:0 0 16px;';
-  const paragraphs = text.split(/\n{2,}/).map(block => `<p style="${p}">${linkify(block).replace(/\n/g, '<br>')}</p>`).join('\n');
+  const paragraphs = letter || text.split(/\n{2,}/).map(block => `<p style="${p}">${linkify(block).replace(/\n/g, '<br>')}</p>`).join('\n');
   // A quiet line at the end that invites the reader to the club newsletter in one click.
   const join = event.joinUrl
     ? `\n<p style="margin:28px 0 0;padding-top:16px;border-top:1px solid #eee;font-size:13px;color:#6f6266;">Want to hear when registration opens for our next event? <a href="${escapeHtml(event.joinUrl)}" style="color:#b0182a;">Join the MIBC newsletter</a> in one click.</p>`

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { api } from '@/components/ticketing/api';
 import desk from '@/components/ticketing/ticketing.module.css';
+import { RichEditor } from './rich-editor';
 import styles from './newsletter.module.css';
 
 // ---------- Types ----------
@@ -444,25 +445,7 @@ function Campaigns({ go }: { go: (view: View) => void }) {
 
 // ---------- Editor ----------
 
-function selectedLink(root: HTMLElement | null) {
-  let node = window.getSelection()?.anchorNode ?? null;
-  while (node && node !== root) {
-    if (node instanceof HTMLAnchorElement) return node;
-    node = node.parentNode;
-  }
-  return null;
-}
-
-const cleanUrl = (value: string | null) => {
-  const text = (value ?? '').trim();
-  if (!text) return null;
-  if (/^mailto:/i.test(text)) return text;
-  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(text)) return `mailto:${text}`;
-  return /^https?:\/\//i.test(text) ? text : `https://${text}`;
-};
-
 function Editor({ id, go }: { id: number; go: (view: View) => void }) {
-  const paper = useRef<HTMLDivElement>(null);
   const [campaign, setCampaign] = useState<Campaign | null>(null);
   const [subject, setSubject] = useState('');
   const [preheader, setPreheader] = useState('');
@@ -490,20 +473,15 @@ function Editor({ id, go }: { id: number; go: (view: View) => void }) {
       setAudience(loaded.audience);
       setHtml(loaded.html);
       version.current = loaded.updatedAt;
-      if (paper.current) paper.current.innerHTML = loaded.html;
     }).catch(problem => setError(problemText(problem)));
     api<Summary>('newsletter/summary').then(setSummary).catch(() => undefined);
     try { setTestTo(localStorage.getItem('mibc-newsletter-test') || ''); } catch { /* optional */ }
   }, [id, go]);
 
-  // The paper is filled once the campaign loads and React has drawn it.
-  useEffect(() => { if (campaign && paper.current && !paper.current.innerHTML) paper.current.innerHTML = html; }, [campaign, html]);
-
   const save = useCallback(async () => {
     if (!campaign || campaign.state !== 'draft') return;
-    const content = paper.current?.innerHTML ?? html;
     try {
-      const result = await api<{ updatedAt: number }>(`newsletter/campaigns/${id}`, { method: 'PUT', body: { subject, preheader, audience, html: content, updatedAt: version.current } });
+      const result = await api<{ updatedAt: number }>(`newsletter/campaigns/${id}`, { method: 'PUT', body: { subject, preheader, audience, html, updatedAt: version.current } });
       version.current = result.updatedAt;
       setDirty(false);
       setSaved(`Saved ${new Date(result.updatedAt).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`);
@@ -519,33 +497,7 @@ function Editor({ id, go }: { id: number; go: (view: View) => void }) {
     return () => clearTimeout(timer);
   }, [dirty, save, subject, preheader, audience, html]);
 
-  const changed = () => { setHtml(paper.current?.innerHTML ?? ''); setDirty(true); setPreviewHtml(''); };
-  const command = (name: string, value?: string) => {
-    paper.current?.focus();
-    document.execCommand(name, false, value);
-    changed();
-  };
-  const addLink = () => {
-    const existing = selectedLink(paper.current);
-    const url = cleanUrl(window.prompt('Link address (web page or email)', existing?.getAttribute('href') ?? 'https://'));
-    if (!url) return;
-    if (existing) { existing.setAttribute('href', url); changed(); return; }
-    if (window.getSelection()?.isCollapsed) command('insertHTML', `<a href="${url.replace(/"/g, '&quot;')}">${url.replace(/</g, '&lt;')}</a>`);
-    else command('createLink', url);
-  };
-  const addButton = () => {
-    const label = window.prompt('Button text', 'Register now');
-    if (!label) return;
-    const url = cleanUrl(window.prompt('Where the button goes', 'https://'));
-    if (!url) return;
-    command('insertHTML', `<p><a data-btn href="${url.replace(/"/g, '&quot;')}">${label.replace(/</g, '&lt;')}</a></p><p><br></p>`);
-  };
-  const addImage = () => {
-    const url = window.prompt('Picture address (a link that starts with https:// and ends in .jpg, .png or .webp)', 'https://');
-    if (!url || !/^https:\/\/\S+$/.test(url.trim())) return;
-    const alt = window.prompt('Describe the picture in a few words, for people who cannot see it', '') ?? '';
-    command('insertHTML', `<img src="${url.trim().replace(/"/g, '&quot;')}" alt="${alt.replace(/"/g, '&quot;')}">`);
-  };
+  const changed = useCallback((next: string) => { setHtml(next); setDirty(true); setPreviewHtml(''); }, []);
 
   async function run(label: string, work: () => Promise<string | void>) {
     setBusy(label); setNotice(''); setError('');
@@ -561,7 +513,7 @@ function Editor({ id, go }: { id: number; go: (view: View) => void }) {
   }
 
   const showPreview = () => run('Drawing the preview', async () => {
-    const result = await api<{ html: string }>('newsletter/preview', { method: 'POST', body: { subject, preheader, html: paper.current?.innerHTML ?? html } });
+    const result = await api<{ html: string }>('newsletter/preview', { method: 'POST', body: { subject, preheader, html } });
     setPreviewHtml(result.html);
   });
   const sendTest = () => run('Sending a test', async () => {
@@ -626,45 +578,8 @@ function Editor({ id, go }: { id: number; go: (view: View) => void }) {
 
       <section className={desk.card} aria-label="Message">
         <h2>Message</h2>
-        <div>
-          {!locked && (
-            <div className={styles.toolbar} role="toolbar" aria-label="Formatting">
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('formatBlock', 'h1')} title="Big title">Title</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('formatBlock', 'h2')} title="Section heading">Heading</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('formatBlock', 'p')} title="Normal text">Text</button>
-              <span className={styles.sep} />
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('bold')} aria-label="Bold"><b>B</b></button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('italic')} aria-label="Italic"><i>I</i></button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('insertUnorderedList')}>• List</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('insertOrderedList')}>1. List</button>
-              <span className={styles.sep} />
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={addLink}>Link</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={addButton}>Button</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={addImage}>Picture</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('insertHorizontalRule')}>Line</button>
-              <button type="button" onMouseDown={event => event.preventDefault()} onClick={() => command('removeFormat')}>Clear</button>
-            </div>
-          )}
-          <div
-            ref={paper}
-            className={styles.paper}
-            style={locked ? { borderRadius: 12, opacity: 0.85 } : undefined}
-            contentEditable={!locked}
-            suppressContentEditableWarning
-            role="textbox"
-            aria-multiline="true"
-            aria-label="Newsletter message"
-            onInput={changed}
-            onPaste={event => {
-              // Pasted text keeps its paragraphs but not the colours and fonts of where it came from.
-              const text = event.clipboardData.getData('text/plain');
-              if (!text || event.clipboardData.types.includes('text/html')) return;
-              event.preventDefault();
-              command('insertHTML', text.split(/\n{2,}/).map(block => `<p>${block.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>')}</p>`).join(''));
-            }}
-          />
-        </div>
-        <p className={desk.hint}>Type {'{name}'} to greet each reader by first name (“there” when there is no name). To change a link or button, click it, then press Link. The footer with the unsubscribe link is added for you.</p>
+        <RichEditor docKey={id} initial={html} spacing="spaced" label="Newsletter message" fields={[['{name}', 'First name']]} disabled={locked} onChange={changed} />
+        <p className={desk.hint}>Type {'{name}'} to greet each reader by first name (“there” when there is no name). Text pasted from Google Docs keeps its formatting. To change a link or button, click it, then press the link icon. The footer with the unsubscribe link is added for you.</p>
       </section>
 
       <section className={desk.card}>

@@ -1,15 +1,31 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, eventHeaders, getActiveEvent, setActiveEvent, type Attendee, type Bootstrap, type EventInfo, type EventSummary } from '@/components/ticketing/api';
 import { forgetTemplate, generateTickets, uploadBanner } from '@/components/ticketing/banner';
 import { caseLink, type CaseItem } from '@/components/cases/api';
 import desk from '@/components/ticketing/ticketing.module.css';
+import { InboxPreview } from './inbox-preview';
 import styles from './pages.module.css';
+import { RichEditor, type EditorHandle } from './rich-editor';
 
 type Sent = { id: number; subject: string; ticket: number; state: 'running' | 'paused' | 'done'; last_error: string | null; created_by: string; created_at: number; total: number; sent: number; failed: number; test: number };
 type Emails = { emails: Sent[]; quota: { used: number; limit: number }; auto: boolean };
 type Who = 'all' | 'leaders' | 'teams' | 'people';
+
+const BLANK = '<p><br></p>';
+const STARTER = `<p>Dear {name},</p>${BLANK}${BLANK}${BLANK}<p>Warm regards,</p><p>NSU MIBC</p>`;
+const FIELDS: [string, string][] = [['{name}', 'Name'], ['{team}', 'Team'], ['{event}', 'Event name'], ['{date}', 'Date'], ['{time}', 'Time'], ['{venue}', 'Venue']];
+
+// The unsent message of each event is kept on this device, so a reload loses nothing.
+const draftKey = (id: number) => `mibc-email-draft:${id}`;
+function readDraft(id: number): { subject: string; html: string } {
+  try {
+    const draft = JSON.parse(localStorage.getItem(draftKey(id)) || 'null');
+    if (typeof draft?.html === 'string') return { subject: String(draft.subject ?? ''), html: draft.html };
+  } catch { /* start fresh */ }
+  return { subject: '', html: STARTER };
+}
 
 const problemText = (problem: unknown) => (problem instanceof Error ? problem.message : 'Something went wrong. Try again.');
 
@@ -26,7 +42,9 @@ export function EmailsScreen() {
   const [search, setSearch] = useState('');
   const [ticket, setTicket] = useState(false);
   const [subject, setSubject] = useState('');
-  const [body, setBody] = useState('Dear {name},\n\n\n\nWarm regards,\nNSU MIBC');
+  const [html, setHtml] = useState(STARTER);
+  const [doc, setDoc] = useState(0);
+  const editor = useRef<EditorHandle>(null);
   const [testAddress, setTestAddress] = useState('');
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState('');
@@ -48,6 +66,10 @@ export function EmailsScreen() {
       ]);
       setActiveEvent(data.event.id);
       setEvent(data.event);
+      const draft = readDraft(data.event.id);
+      setSubject(draft.subject);
+      setHtml(draft.html);
+      setDoc(count => count + 1);
       setPeople(data.attendees.filter(person => person.source !== 'test'));
       setEvents(list.events);
       await refresh();
@@ -64,6 +86,15 @@ export function EmailsScreen() {
     const timer = setInterval(() => { if (document.visibilityState === 'visible') void refresh(); }, 10000);
     return () => clearInterval(timer);
   }, [refresh]);
+
+  const eventId = event?.id;
+  useEffect(() => {
+    if (!eventId) return;
+    try {
+      if (!subject && html === STARTER) localStorage.removeItem(draftKey(eventId));
+      else localStorage.setItem(draftKey(eventId), JSON.stringify({ subject, html }));
+    } catch { /* optional */ }
+  }, [eventId, subject, html]);
 
   const teamNames = useMemo(() => [...new Set(people.map(person => person.team).filter(Boolean) as string[])].sort(), [people]);
   const type: Who = ticket && who === 'leaders' ? 'all' : who;
@@ -114,7 +145,7 @@ export function EmailsScreen() {
   });
 
   const send = () => {
-    if (!window.confirm(`Send ${ticket ? 'the ticket email' : 'this email'} to ${reachable.length} ${reachable.length === 1 ? 'person' : 'people'}?`)) return;
+    if (!window.confirm(`Send ${ticket ? 'the ticket email' : 'this email'} "${subject.trim()}" to ${reachable.length} ${reachable.length === 1 ? 'person' : 'people'} in ${event?.name}?`)) return;
     void run('Sending', async () => {
       if (ticket) {
         const missing = reachable.filter(person => !person.ticketReady);
@@ -124,7 +155,11 @@ export function EmailsScreen() {
         });
         if (problems.length) throw new Error(problems[0]);
       }
-      const result = await api<{ queued: number; started: boolean }>('emails', { method: 'POST', body: { subject, body, ticket, audience } });
+      const result = await api<{ queued: number; started: boolean }>('emails', { method: 'POST', body: { subject, html, ticket, audience } });
+      // Starts a fresh message, so the same email is not sent twice by accident.
+      setSubject('');
+      setHtml(STARTER);
+      setDoc(count => count + 1);
       return `${result.queued} emails queued. ${startedText(result.started)}`;
     });
   };
@@ -134,7 +169,7 @@ export function EmailsScreen() {
       const made = await api<{ attendee: Attendee }>('test-person', { method: 'POST', body: { email: testAddress } });
       await uploadBanner(made.attendee);
     }
-    const result = await api<{ started: boolean }>('emails', { method: 'POST', body: { subject, body, ticket, test: testAddress } });
+    const result = await api<{ started: boolean }>('emails', { method: 'POST', body: { subject, html, ticket, test: testAddress } });
     return `Test queued for ${testAddress}. ${startedText(result.started)}`;
   });
 
@@ -143,7 +178,8 @@ export function EmailsScreen() {
 
   if (!event) return <>{error ? <p className={desk.errorText} role="alert">{error}</p> : <p className={desk.hint}>Loading…</p>}</>;
   const needsDesign = ticket && !event.hasTemplate;
-  const ready = Boolean(subject.trim() && body.trim()) && !needsDesign && !busy;
+  const written = html !== STARTER && /<img\b|[^\s]/.test(html.replace(/<(?!img)[^>]*>|&nbsp;/g, ''));
+  const ready = Boolean(subject.trim()) && written && !needsDesign && !busy;
   const left = history ? Math.max(0, history.quota.limit - history.quota.used) : null;
 
   return (
@@ -201,15 +237,20 @@ export function EmailsScreen() {
           </>
         )}
         <label><span>Subject</span><input value={subject} onChange={change => setSubject(change.target.value)} maxLength={200} /></label>
-        <label><span>Message</span><textarea value={body} onChange={change => setBody(change.target.value)} rows={12} maxLength={8000} /></label>
-        <p className={desk.hint}>{'{name}, {team}, {event}, {date}, {time} and {venue} are filled in for each person. Links can be clicked.'}</p>
+        <RichEditor ref={editor} docKey={`${event.id}:${doc}`} initial={html} starter={STARTER} spacing="letter" label="Message" fields={FIELDS} onChange={setHtml} />
+        <p className={desk.hint}>Copy the draft in Google Docs and paste it here: headings, bold, lists, links, tables and pictures stay. Fonts are made the same so every inbox shows it well. {'{name}, {team}, {event}, {date}, {time} and {venue}'} are filled in for each person.</p>
         {cases.length > 0 && (
-          <select value="" aria-label="Add a case link" onChange={change => { if (change.target.value) setBody(text => `${text}\n\n${caseLink(change.target.value)}`); }}>
+          <select value="" aria-label="Add a case link" onChange={change => {
+            const item = cases.find(entry => entry.slug === change.target.value);
+            if (item) editor.current?.insert(`<a href="${caseLink(item.slug)}">Open the case: ${item.title.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a>`);
+          }}>
             <option value="">Add a case link…</option>
             {cases.map(item => <option key={item.id} value={item.slug}>{item.title}</option>)}
           </select>
         )}
       </section>
+
+      <InboxPreview key={event.id} subject={subject} html={html} ticket={ticket} people={reachable} />
 
       <section className={desk.card}>
         <h2>Test, then send</h2>

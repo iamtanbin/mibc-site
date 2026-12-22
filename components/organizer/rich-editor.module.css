@@ -1,0 +1,65 @@
+/* The email writing box. The paper looks like the email that is sent: keep it in
+   step with LETTER_STYLE and NEWSLETTER_STYLE in worker/email-html.mjs. */
+.editor { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; }
+.bar { position: sticky; top: var(--org-top, 0px); z-index: 3; margin-bottom: -10px; border: 1px solid var(--line); border-bottom: 0; border-radius: 12px 12px 0 0; background: var(--surface-2); }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; padding: 6px; }
+.toolbar button { display: grid; place-items: center; min-width: 38px; min-height: 38px; padding: 0 8px; border: 0; border-radius: 8px; background: transparent; font-size: 1rem; }
+.toolbar button:hover { background: rgba(255, 255, 255, .08); }
+.toolbar button[aria-pressed='true'], .toolbar button[aria-expanded='true'] { background: rgba(255, 255, 255, .16); }
+.toolbar .sep { width: 1px; height: 22px; margin: 0 4px; background: var(--line); }
+.bar .toolbar select { width: auto; min-height: 38px; padding: 0 6px; border: 0; border-radius: 8px; background: transparent; color: var(--ink); font-size: .88rem; font-weight: 600; }
+.bar .toolbar select:hover { background: rgba(255, 255, 255, .08); }
+.bar .toolbar option { background: var(--surface); }
+.colour { line-height: 1; padding-bottom: 2px; border-bottom: 4px solid #ff6b78; font-weight: 700; }
+.panel { display: grid; gap: 10px; padding: 12px; border-top: 1px solid var(--line); }
+.swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.swatches span { min-width: 68px; color: var(--muted); font-size: .85rem; }
+.swatches button { width: 32px; height: 32px; padding: 0; border: 2px solid rgba(255, 255, 255, .55); border-radius: 50%; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.actions button { flex: 0 1 auto; }
+
+.paper { min-height: 340px; padding: 24px 20px; border: 1px solid var(--line); border-radius: 0 0 12px 12px; background: #fff; color: #1f1f1f; font: 15px/1.6 Arial, Helvetica, sans-serif; outline: none; overflow-wrap: anywhere; cursor: text; }
+.paper[data-locked] { border-radius: 12px; opacity: .85; }
+.paper:focus { box-shadow: 0 0 0 3px rgba(224, 48, 63, .3); }
+.paper em, .paper i { font-family: inherit; font-style: italic; font-size: inherit; letter-spacing: inherit; }
+.paper sup, .paper sub { font-size: 11px; line-height: 0; }
+.paper p, .paper ul, .paper ol, .paper blockquote { margin: 0; }
+.paper h1, .paper h2, .paper h3 { color: #250a12; font-weight: 700; letter-spacing: 0; }
+.paper h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.25; }
+.paper h2 { margin: 0 0 6px; font-size: 19px; line-height: 1.3; }
+.paper h3 { margin: 0 0 4px; font-size: 16px; line-height: 1.4; }
+.paper ul, .paper ol { padding-left: 26px; }
+.paper ul { list-style: disc; }
+.paper ol { list-style: decimal; }
+.paper ul ul { list-style: circle; }
+.paper li { margin: 0 0 4px; }
+.paper a { color: #a52c35; text-decoration: underline; }
+.paper a[data-btn] { display: inline-block; padding: 13px 26px; border-radius: 8px; background: #a52c35; color: #fff; font-weight: 700; text-decoration: none; }
+.paper img { display: block; max-width: 100%; height: auto; }
+.paper hr { margin: 16px 0; border: 0; border-top: 1px solid #ddd; }
+.paper blockquote { padding: 2px 0 2px 14px; border-left: 3px solid #a52c35; color: #5a4a4d; }
+.paper table { width: 100%; border-collapse: collapse; }
+.paper td, .paper th { padding: 8px 10px; border: 1px solid #d9cfc8; vertical-align: top; text-align: left; }
+/* The browser marks sizes with <font>; these match what is sent. */
+.paper font[size='2'] { font-size: 13px; }
+.paper font[size='3'] { font-size: 1em; }
+.paper font[size='5'] { font-size: 19px; }
+.paper font[size='6'] { font-size: 26px; }
+
+/* Newsletters have space under every paragraph and a wider look. */
+.paper[data-spacing='spaced'] { padding: 28px 24px; color: #2b1d20; font-size: 16px; }
+.paper[data-spacing='spaced'] p, .paper[data-spacing='spaced'] ul, .paper[data-spacing='spaced'] ol, .paper[data-spacing='spaced'] blockquote, .paper[data-spacing='spaced'] table { margin: 0 0 16px; }
+.paper[data-spacing='spaced'] li ul, .paper[data-spacing='spaced'] li ol { margin: 0; }
+.paper[data-spacing='spaced'] h1 { margin: 0 0 16px; font-size: 28px; line-height: 1.2; }
+.paper[data-spacing='spaced'] h2 { margin: 28px 0 12px; font-size: 21px; }
+.paper[data-spacing='spaced'] h3 { margin: 24px 0 8px; font-size: 17px; }
+.paper[data-spacing='spaced'] li { margin: 0 0 6px; }
+.paper[data-spacing='spaced'] img { margin: 0 0 16px; border-radius: 8px; }
+.paper[data-spacing='spaced'] hr { margin: 28px 0; border-top-color: #eadfd7; }
+
+/* One scrolling row on phones, so the tools never cover the message. */
+@media (max-width: 619px) {
+  .toolbar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .toolbar > * { flex: none; }
+  .toolbar button { min-width: 44px; min-height: 44px; }
+}
