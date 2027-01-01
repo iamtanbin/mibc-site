@@ -10,7 +10,7 @@ Nothing here is on nsumibc.online. Never deploy there without being told to.
 
 | Page | Sections (ids) |
 | --- | --- |
-| `10-home.html` (also the preview's `index.html`) | Who we are (M, I, B, C panels and hero text), `#about` with history timeline, `#events` "Four stages. One club." covers, `#updates` event updates sign-up, `#sponsors` partner strip, `#people` four tier cards, `#contact` crimson footer |
+| `10-home.html` (also the preview's `index.html`) | Who we are (M, I, B, C panels and hero text), `#about` with history timeline, `#events` "Four stages. One club." covers, `#updates` event updates sign-up, `#sponsors` partner strip, `#people` group photo with four colour blocks, `#contact` crimson footer |
 | `about.html` | hero, `#story` timeline, `#values`, `#mission`, `#what`, `#next` |
 | `events.html` | `#story` globe story, then `#marxcellence`, `#innovade`, `#amelior`, `#intra-ignite` |
 | `event-<slug>.html` | one page per event, **generated**: edit `events/events.json`, run `node build-events.mjs` |
@@ -49,6 +49,11 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 ## Latest changes
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
+
+### 2027-01-02: home page people section
+
+- `#people` is now a group photo carrying the heading, beside four solid colour blocks that link to the parts of the People page. The pillars, dots and name roll are gone.
+- The photo is still a Wikimedia stand-in with another event's name on the screen. Replace it with a real club group photo.
 
 ### 2027-01-02: People page layout
 

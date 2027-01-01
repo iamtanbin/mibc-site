@@ -78,7 +78,7 @@ footer a[href="#"], footer a[href="#top"] { display: inline-flex; align-items: c
 @media (max-width: 760px) { .mo .mup { translate: 0 28px !important; } }
 /* Keyboard focus never waits for a fade: whatever holds the focused control shows at once, ring included. */
 .mo .mrv:focus-within .mw > span, .sm .rv:focus-within .w > span { translate: none !important; rotate: none !important; transform: none !important; transition: none !important; }
-.mo .mup:focus-within, .sm .up:focus-within, .sm .tier.blur:focus-within, .sm .tier.blur:focus-visible { opacity: 1 !important; translate: none !important; transform: none !important; filter: none !important; transition: none !important; }
+.mo .mup:focus-within, .sm .up:focus-within { opacity: 1 !important; translate: none !important; transform: none !important; filter: none !important; transition: none !important; }
 
 /* Soft cross-fade between pages in browsers that support it; others change page as before. */
 @media (prefers-reduced-motion: no-preference) {
