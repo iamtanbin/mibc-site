@@ -2,7 +2,6 @@
   "_readme": "Edit this file, then run: node build-people.mjs (from the landing-concepts folder). Executives appear in the order listed. Sub executives appear in the order listed and carry one or more team tags from 'teams'; add an optional 'position' to show a title under their name, and 'email' / 'linkedin' for their contact buttons. Every name, title, bio and contact below is a placeholder until the club supplies the real details. Senior members are shown as names only: edit groups.senior.names (these names are placeholders). Photos: save a square or portrait JPG as a/people/<slug>.jpg (executives) or a/people/sub-01.jpg to sub-31.jpg (sub executives, numbered in list order) and rebuild; until then each card shows a colour tile.",
   "groups": {
     "senior": {
-      "blurb": "Members in their final years who guide projects, mentor newer members and carry the club's experience from one season to the next.",
       "names": [
         "Ayesha Chowdhury",
         "Tanvir Kabir",
@@ -76,8 +75,7 @@
       ]
     },
     "general": {
-      "photo": "a/photos/photo-f125372511-960.jpg",
-      "blurb": "The community that shows up, volunteers and makes every competition, workshop and talk happen."
+      "photo": "a/photos/photo-f125372511-960.jpg"
     }
   },
   "executives": [

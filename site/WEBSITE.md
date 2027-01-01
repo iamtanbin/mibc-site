@@ -50,6 +50,13 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2027-01-02: People page layout
+
+- Removed the hero text, the numbered jump buttons, the text beside each section heading and the General Members tags. The two group blurbs are gone from `people/people.json`.
+- Hero line-up has the President in the middle, General Secretary on the left, Treasurer on the right and two Vice Presidents on each side (`LINEUP` in `build-people.mjs`).
+- Executive cards: General Secretary, President and Treasurer on top, four Vice Presidents below, all the same size. Phones list the President first.
+- The Hall of Fame band is now a crimson hall with three lit doorways (`.hof-hall`), each linking to one of the three newest seasons.
+
 ### 2026-12-18: review fixes
 
 - Help bubble (components/support): on phones it is a round icon and stays hidden on a page's first screen, then fades in after a scroll. Desktop unchanged.

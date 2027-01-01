@@ -160,32 +160,35 @@ document.querySelectorAll('.names li').forEach(li => li.addEventListener('click'
   if (!matchMedia('(pointer: fine)').matches) return;
   document.querySelectorAll('.eb').forEach(c => c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); c.style.setProperty('--x', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%'); c.style.setProperty('--y', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%'); }));
 })();`;
+const hofId = s => `s-${s.season.replace(/[^0-9a-z]+/gi, '-')}`;
+// Hero line-up, left to right: the President in the middle, General Secretary on the left, Treasurer on the right, two Vice Presidents on each side.
+const LINEUP = ['vp-internal', 'vp-external', 'general-secretary', 'president', 'treasurer', 'vp-publications', 'vp-operations'];
+const place = p => (LINEUP.indexOf(p.slug) + 1) || LINEUP.length + 1;
+const lineup = [...ex].sort((a, b) => place(a) - place(b));
 writeFileSync('people.html', head('Our People | NSU MIBC', `Meet the people of NSU MIBC: the executive body, ${subs.length} sub executives, our senior members and our general members.`) + `
 <main id="main" class="people">
   <section class="hero stage" aria-labelledby="h1">
     <span class="beam" aria-hidden="true"></span>
     ${crumbs([['10-home.html', 'Home'], ['', 'Our people']])}
     <h1 id="h1">The people behind <span class="serif">every stage.</span></h1>
-    <p class="lede">Students from across North South University who plan, design and run everything MIBC does. Here is who they are, from the executive body to every general member.</p>
-    <div class="lineup" aria-label="The executive body">${ex.map((p, k) => `<a class="t-${p.color}" href="ebm-${p.slug}.html" style="--i:${k}" title="${esc(p.title)}" aria-label="${esc(p.title)}"><span>${esc(initials(p.name, p.title))}</span></a>`).join("")}<span class="floor" aria-hidden="true"></span></div>
-    <nav class="jump" aria-label="Panels on this page">${PANELS.map(([h, c, l], i) => `<a href="${h.includes('#') ? h.replace('people.html', '') : '#' + h.replace('.html', '')}" style="--d:${c}"><span>${rank(i)}</span>${l}</a>`).join('')}</nav>
+    <div class="lineup" aria-label="The executive body">${lineup.map((p, k) => `<a class="t-${p.color}" href="ebm-${p.slug}.html" style="--i:${k}" title="${esc(p.title)}" aria-label="${esc(p.title)}"><span>${esc(initials(p.name, p.title))}</span></a>`).join("")}<span class="floor" aria-hidden="true"></span></div>
   </section>
 
   <section class="sec" id="executives" aria-labelledby="ex-h">
-    <div class="sec-h"><h2 id="ex-h">The executive <span class="serif">body.</span></h2><p>Seven members lead the club together: the President, the General Secretary, the Treasurer and four Vice Presidents. Open a card for their full profile and contact.</p></div>
+    <div class="sec-h"><h2 id="ex-h">The executive <span class="serif">body.</span></h2></div>
     <div class="ebm">
       ${ex.map(exCard).join('\n      ')}
     </div>
   </section>
 
   <section class="sec" id="sub-executives" aria-labelledby="sub-h">
-    <div class="sec-h"><h2 id="sub-h">${subs.length} sub <span class="serif">executives.</span></h2><p>The people who run the work behind every event, all together here. The tags under each name show the teams they work in, and many work in more than one.</p></div>
+    <div class="sec-h"><h2 id="sub-h">${subs.length} sub <span class="serif">executives.</span></h2></div>
     <div class="pass-grid">${subs.map(subCard).join('')}</div>
     <p class="more-link"><a class="lnk" href="subeb.html">Search by name or filter by team<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></p>
   </section>
 
   <section class="sec t-rose" id="senior" aria-labelledby="sr-h">
-    <div class="sec-h"><h2 id="sr-h">Our senior <span class="serif">members.</span></h2><p>${esc(data.groups.senior.blurb)}</p></div>
+    <div class="sec-h"><h2 id="sr-h">Our senior <span class="serif">members.</span></h2></div>
     <div class="roll-box">
       <span class="roll-tab">Senior members<b>${seniors.length}</b></span>
       <ul class="names">${seniors.map((n, i) => `<li class="t-${CYCLE[i % CYCLE.length]}" style="--i:${i}"><span class="mono" aria-hidden="true">${esc(initials(n, ''))}</span><span class="nm">${esc(n)}</span></li>`).join('')}</ul>
@@ -196,21 +199,22 @@ writeFileSync('people.html', head('Our People | NSU MIBC', `Meet the people of N
   <section class="sec t-amber" id="general" aria-labelledby="gn-h">
     <div class="group flip">
       <div class="frame"><img src="${data.groups.general.photo}" alt="General members of MIBC together" loading="lazy"></div>
-      <div><h2 id="gn-h">Our general <span class="serif">members.</span></h2><p>${esc(data.groups.general.blurb)}</p><div class="tags"><span>Volunteers</span><span>Competitors</span><span>Community</span></div></div>
+      <div><h2 id="gn-h">Our general <span class="serif">members.</span></h2></div>
     </div>
   </section>
 
   <section class="sec" id="hall-of-fame" aria-labelledby="hf-h">
-    <a class="hof-band press" href="hall-of-fame.html">
-      <span class="hof-band-yrs" aria-hidden="true">${hof.map(s => `<span>${esc(s.season)}</span>`).join('')}</span>
-      <span class="hof-band-bd"><h2 id="hf-h">Hall of <span class="serif">Fame.</span></h2><span class="hof-band-p">Every executive body and sub executive team from past seasons, one season at a time.</span></span>
-      <span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span>
-    </a>
+    <div class="hof-hall t-crimson">
+      <div class="hof-hall-hd">
+        <h2 id="hf-h">Hall of <span class="serif">Fame.</span></h2>
+        <a class="hof-enter press" href="hall-of-fame.html">Enter the hall<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <nav class="hof-arcade" aria-label="Past seasons">${hof.slice(0, 3).map(s => `<a href="hall-of-fame.html#${hofId(s)}"><span class="sr-only">Season </span><span class="yr">${esc(s.season)}</span></a>`).join('')}</nav>
+    </div>
   </section>
 </main>` + foot(spotlight + PASS_MOTION + SHARE_JS));
 
 /* ---------- hall-of-fame.html ---------- */
-const hofId = s => `s-${s.season.replace(/[^0-9a-z]+/gi, '-')}`;
 const hofSlug = t => t.toLowerCase().replace(/vice president/, 'vp').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 // Photo: an explicit "photo" path, else a/people/hof/<season>/<slug>.jpg or .webp if it exists, else an empty frame waiting for one.
 const hofPic = (s, photo, slug, name) => {
