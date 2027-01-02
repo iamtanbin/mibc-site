@@ -50,10 +50,16 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2027-01-02: review fixes
+
+- Journal is back in the menu and footer of the four event pages (`build-events.mjs`).
+- Sub executive cards fit on tablets, and long email addresses no longer push the profile pages wider than a phone.
+- Newsletter labels and the outlined TBA figures are easier to read.
+
 ### 2027-01-02: seven executive colour pairs
 
-- Each executive has a two-colour pair of their own, used on the card, the profile page, the hero line-up and the share pictures: ruby and cream (President), petal and wine (General Secretary), saffron and brown (Treasurer), ember and blush (VP Internal), wine and coral (VP External), ivory and crimson (VP Publications), mauve and aubergine (VP Operations). They live at the top of `a/people.css` and are set by `color` in `people/people.json`.
-- Saffron, ember and mauve go beyond the club palette. Use them for executives only.
+- Each executive has a two-colour pair of their own, used on the card, the profile page, the hero line-up and the share pictures: ruby and cream (President), petal and wine (General Secretary), saffron and brown (Treasurer), ember and blush (VP Internal), wine and coral (VP External), teal and mint (VP Publications), mauve and aubergine (VP Operations). They live at the top of `a/people.css` and are set by `color` in `people/people.json`.
+- Saffron, ember, teal and mauve go beyond the club palette. Use them for executives only.
 - Light profile pages have a dark logo, and the Share button follows the page text colour.
 
 ### 2027-01-02: home page people section

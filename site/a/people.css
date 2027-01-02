@@ -13,7 +13,7 @@
 .t-saffron { --c: #eeb45c; --on: #2a1408; --face: #6b2a12; --ini: #eeb45c; --deep: #94431c; --tag: #eeb45c; --panel: var(--face); }
 .t-ember { --c: #e8693a; --on: #1d0a05; --face: #fbe3dc; --ini: #8a2f12; --deep: #f3b193; --tag: #f08a5e; --panel: var(--face); }
 .t-wine { --c: #4f1629; --on: #f4efe4; --face: #ef6a72; --ini: #3a0d1c; --deep: #f69a98; --tag: #ea8f9c; --panel: var(--face); }
-.t-ivory { --c: #f4efe4; --on: #1d0f13; --face: #a52c35; --ini: #f4efe4; --deep: #7c1f28; --tag: #f4efe4; --panel: var(--face); }
+.t-teal { --c: #1f6b68; --on: #f4efe4; --face: #cfe6dc; --ini: #134845; --deep: #93c6b8; --tag: #7cc4b8; --panel: var(--face); }
 .t-mauve { --c: #b98fb5; --on: #1f0c1f; --face: #3a1838; --ini: #dcb9d8; --deep: #643560; --tag: #cfa6cb; --panel: var(--face); }
 
 .sec { padding: clamp(5rem, 12vh, 8rem) var(--gutter); }
@@ -61,6 +61,7 @@
 .tools .search .ico { width: 18px; height: 18px; color: var(--mute); }
 .tools .search input { width: 14rem; min-width: 0; background: none; border: 0; color: var(--cream); font: inherit; }
 .tools .search input:focus { outline: none; }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 1rem; border-radius: 999px; font-size: .86rem; font-weight: 500; color: #e2d6d3; background: rgb(244 239 228 / .06); transition-property: background-color, color; transition-duration: .2s; }
 .chip:hover { background: rgb(244 239 228 / .12); color: var(--cream); }
 .chip i { width: 10px; height: 10px; border-radius: 50%; background: var(--tag); }
@@ -79,7 +80,7 @@
 .profile { padding: 6.4rem var(--gutter) clamp(4rem, 9vh, 6rem); background: var(--c); color: var(--on); }
 .profile .crumbs, .profile .crumbs a, .profile .crumbs span { color: var(--on); }
 .profile .crumbs a { text-decoration-color: color-mix(in oklab, var(--on) 40%, transparent); }
-.pf { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(2rem, 5vw, 4.4rem); align-items: center; margin-top: 1.6rem; }
+.pf { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(2rem, 5vw, 4.4rem); align-items: center; margin-top: 1.6rem; }
 .pf .face { aspect-ratio: 4 / 5; border-radius: 30px; background: var(--face); box-shadow: 0 40px 80px -30px rgb(0 0 0 / .5); }
 .pf .face .ini { font-size: clamp(7rem, 15vw, 13rem); }
 .pf h1 { font-size: clamp(2.8rem, 5.6vw, 5.4rem); font-weight: 500; line-height: .94; }
@@ -88,6 +89,7 @@
 .reach { margin-top: 2rem; display: grid; gap: .5rem; max-width: 30rem; }
 .reach a, .reach div { display: flex; align-items: center; gap: .9rem; min-height: 56px; padding: .65rem 1.1rem; border-radius: 16px; background: color-mix(in oklab, var(--on) 7%, transparent); font-weight: 500; transition-property: background-color; transition-duration: .2s; }
 .reach a:hover { background: color-mix(in oklab, var(--on) 16%, transparent); }
+.reach span { min-width: 0; overflow-wrap: anywhere; }
 .reach .ico { width: 20px; height: 20px; flex: none; }
 .reach small { display: block; font-size: .76rem; font-weight: 600; letter-spacing: .04em; }
 .reach .arr { margin-left: auto; }
@@ -178,12 +180,13 @@
 .roll-box:not(.all) .names li:nth-child(n+13) { display: none; }
 
 @media (max-width: 1100px) {
-  .sec-h, .group, .group.flip, .pf { grid-template-columns: 1fr; }
+  .sec-h, .group, .group.flip, .pf { grid-template-columns: minmax(0, 1fr); }
   .sec-h p { justify-self: start; }
   .group.flip .frame { order: 0; }
   .ebm { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .tools { top: 72px; }
-  .pass-grid { grid-template-columns: repeat(3, 1fr); }
+  .pass-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pass .bars { display: none; }
   .others .row { grid-template-columns: repeat(3, 1fr); }
   .profile { padding-top: 5.6rem; }
   .pf .face { max-width: 420px; }
@@ -210,7 +213,7 @@
   .tools { padding-block: .7rem; }
   .tools .search { width: 100%; margin: 0 0 .2rem; }
   .tools .search input { width: 100%; }
-  .chips { display: flex; gap: .4rem; overflow-x: auto; width: 100%; padding-bottom: .2rem; scrollbar-width: none; }
+  .chips { flex-wrap: nowrap; gap: .4rem; overflow-x: auto; width: 100%; padding-bottom: .2rem; scrollbar-width: none; }
   .others .row { grid-template-columns: 1fr 1fr; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -275,8 +278,8 @@
 .share-me { margin-top: 1.2rem; }
 /* On the light profile pages the white logo turns dark and the menu bar gets a more solid ground. Smaller screens keep their dark top bar. */
 @media (min-width: 1101px) {
-  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-ivory, .t-mauve)) .top .logo { filter: brightness(0); }
-  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-ivory, .t-mauve)) .top nav { background: rgb(23 13 18 / .88); }
+  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-mauve)) .top .logo { filter: brightness(0); }
+  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-mauve)) .top nav { background: rgb(23 13 18 / .88); }
 }
 .profile .btn.ghost { background: color-mix(in oklab, var(--on) 10%, transparent); color: var(--on); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--on) 30%, transparent); }
 .profile .btn.ghost:hover { background: color-mix(in oklab, var(--on) 18%, transparent); }

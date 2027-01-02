@@ -37,7 +37,7 @@ body { --ac: #c8404a; --sf: #f0a3a3; }
 .totals div { padding: clamp(1.6rem, 4vh, 2.4rem) 1.4rem; }
 .totals div + div { border-left: 1px solid var(--rule); }
 .totals b { display: block; font: 500 clamp(2.4rem, 4.6vw, 4.2rem)/1 var(--grot); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.totals b .tba { color: transparent; -webkit-text-stroke: 1px rgb(244 239 228 / .4); letter-spacing: 0; }
+.totals b .tba { color: transparent; -webkit-text-stroke: 1px rgb(244 239 228 / .62); letter-spacing: 0; }
 .totals small { display: block; margin-top: .7rem; font-size: .84rem; color: var(--mute); }
 .totals-note { margin: .9rem var(--gutter) 0; font-size: .8rem; color: var(--mute); }
 

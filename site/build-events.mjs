@@ -14,7 +14,7 @@ const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="
   <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
 </defs></svg>`;
-const NAV = [['10-home.html', 'Home'], ['about.html', 'About'], ['events.html', 'Events'], ['people.html', 'People'], ['faculty-advisor.html', 'Faculty Advisor'], ['partners.html', 'Partners'], ['contact.html', 'Contact']];
+const NAV = [['10-home.html', 'Home'], ['about.html', 'About'], ['events.html', 'Events'], ['people.html', 'People'], ['journal.html', 'Journal'], ['faculty-advisor.html', 'Faculty Advisor'], ['partners.html', 'Partners'], ['contact.html', 'Contact']];
 const PEOPLE_MENU = "<div class=\"dd-menu\"><a href=\"people.html#executives\" style=\"--d:#ef6a72\"><i aria-hidden=\"true\"></i><span>Executive Body<small>The seven who lead</small></span></a><a href=\"people.html#sub-executives\" style=\"--d:#ef9d9d\"><i aria-hidden=\"true\"></i><span>Sub Executives<small>All 31, on one page</small></span></a><a href=\"people.html#senior\" style=\"--d:#e8bdb8\"><i aria-hidden=\"true\"></i><span>Senior Members<small>The honour roll</small></span></a><a href=\"people.html#general\" style=\"--d:#f4efe4\"><i aria-hidden=\"true\"></i><span>General Members<small>The whole community</small></span></a><a href=\"hall-of-fame.html\" style=\"--d:#fbe3dc\"><i aria-hidden=\"true\"></i><span>Hall of Fame<small>Past EBs and sub EBs</small></span></a></div>", PEOPLE_SUB = "<div class=\"sheet-sub\"><a href=\"people.html#executives\" style=\"--d:#ef6a72\"><i aria-hidden=\"true\"></i>Executive Body</a><a href=\"people.html#sub-executives\" style=\"--d:#ef9d9d\"><i aria-hidden=\"true\"></i>Sub Executives</a><a href=\"people.html#senior\" style=\"--d:#e8bdb8\"><i aria-hidden=\"true\"></i>Senior Members</a><a href=\"people.html#general\" style=\"--d:#f4efe4\"><i aria-hidden=\"true\"></i>General Members</a><a href=\"hall-of-fame.html\" style=\"--d:#fbe3dc\"><i aria-hidden=\"true\"></i>Hall of Fame</a></div>";
 const navLinks = sheet => NAV.map(([h, t]) => { const a = `<a href="${h}"${t === 'Events' ? ' aria-current="page"' : ''}>${sheet && t === 'About' ? 'About us' : t}</a>`; return t !== 'People' ? a : sheet ? a + PEOPLE_SUB : `<div class="dd">${a}${PEOPLE_MENU}</div>`; }).join('');
 
@@ -169,7 +169,7 @@ ${ICONS}
     </div>
     <div class="fmeta">
       <div><h3>Club</h3><p>Marketing &amp; International Business Club, North South University, Bashundhara, Dhaka</p></div>
-      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
+      <div><h3>Explore</h3><a href="10-home.html">Home</a><a href="about.html">About</a><a href="events.html">Events</a><a href="people.html">People</a><a href="journal.html">Journal</a><a href="faculty-advisor.html">Faculty Advisor</a></div>
       <div><h3>Contact</h3><a href="mailto:info@nsumibc.online">info@nsumibc.online</a><a href="#">Back to top</a></div>
       <div id="newsletter"><h3>Newsletter</h3><label class="flab" for="nm">Your email</label><form id="nf" novalidate><input id="nm" type="email" placeholder="you@northsouth.edu" autocomplete="email"><button class="btn press" type="submit">Join</button></form><p class="msg" id="nmsg" role="status"></p></div>
     </div>

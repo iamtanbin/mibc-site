@@ -66,7 +66,7 @@ em { font-family: var(--serif); font-weight: 400; letter-spacing: -.01em; }
 footer a[href="#"], footer a[href="#top"] { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* Visible label above the newsletter email field */
-.flab { display: block; margin: .9rem 0 .4rem; font-size: .85rem; font-weight: 500; color: rgb(244 239 228 / .8); }
+.flab { display: block; margin: .9rem 0 .4rem; font-size: .85rem; font-weight: 500; color: rgb(244 239 228 / .92); }
 
 /* Inner page scroll motion (a/motion.js). Uses translate, not transform, so it never fights a card's own hover lift.
    The !important rules hold only for the short entrance; motion.js removes .mup when it ends. */
