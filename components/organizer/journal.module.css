@@ -15,7 +15,7 @@ main:has(> .write.write) { max-width: 1060px; }
 .about:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .about small { color: var(--muted); font-size: .88rem; }
 .about small.top { color: #ffd98a; font-weight: 700; }
-.about img, .blank { flex: none; width: 104px; height: 72px; border-radius: 10px; object-fit: cover; background: var(--surface-2); }
+.about img, .blank { flex: none; width: 104px; height: 59px; border-radius: 10px; object-fit: cover; background: var(--surface-2); }
 .blank { display: grid; place-items: center; color: var(--muted); font-size: .8rem; }
 .tools { display: flex; gap: 8px; }
 .tools button { min-height: 44px; padding: 0 14px; font-size: .92rem; }
@@ -34,7 +34,7 @@ main:has(> .write.write) { max-width: 1060px; }
 .main label > textarea.summary { min-height: 96px; }
 .story, .cover { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; }
 .story > span, .cover > span { color: var(--muted); font-size: .85rem; font-weight: 600; }
-.cover img, .noCover { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; }
+.cover > img, .noCover { width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; object-fit: cover; }
 .noCover { display: grid; place-items: center; border: 1px dashed var(--line); color: var(--muted); font-size: .9rem; }
 
 .preview { box-sizing: border-box; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
@@ -53,3 +53,21 @@ main:has(> .write.write) { max-width: 1060px; }
   .about { flex-basis: 100%; }
   .previewBar span { display: none; }
 }
+
+/* Placing the cover photo in its 16:9 frame. */
+.cover small { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.coverTools { display: flex; gap: 8px; }
+.coverTools button { flex: 1 1 auto; padding: 0 10px; }
+.cropper { box-sizing: border-box; width: min(760px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto; padding: 20px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); overflow-y: auto; }
+.cropper[open] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.cropper::backdrop { background: rgba(10, 2, 5, .75); }
+.cropper h2 { margin: 0; font-size: 1.25rem; }
+.frame { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 12px; background: #2a0c16; box-shadow: 0 0 0 1px var(--line); cursor: grab; touch-action: none; }
+.frame:active { cursor: grabbing; }
+.frame img { position: absolute; max-width: none; height: auto; transform: translate(-50%, -50%); user-select: none; pointer-events: none; }
+.zoom { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.zoom label { flex: 1 1 220px; }
+.zoom label > input { appearance: auto; min-height: 44px; padding: 0; accent-color: var(--accent); background: none; border: 0; }
+.warn { margin: 0; color: #ffd98a; font-size: .92rem; }
+.cropActions { display: flex; justify-content: flex-end; gap: 10px; }
+@media (max-width: 619px) { .cropActions button, .zoom button { flex: 1 1 auto; } }

@@ -50,6 +50,11 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2027-01-02: Journal layout and photo standard
+
+- The Journal front page keeps its shape with any number of stories, every story appears once, and ads keep their own size.
+- One photo shape everywhere: 16:9. The Write screen has a framing step and saves every cover at 1600 x 900.
+
 ### 2027-01-02: Journal stories from the organizer portal
 
 - Super admins write, arrange and publish stories on `/organizer/journal/`. Each story has its own address, `/journal/<slug>`, and its own title, summary and picture when shared.
@@ -132,6 +137,10 @@ Still to do: 10-home.html and events.html keep their own copy of the footer styl
 - Write on `/organizer/journal/` (super admins only). A newly published story goes to the top; the arrows change the order readers see. Saving a published story updates it straight away.
 - `worker/journal.mjs` cleans the text, stores stories in the `journal_stories` table and places them in the page as `JOURNAL_LIVE` before it is sent. `a/journal.js` turns them into what `journal.html` and `article.html` draw.
 - The address is made from the headline at the first publish and never changes after that. Unpublish a story before deleting it.
+- Front page order: the top story, two beside it, the 970 x 250 ad, then the list with the newsletter box on the right. With one story the photo sits beside the headline. With three or fewer there is no list, so the newsletter box becomes a full width band.
+- Ads: the 300 x 250 rail ad shows once the list has three stories. Beside a story the ad is 300 x 600, or 300 x 250 when the story is short. Phones get 320 x 100 inside the story.
+- The opinion band shows once there are enough stories to keep three others in the list.
+- Cover photos are 16:9 (1600 x 900), framed in `components/organizer/cover-photo.tsx`. Keep every Journal photo box at 16:9.
 - While nothing is published, the pages show the sample stories. They also show in previews that run without the Worker.
 
 ## Newsletter

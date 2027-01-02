@@ -3,7 +3,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/components/ticketing/api';
 import desk from '@/components/ticketing/ticketing.module.css';
-import { RichEditor, upload } from './rich-editor';
+import { CoverPhoto } from './cover-photo';
+import { RichEditor } from './rich-editor';
 import styles from './journal.module.css';
 
 // The Journal: write a story, put the stories in order, publish.
@@ -148,7 +149,6 @@ function Write({ id: opened, unsaved }: { id: number | null; unsaved: { current:
   const [error, setError] = useState('');
   const [done, setDone] = useState('');
   const [preview, setPreview] = useState(false);
-  const picker = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!opened) return;
@@ -193,7 +193,6 @@ function Write({ id: opened, unsaved }: { id: number | null; unsaved: { current:
     (window as unknown as { MIBC_PREVIEW?: unknown }).MIBC_PREVIEW = article;
     setPreview(true);
   });
-  const addCover = (file?: File) => file && run('cover', async () => { change({ cover: new URL(await upload(file)).pathname }); });
 
   if (!form) return error ? <><p className={desk.errorText} role="alert">{error}</p><a className={desk.linkButton} href="#">All stories</a></> : <p className={desk.hint}>Loading…</p>;
   const left = (max: number, text: string) => `${max - text.length} ${max - text.length === 1 ? 'letter' : 'letters'} left`;
@@ -218,20 +217,15 @@ function Write({ id: opened, unsaved }: { id: number | null; unsaved: { current:
       <div className={styles.columns}>
         <div className={styles.main}>
           <label><span>Headline</span><textarea aria-label="Headline" aria-describedby="title-left" className={styles.headline} rows={2} maxLength={MAX_TITLE} value={form.title} onChange={event => change({ title: event.target.value.replace(/\n/g, ' ') })} /><small id="title-left">{left(MAX_TITLE, form.title)}</small></label>
-          <label><span>Summary</span><textarea aria-label="Summary" aria-describedby="dek-left" className={styles.summary} rows={3} maxLength={MAX_DEK} value={form.dek} onChange={event => change({ dek: event.target.value.replace(/\n/g, ' ') })} /><small id="dek-left">Shown under the headline and when the link is shared. {left(MAX_DEK, form.dek)}</small></label>
+          <label><span>Summary</span><textarea aria-label="Summary" aria-describedby="dek-left" className={styles.summary} rows={3} maxLength={MAX_DEK} value={form.dek} onChange={event => change({ dek: event.target.value.replace(/\n/g, ' ') })} /><small id="dek-left">One or two sentences. Shown under the headline and when the link is shared. {left(MAX_DEK, form.dek)}</small></label>
           <div className={styles.story}>
             <span>Story</span>
             <RichEditor docKey={opened ?? 'new'} initial={form.body} spacing="spaced" label="Story" story onChange={write} />
-            <small>You can write here or paste from Google Docs.</small>
+            <small>You can write here or paste from Google Docs. Open with two or three full sentences, and use Heading for each new part.</small>
           </div>
         </div>
         <section className={`${desk.card} ${styles.side}`} aria-label="Photo and details">
-          <div className={styles.cover}>
-            <span>Cover photo</span>
-            {form.cover ? <img src={form.cover} alt={form.coverAlt} /> : <div className={styles.noCover}>No photo yet</div>}
-            <button type="button" className={desk.secondary} disabled={Boolean(busy)} onClick={() => picker.current?.click()}>{busy === 'cover' ? 'Adding the photo…' : form.cover ? 'Change photo' : 'Add photo'}</button>
-            <input ref={picker} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={event => { void addCover(event.target.files?.[0]); event.target.value = ''; }} />
-          </div>
+          <CoverPhoto src={form.cover} alt={form.coverAlt} disabled={Boolean(busy)} onChange={cover => change({ cover })} />
           <label><span>Describe the photo</span><input maxLength={200} value={form.coverAlt} placeholder="A speaker on stage" onChange={event => change({ coverAlt: event.target.value })} /></label>
           <label><span>Photo credit</span><input maxLength={120} value={form.credit} placeholder="Who took it" onChange={event => change({ credit: event.target.value })} /></label>
           <label><span>Section</span><select value={form.section} onChange={event => change({ section: event.target.value })}>{SECTIONS.map(name => <option key={name}>{name}</option>)}</select></label>

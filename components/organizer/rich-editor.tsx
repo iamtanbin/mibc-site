@@ -68,8 +68,9 @@ async function shrink(file: Blob): Promise<Blob> {
   return new Promise((resolve, reject) => { canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The picture could not be read'))), 'image/jpeg', 0.86); });
 }
 
-export async function upload(file: Blob): Promise<string> {
-  const small = await shrink(file);
+/** `ready` pictures are already the right size. */
+export async function upload(file: Blob, ready = false): Promise<string> {
+  const small = ready ? file : await shrink(file);
   const response = await fetch('/api/tm/emails/image', { method: 'POST', credentials: 'same-origin', headers: { ...eventHeaders(), 'content-type': small.type }, body: small });
   const data = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(data.error || 'The picture could not be added');
