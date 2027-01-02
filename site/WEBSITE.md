@@ -50,6 +50,12 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
 
+### 2027-01-02: seven executive colour pairs
+
+- Each executive has a two-colour pair of their own, used on the card, the profile page, the hero line-up and the share pictures: ruby and cream (President), petal and wine (General Secretary), saffron and brown (Treasurer), ember and blush (VP Internal), wine and coral (VP External), ivory and crimson (VP Publications), mauve and aubergine (VP Operations). They live at the top of `a/people.css` and are set by `color` in `people/people.json`.
+- Saffron, ember and mauve go beyond the club palette. Use them for executives only.
+- Light profile pages have a dark logo, and the Share button follows the page text colour.
+
 ### 2027-01-02: home page people section
 
 - `#people` is now a group photo carrying the heading, beside four solid colour blocks that link to the parts of the People page. The pillars, dots and name roll are gone.

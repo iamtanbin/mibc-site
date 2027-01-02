@@ -83,7 +83,7 @@
       "slug": "president",
       "name": "Name Surname",
       "title": "President",
-      "color": "crimson",
+      "color": "ruby",
       "bio": [
         "Leads the club, sets the yearly plan and represents MIBC with North South University, partners and industry.",
         "Chairs the executive body and makes sure every flagship event has the team and support it needs."
@@ -100,7 +100,7 @@
       "slug": "general-secretary",
       "name": "Name Surname",
       "title": "General Secretary",
-      "color": "rose",
+      "color": "petal",
       "bio": [
         "Keeps the club's records, minutes and official communication in order.",
         "First point of contact for members and the university administration."
@@ -117,7 +117,7 @@
       "slug": "treasurer",
       "name": "Name Surname",
       "title": "Treasurer",
-      "color": "amber",
+      "color": "saffron",
       "bio": [
         "Manages the club's budget, sponsorship funds and event spending.",
         "Prepares financial reports for the executive body and the university."
@@ -134,7 +134,7 @@
       "slug": "vp-internal",
       "name": "Name Surname",
       "title": "Vice President, Internal",
-      "color": "coral",
+      "color": "ember",
       "bio": [
         "Looks after the club from the inside: members, sub executives and how the teams work together.",
         "Makes sure every member knows where they fit and has something to work on."
@@ -151,7 +151,7 @@
       "slug": "vp-external",
       "name": "Name Surname",
       "title": "Vice President, External",
-      "color": "plum",
+      "color": "wine",
       "bio": [
         "Builds the club's relationships outside campus: sponsors, partner clubs, companies and guests.",
         "The person partners talk to when they want to work with MIBC."
@@ -168,7 +168,7 @@
       "slug": "vp-publications",
       "name": "Name Surname",
       "title": "Vice President, Publications",
-      "color": "cream",
+      "color": "ivory",
       "bio": [
         "Owns everything the club puts out: posts, articles, design and the stories behind each event.",
         "Keeps the MIBC voice and look consistent across every channel."
@@ -185,7 +185,7 @@
       "slug": "vp-operations",
       "name": "Name Surname",
       "title": "Vice President, Operations",
-      "color": "blush",
+      "color": "mauve",
       "bio": [
         "Oversees the delivery of every event, from planning timelines to the day itself.",
         "Works closely with the teams on the ground so each flagship runs on schedule."

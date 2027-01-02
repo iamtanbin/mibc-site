@@ -7,6 +7,14 @@
 .t-cream { --c: #f4efe4; --on: #1d0f13; --deep: #d8cdb8;  --face: #e9e1d2;  --tag: #f4efe4; }
 .t-blush { --c: #e8bdb8; --on: #1d0f13; --deep: #c9928d;  --face: #f1d3cf;  --tag: #e8bdb8; }
 .t-sand { --c: #ef9d9d; --on: #1d0f13; --deep: #c97f84;  --face: #f6c4c4;  --tag: #ef9d9d; }
+/* The seven executives: one two-colour pair each, used only here. --c card and page ground, --on text, --face the contrasting panel, --ini letters on it, --deep the shape behind them, --tag the same colour on dark. */
+.t-ruby { --c: #9e2630; --on: #f4efe4; --face: #f4efe4; --ini: #9e2630; --deep: #f0b4ae; --tag: #ef6a72; --panel: var(--face); }
+.t-petal { --c: #f0a3a3; --on: #260b14; --face: #5a1a2e; --ini: #f0a3a3; --deep: #84304a; --tag: #f0a3a3; --panel: var(--face); }
+.t-saffron { --c: #eeb45c; --on: #2a1408; --face: #6b2a12; --ini: #eeb45c; --deep: #94431c; --tag: #eeb45c; --panel: var(--face); }
+.t-ember { --c: #e8693a; --on: #1d0a05; --face: #fbe3dc; --ini: #8a2f12; --deep: #f3b193; --tag: #f08a5e; --panel: var(--face); }
+.t-wine { --c: #4f1629; --on: #f4efe4; --face: #ef6a72; --ini: #3a0d1c; --deep: #f69a98; --tag: #ea8f9c; --panel: var(--face); }
+.t-ivory { --c: #f4efe4; --on: #1d0f13; --face: #a52c35; --ini: #f4efe4; --deep: #7c1f28; --tag: #f4efe4; --panel: var(--face); }
+.t-mauve { --c: #b98fb5; --on: #1f0c1f; --face: #3a1838; --ini: #dcb9d8; --deep: #643560; --tag: #cfa6cb; --panel: var(--face); }
 
 .sec { padding: clamp(5rem, 12vh, 8rem) var(--gutter); }
 .sec-h { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6rem 4rem; align-items: end; margin-bottom: clamp(2.2rem, 5vh, 3.4rem); }
@@ -16,9 +24,9 @@
 /* The face: a real photo when one exists, otherwise a playful initials tile in the person's colour. */
 .face { position: relative; overflow: hidden; background: var(--c); color: var(--on); isolation: isolate; }
 .face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.face .ini { position: absolute; inset: 0; display: grid; place-items: center; font: 600 clamp(3rem, 7vw, 6.4rem)/1 var(--grot); letter-spacing: -.05em; }
+.face .ini { position: absolute; inset: 0; display: grid; place-items: center; color: var(--ini, var(--on)); font: 600 clamp(3rem, 7vw, 6.4rem)/1 var(--grot); letter-spacing: -.05em; }
 .face .blob { position: absolute; z-index: -1; width: 70%; aspect-ratio: 1; border-radius: 50%; background: var(--deep); right: -18%; bottom: -22%; transition-property: translate, scale; transition-duration: .7s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
-.face .blob.b2 { width: 34%; right: auto; bottom: auto; left: 8%; top: 10%; background: color-mix(in oklab, var(--on) 14%, transparent); border-radius: 40% 60% 55% 45%; }
+.face .blob.b2 { width: 34%; right: auto; bottom: auto; left: 8%; top: 10%; background: color-mix(in oklab, var(--ini, var(--on)) 14%, transparent); border-radius: 40% 60% 55% 45%; }
 
 /* Hero */
 .hero { padding: 7rem var(--gutter) 3.6rem; }
@@ -223,7 +231,7 @@
 .lineup { position: absolute; right: var(--gutter); bottom: clamp(2.4rem, 6vh, 3.6rem); display: flex; align-items: flex-end; gap: var(--lg); height: clamp(160px, 16vw, 236px); }
 .people .hero.stage:has(.lineup) .beam { right: calc(var(--gutter) + 3.5 * var(--lw) + 3 * var(--lg)); width: min(44vw, 620px); height: calc(100% - clamp(2.4rem, 6vh, 3.6rem)); }
 .lineup a { position: relative; display: grid; place-items: start center; width: var(--lw); height: 100%; padding-top: clamp(.8rem, 1.2vw, 1.1rem); border-radius: 999px 999px 18px 18px; background: var(--c); color: var(--on); font: 600 clamp(.72rem, 1vw, .98rem)/1 var(--grot); letter-spacing: -.02em; transform-origin: 50% 100%; animation: bow 1s calc(.25s + var(--i) * 90ms) cubic-bezier(.2, 0, 0, 1) both, bob 4.8s calc(1.4s + var(--i) * .3s) ease-in-out infinite; transition-property: translate; transition-duration: .4s; transition-timing-function: cubic-bezier(.2, 0, 0, 1); }
-.lineup a::after { content: ""; position: absolute; inset: auto 18% 12% 18%; aspect-ratio: 1; border-radius: 50%; background: var(--deep); opacity: .55; }
+.lineup a::after { content: ""; position: absolute; inset: auto 18% 12% 18%; aspect-ratio: 1; border-radius: 50%; background: var(--face); }
 .lineup a:hover { scale: 1.07; animation-play-state: paused; }
 .lineup a { transition-property: scale; }
 @keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -7px; } }
@@ -265,6 +273,13 @@
 .share-fab:hover { background: var(--cream); color: var(--ink); }
 .share-fab .ico, .share-me .ico { width: 18px; height: 18px; }
 .share-me { margin-top: 1.2rem; }
+/* On the light profile pages the white logo turns dark and the menu bar gets a more solid ground. Smaller screens keep their dark top bar. */
+@media (min-width: 1101px) {
+  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-ivory, .t-mauve)) .top .logo { filter: brightness(0); }
+  body:has(.profile:is(.t-petal, .t-saffron, .t-ember, .t-ivory, .t-mauve)) .top nav { background: rgb(23 13 18 / .88); }
+}
+.profile .btn.ghost { background: color-mix(in oklab, var(--on) 10%, transparent); color: var(--on); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--on) 30%, transparent); }
+.profile .btn.ghost:hover { background: color-mix(in oklab, var(--on) 18%, transparent); }
 .pass.hl, .eb-w.hl > .eb { box-shadow: 0 0 0 3px var(--tag), 0 0 70px -6px color-mix(in oklab, var(--tag) 70%, transparent); }
 .toast { position: fixed; z-index: 95; left: 50%; bottom: calc(max(1rem, env(safe-area-inset-bottom)) + 4.2rem); display: flex; align-items: center; gap: 1rem; width: max-content; max-width: min(32rem, calc(100vw - 2rem)); padding: .9rem 1rem .9rem 1.2rem; border-radius: 18px; background: rgb(32 18 26 / .96); backdrop-filter: blur(14px); box-shadow: 0 0 0 1px rgb(244 239 228 / .14), 0 24px 50px -18px rgb(0 0 0 / .85); color: var(--cream); font-size: .95rem; line-height: 1.45; opacity: 0; visibility: hidden; translate: -50% 12px; transition-property: opacity, translate, visibility; transition-duration: .3s; transition-timing-function: cubic-bezier(.2, .8, .2, 1); }
 .toast.on { opacity: 1; visibility: visible; translate: -50% 0; }

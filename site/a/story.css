@@ -29,7 +29,7 @@ body.one.show-og .og { display: grid; }
 .tt { display: flex; justify-content: space-between; align-items: center; padding: 84px 54px 30px; }
 .tt .lbl, .tt .lbl em { font-size: 28px; }
 .tt .no { font-size: 30px; }
-.story .photo { position: relative; height: 720px; margin: 0 30px; border-radius: 38px; overflow: hidden; background: var(--c); }
+.story .photo { position: relative; height: 720px; margin: 0 30px; border-radius: 38px; overflow: hidden; background: var(--panel, var(--c)); }
 .photo img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
 .story .photo::after { content: ""; position: absolute; inset: auto 0 0; height: 40%; background: linear-gradient(to top, rgb(23 13 18 / .75), transparent); }
 .photo .ini { font-size: 300px; }
@@ -52,7 +52,7 @@ body.one.show-og .og { display: grid; }
 
 /* The link preview: photo left, name right */
 .og { width: 1200px; height: 630px; grid-template-columns: 470px 1fr; gap: 56px; padding: 40px 64px 40px 40px; }
-.og .photo { position: relative; height: 550px; border-radius: 34px; overflow: hidden; background: var(--c); }
+.og .photo { position: relative; height: 550px; border-radius: 34px; overflow: hidden; background: var(--panel, var(--c)); }
 .og .photo .ini { font-size: 200px; }
 .og-bd { display: flex; flex-direction: column; padding-top: 14px; }
 .og .brand img { width: 104px; }
