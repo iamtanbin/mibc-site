@@ -3,6 +3,9 @@
    Phones open the share sheet with the picture, ready for an Instagram or Facebook story; the copied link goes in a Link sticker.
    Computers, and places where the share menu is blocked, show the picture in a preview to save, with the link to copy. Arriving at people.html#<slug> scrolls to that card and makes it glow. */
 (() => {
+  // Inline on the site pages; loaded as people/share.js on the personal pages in p/, where pictures and links sit one folder up.
+  const src = document.currentScript && document.currentScript.src;
+  const root = new URL(src ? '..' : '.', src || location.href);
   const toast = document.createElement('div');
   toast.className = 'toast';
   toast.setAttribute('role', 'status');
@@ -17,7 +20,7 @@
   };
   const cache = new Map();
   const picture = slug => {
-    if (!cache.has(slug)) cache.set(slug, fetch('share/' + slug + '.jpg').then(r => { if (!r.ok) throw new Error('missing'); return r.blob(); }).then(b => new File([b], 'nsu-mibc-' + slug + '.jpg', { type: 'image/jpeg' })));
+    if (!cache.has(slug)) cache.set(slug, fetch(new URL('share/' + slug + '.jpg', root)).then(r => { if (!r.ok) throw new Error('missing'); return r.blob(); }).then(b => new File([b], 'nsu-mibc-' + slug + '.jpg', { type: 'image/jpeg' })));
     return cache.get(slug);
   };
   const STICKER = 'In your story, add a Link sticker and paste it.';
@@ -37,7 +40,7 @@
       dlg.querySelector('.sd-copy').addEventListener('click', () => { const b = dlg.querySelector('.sd-copy'); navigator.clipboard.writeText(dlg.dataset.link).then(() => { b.textContent = 'Copied'; }, () => { b.textContent = 'Select and copy'; }); });
       document.body.append(dlg);
     }
-    const src = 'share/' + slug + '.jpg';
+    const src = new URL('share/' + slug + '.jpg', root).href;
     dlg.dataset.link = link;
     dlg.querySelector('img').src = src;
     dlg.querySelector('img').alt = 'Story picture for this card';
@@ -53,7 +56,7 @@
     if (!b) return;
     e.preventDefault();
     const slug = b.dataset.share;
-    const link = new URL('p/' + slug + '.html', location.href).href;
+    const link = new URL('p/' + slug + '.html', root).href;
     const copied = navigator.clipboard ? navigator.clipboard.writeText(link).then(() => true, () => false) : Promise.resolve(false);
     // No share menu here (most computers, framed previews): show the preview straight away instead of waiting for the picture.
     if (!navigator.canShare || !navigator.share) { preview(slug, link, await copied); return; }

@@ -41,9 +41,6 @@ body.one.show-og .og { display: grid; }
 .story h2.l { font-size: 100px; }
 .story h2.xl { font-size: 80px; line-height: .98; }
 .line2 { display: -webkit-box; margin-top: 22px; max-width: 32ch; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; font-size: 31px; line-height: 1.35; color: #d9ccc9; }
-.story .roles { gap: 14px; margin-top: 30px; }
-.story .role-tag { gap: 14px; padding: 14px 24px 14px 20px; border-radius: 16px; font-size: 30px; }
-.story .role-tag i { width: 16px; height: 16px; }
 .foot { position: absolute; left: 54px; right: 54px; bottom: 44px; display: flex; justify-content: space-between; align-items: center; padding-top: 32px; border-top: 3px dashed rgb(244 239 228 / .14); }
 .pill { display: inline-flex; align-items: center; gap: 16px; font: 600 32px/1 var(--grot); }
 .pill i { width: 16px; height: 16px; border-radius: 50%; background: var(--tag); }
@@ -63,3 +60,28 @@ body.one.show-og .og { display: grid; }
 .og h2.xl { font-size: 62px; }
 .og-role { margin-top: 18px; font-size: 30px; color: #d9ccc9; }
 .og .pill { margin-top: auto; padding-top: 28px; border-top: 3px dashed rgb(244 239 228 / .14); font-size: 26px; color: #e2d6d3; }
+
+/* Sub executives: the photo fills the story, with the name on a soft fade (.soft in people.css). The text stays clear of the strips Instagram covers.
+   --fs is the name size, worked out from the length of the name in build-share-pages.mjs. */
+.full .ph { position: absolute; z-index: -1; overflow: hidden; }
+.full .logo { width: auto; }
+.full .big { font-weight: 600; font-size: var(--fs); line-height: .98; letter-spacing: -.045em; text-wrap: balance; }
+.full .r { font-weight: 600; letter-spacing: -.02em; }
+.story.full { background: var(--c); }
+.story.full .ph { inset: 0; color: color-mix(in oklab, var(--on) 26%, var(--c)); }
+.story.full .ph svg { height: 72%; bottom: 28%; }
+.story.full .ph::after { content: ""; position: absolute; inset: 0 0 auto; height: 620px; background: linear-gradient(rgb(36 12 21 / .62), rgb(36 12 21 / .3) 50%, transparent); }
+.story.full .logo { position: absolute; top: 200px; left: 80px; height: 150px; }
+.story.full .who { --rise: 480px; position: absolute; isolation: isolate; inset: auto 0 0; padding: var(--rise) 80px 330px; }
+.story.full .soft { --k: 3; }
+.story.full .r { margin-top: 40px; font-size: 62px; }
+.story.full .y { margin-top: 8px; font-size: 44px; color: #e6dad6; }
+.og.full { background: var(--c); color: var(--on); padding: 0; }
+.og.full .ph { inset: 0 0 0 auto; width: 560px; background: var(--deep); color: color-mix(in oklab, var(--on) 30%, var(--deep)); }
+.og.full .ph img { scale: 1.45; transform-origin: 46% 24%; }
+.og.full .who { position: absolute; inset: 52px 600px 52px 56px; display: flex; flex-direction: column; }
+.og.full .logo { height: 96px; align-self: flex-start; }
+.og.full:is(.t-amber, .t-rose, .t-coral, .t-cream, .t-sand) .logo { filter: brightness(0); }
+.og.full .big { margin-top: auto; }
+.og.full .r { margin-top: 26px; font-size: 40px; }
+.og.full .y { margin-top: 4px; font-size: 29px; }

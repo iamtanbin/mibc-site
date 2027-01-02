@@ -1,5 +1,6 @@
 {
-  "_readme": "Edit this file, then run: node build-people.mjs (from the landing-concepts folder). Executives appear in the order listed. Sub executives appear in the order listed and carry one or more team tags from 'teams'; add an optional 'position' to show a title under their name, and 'email' / 'linkedin' for their contact buttons. Every name, title, bio and contact below is a placeholder until the club supplies the real details. Senior members are shown as names only: edit groups.senior.names (these names are placeholders). Photos: save a square or portrait JPG as a/people/<slug>.jpg (executives) or a/people/sub-01.jpg to sub-31.jpg (sub executives, numbered in list order) and rebuild; until then each card shows a colour tile.",
+  "_readme": "Edit this file, then run: node build-people.mjs (from the landing-concepts folder). Executives appear in the order listed. Sub executives appear in the order listed; add an optional 'position' to show a title under their name, and 'email' / 'facebook' / 'linkedin' for their contact buttons. Every name, title, bio and contact below is a placeholder until the club supplies the real details. Senior members are shown as names only: edit groups.senior.names (these names are placeholders). Photos: save a square or portrait JPG as a/people/<slug>.jpg (executives) or a/people/sub-01.jpg to sub-31.jpg (sub executives, numbered in list order) and rebuild; until then each card shows a colour tile. For sub executives an upright photo from the chest up, with the face in the upper half, works best. Teams are not shown anywhere on the site. Set the fiscal year in 'term'.",
+  "term": "2026-27",
   "groups": {
     "senior": {
       "names": [
@@ -243,201 +244,201 @@
   ],
   "subExecutives": [
     {
-      "name": "Sub Executive 01",
+      "name": "Name Surname",
       "teams": [
         "events"
       ]
     },
     {
-      "name": "Sub Executive 02",
+      "name": "Name Surname",
       "teams": [
         "creative",
         "media"
       ]
     },
     {
-      "name": "Sub Executive 03",
+      "name": "Name Surname",
       "teams": [
         "partnerships"
       ]
     },
     {
-      "name": "Sub Executive 04",
+      "name": "Name Surname",
       "teams": [
         "hr",
         "events"
       ]
     },
     {
-      "name": "Sub Executive 05",
+      "name": "Name Surname",
       "teams": [
         "research"
       ]
     },
     {
-      "name": "Sub Executive 06",
+      "name": "Name Surname",
       "teams": [
         "finance"
       ]
     },
     {
-      "name": "Sub Executive 07",
+      "name": "Name Surname",
       "teams": [
         "pr",
         "partnerships"
       ]
     },
     {
-      "name": "Sub Executive 08",
+      "name": "Name Surname",
       "teams": [
         "media"
       ]
     },
     {
-      "name": "Sub Executive 09",
+      "name": "Name Surname",
       "teams": [
         "events",
         "creative"
       ]
     },
     {
-      "name": "Sub Executive 10",
+      "name": "Name Surname",
       "teams": [
         "creative"
       ]
     },
     {
-      "name": "Sub Executive 11",
+      "name": "Name Surname",
       "teams": [
         "hr"
       ]
     },
     {
-      "name": "Sub Executive 12",
+      "name": "Name Surname",
       "teams": [
         "research",
         "pr"
       ]
     },
     {
-      "name": "Sub Executive 13",
+      "name": "Name Surname",
       "teams": [
         "partnerships",
         "finance"
       ]
     },
     {
-      "name": "Sub Executive 14",
+      "name": "Name Surname",
       "teams": [
         "media",
         "creative"
       ]
     },
     {
-      "name": "Sub Executive 15",
+      "name": "Name Surname",
       "teams": [
         "events"
       ]
     },
     {
-      "name": "Sub Executive 16",
+      "name": "Name Surname",
       "teams": [
         "pr"
       ]
     },
     {
-      "name": "Sub Executive 17",
+      "name": "Name Surname",
       "teams": [
         "finance",
         "events"
       ]
     },
     {
-      "name": "Sub Executive 18",
+      "name": "Name Surname",
       "teams": [
         "creative"
       ]
     },
     {
-      "name": "Sub Executive 19",
+      "name": "Name Surname",
       "teams": [
         "research"
       ]
     },
     {
-      "name": "Sub Executive 20",
+      "name": "Name Surname",
       "teams": [
         "hr",
         "media"
       ]
     },
     {
-      "name": "Sub Executive 21",
+      "name": "Name Surname",
       "teams": [
         "partnerships"
       ]
     },
     {
-      "name": "Sub Executive 22",
+      "name": "Name Surname",
       "teams": [
         "events",
         "pr"
       ]
     },
     {
-      "name": "Sub Executive 23",
+      "name": "Name Surname",
       "teams": [
         "media"
       ]
     },
     {
-      "name": "Sub Executive 24",
+      "name": "Name Surname",
       "teams": [
         "creative",
         "research"
       ]
     },
     {
-      "name": "Sub Executive 25",
+      "name": "Name Surname",
       "teams": [
         "finance"
       ]
     },
     {
-      "name": "Sub Executive 26",
+      "name": "Name Surname",
       "teams": [
         "hr"
       ]
     },
     {
-      "name": "Sub Executive 27",
+      "name": "Name Surname",
       "teams": [
         "pr",
         "media"
       ]
     },
     {
-      "name": "Sub Executive 28",
+      "name": "Name Surname",
       "teams": [
         "events",
         "partnerships"
       ]
     },
     {
-      "name": "Sub Executive 29",
+      "name": "Name Surname",
       "teams": [
         "research",
         "finance"
       ]
     },
     {
-      "name": "Sub Executive 30",
+      "name": "Name Surname",
       "teams": [
         "creative"
       ]
     },
     {
-      "name": "Sub Executive 31",
+      "name": "Name Surname",
       "teams": [
         "media",
         "hr",

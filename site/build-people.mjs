@@ -19,12 +19,9 @@ const face = (name, title, slug, extra = '') => {
   const ph = photoFor(slug);
   return `<div class="face${extra}">${ph ? `<img src="${ph}" alt="${esc(name)}" loading="lazy">` : `<span class="blob" aria-hidden="true"></span><span class="blob b2" aria-hidden="true"></span><span class="ini" aria-hidden="true">${esc(initials(name, title))}</span>`}</div>`;
 };
-const team = Object.fromEntries(data.teams.map(t => [t.slug, t]));
-// Sub executives are not grouped by team. Each card takes the next colour in this cycle (seven colours over four columns, so no stripes form), and carries its team tags.
+// Each sub executive card takes the next colour in this cycle (seven colours over four columns, so no stripes form).
 const CYCLE = ['crimson', 'amber', 'rose', 'plum', 'coral', 'cream', 'sand'];
-const subs = data.subExecutives.map((p, i) => ({ ...p, teams: (p.teams || []).filter(t => team[t]), color: CYCLE[i % CYCLE.length], slug: subSlug(p, i), email: p.email || `${subSlug(p, i)}@nsumibc.example`, linkedin: p.linkedin || '#' }));
-const tagsOf = s => `<ul class="roles" aria-label="Teams">${s.teams.map(t => `<li class="role-tag t-${team[t].color}"><i aria-hidden="true"></i>${esc(team[t].name)}</li>`).join('')}</ul>`;
-const teamCount = t => subs.filter(s => s.teams.includes(t.slug)).length;
+const subs = data.subExecutives.map((p, i) => ({ ...p, color: CYCLE[i % CYCLE.length], slug: subSlug(p, i), email: p.email || `${subSlug(p, i)}@nsumibc.example`, linkedin: p.linkedin || '#', facebook: p.facebook || '#' }));
 
 const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
@@ -32,6 +29,7 @@ const ICONS = `<svg width="0" height="0" style="position:absolute" aria-hidden="
   <symbol id="out" viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></symbol>
   <symbol id="chev" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></symbol>
+  <symbol id="fb" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M15.5 7.5h-1A2.5 2.5 0 0 0 12 10v11M9 13h6"/></symbol>
   <symbol id="in" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></symbol>
   <symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
@@ -128,12 +126,14 @@ const exCard = p => `<div class="eb-w" id="${p.slug}"><a class="eb t-${p.color}"
           <span class="eb-cta">Read profile<span class="go" aria-hidden="true"><svg class="ico"><use href="#arrow"/></svg></span></span>
         </div>
       </a>${shareBtn(p, 'share-fab')}</div>`;
-// Sub executives: every card is the same club pass, in list order, with chat-style team tags.
-const subCard = (s, i = 0) => `<article class="pass t-${s.color}" id="${s.slug}" style="--d:${i % 4}" data-teams="${s.teams.join(' ')}" data-q="${esc((s.name + ' ' + (s.position || '') + ' ' + s.teams.map(t => team[t].name).join(' ')).toLowerCase())}">
-      <div class="pass-top" aria-hidden="true"><span class="slot"></span><span class="lbl">MIBC<em>Sub executive</em></span><span class="no">No.${s.slug.slice(4)}</span></div>
-      ${face(s.name, s.position || '', s.slug)}
-      <div class="bd"><h3>${esc(s.name)}</h3>${s.position ? `<p class="pos">${esc(s.position)}</p>` : ''}${tagsOf(s)}
-        <div class="pass-foot"><div class="contact"><a class="icon-btn press" href="mailto:${esc(s.email)}" aria-label="Email ${esc(s.name)}"><svg class="ico"><use href="#mail"/></svg></a><a class="icon-btn press" href="${esc(s.linkedin)}" aria-label="${esc(s.name)} on LinkedIn"><svg class="ico"><use href="#in"/></svg></a>${shareBtn(s, 'icon-btn')}</div><span class="bars" aria-hidden="true"></span></div>
+// Sub executives: a full photo with the name, role and fiscal year on a soft dark fade. A plain figure stands in until there is a photo.
+const FIGURE = '<svg viewBox="0 0 100 100" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><circle cx="50" cy="42" r="17"/><path d="M14 101c0-22 15-35 36-35s36 13 36 35z"/></svg>';
+const subPic = (s, up = "", lazy = false) => { const ph = photoFor(s.slug); return ph ? `<img src="${up}${ph}" alt="${esc(s.name)}"${lazy ? ' loading="lazy"' : ''}>` : FIGURE; };
+const subCard = (s, i = 0) => `<article class="pass t-${s.color}" id="${s.slug}" style="--d:${i % 4}" data-q="${esc((s.name + ' ' + (s.position || '')).toLowerCase())}">
+      <div class="ph">${subPic(s, "", true)}</div>
+      <div class="tx"><span class="soft" aria-hidden="true">${photoFor(s.slug) ? '<i></i><i></i>' : ''}</span>
+        <h3>${esc(s.name)}</h3><p class="pos">${esc(s.position || 'Sub Executive')}</p><p class="yr">Fiscal year ${esc(data.term)}</p>
+        <div class="contact"><a class="icon-btn press" href="${esc(s.facebook)}" aria-label="${esc(s.name)} on Facebook"><svg class="ico"><use href="#fb"/></svg></a><a class="icon-btn press" href="${esc(s.linkedin)}" aria-label="${esc(s.name)} on LinkedIn"><svg class="ico"><use href="#in"/></svg></a><a class="icon-btn press" href="mailto:${esc(s.email)}" aria-label="Email ${esc(s.name)}"><svg class="ico"><use href="#mail"/></svg></a>${shareBtn(s, 'icon-btn')}</div>
       </div>
     </article>`;
 const seniors = data.groups.senior.names || [];
@@ -184,7 +184,7 @@ writeFileSync('people.html', head('Our People | NSU MIBC', `Meet the people of N
   <section class="sec" id="sub-executives" aria-labelledby="sub-h">
     <div class="sec-h"><h2 id="sub-h">${subs.length} sub <span class="serif">executives.</span></h2></div>
     <div class="pass-grid">${subs.map(subCard).join('')}</div>
-    <p class="more-link"><a class="lnk" href="subeb.html">Search by name or filter by team<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></p>
+    <p class="more-link"><a class="lnk" href="subeb.html">Search by name<svg class="ico" aria-hidden="true"><use href="#arrow"/></svg></a></p>
   </section>
 
   <section class="sec t-rose" id="senior" aria-labelledby="sr-h">
@@ -245,39 +245,34 @@ ${hof.map(s => `
 </main>` + foot());
 
 /* ---------- subeb.html ---------- */
-writeFileSync('subeb.html', head('Sub Executives | NSU MIBC', `All ${subs.length} NSU MIBC sub executives on one page, with their photo, teams and contact.`) + `
+writeFileSync('subeb.html', head('Sub Executives | NSU MIBC', `All ${subs.length} NSU MIBC sub executives on one page, with their photo and contact links.`) + `
 <main id="main" class="people">
   <section class="hero stage" aria-labelledby="h1" style="padding-bottom:2.4rem">
     <span class="beam" aria-hidden="true"></span>
     ${crumbs([['10-home.html', 'Home'], ['people.html', 'Our people'], ['', 'Sub executives']])}
     <h1 id="h1">${subs.length} sub <span class="serif">executives.</span></h1>
-    <p class="lede">The people who run the work behind every event, all on one page. The tags on each pass show every team they work in. Find someone by name or pick a team.</p>
+    <p class="lede">The people who run the work behind every event, all on one page. Find someone by name.</p>
   </section>
   <div class="tools" role="search">
-    <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input id="q" type="search" placeholder="Search by name or team" aria-label="Search sub executives"></label>
-    <div class="chips" role="group" aria-label="Filter by team"><button class="chip all press" type="button" aria-pressed="true" data-d="all">Everyone<span class="num">${subs.length}</span></button>${data.teams.map(t => `<button class="chip t-${t.color} press" type="button" aria-pressed="false" data-d="${t.slug}"><i aria-hidden="true"></i>${esc(t.name)}<span class="num">${teamCount(t)}</span></button>`).join('')}</div>
+    <label class="search"><svg class="ico" aria-hidden="true"><use href="#search"/></svg><input id="q" type="search" placeholder="Search by name" aria-label="Search sub executives"></label>
   </div>
   <section class="sec all-subs" aria-labelledby="all-h" style="padding-top:clamp(2rem,5vh,3rem)">
     <h2 class="sr-only" id="all-h">All sub executives</h2>
     <p class="showing" id="showing" role="status">Showing all ${subs.length}</p>
     <div class="pass-grid">${subs.map(subCard).join('')}</div>
-    <p class="empty" id="empty" hidden>No one matches that search. Try a first name or a team.</p>
+    <p class="empty" id="empty" hidden>No one matches that search. Try a first name.</p>
     <div style="margin-top:clamp(3rem,8vh,5rem)"><a class="btn ghost press" href="people.html"><svg class="ico"><use href="#back"/></svg>Back to our people</a></div>
   </section>
 </main>` + foot(`
 (() => {
-  const q = document.getElementById('q'), chips = [...document.querySelectorAll('.chip')], cards = [...document.querySelectorAll('.pass')], empty = document.getElementById('empty'), showing = document.getElementById('showing');
-  const names = ${JSON.stringify(Object.fromEntries(data.teams.map(t => [t.slug, t.name])))};
-  let pick = 'all';
+  const q = document.getElementById('q'), cards = [...document.querySelectorAll('.pass')], empty = document.getElementById('empty'), showing = document.getElementById('showing');
   const apply = () => {
     const v = q.value.trim().toLowerCase(); let n = 0;
-    cards.forEach(c => { const ok = (pick === 'all' || c.dataset.teams.split(' ').includes(pick)) && (!v || c.dataset.q.includes(v)); c.hidden = !ok; if (ok) n++; });
+    cards.forEach(c => { const ok = !v || c.dataset.q.includes(v); c.hidden = !ok; if (ok) n++; });
     empty.hidden = n > 0;
-    showing.textContent = pick === 'all' && !v ? 'Showing all ' + cards.length : 'Showing ' + n + (pick === 'all' ? '' : ' in ' + names[pick]);
+    showing.textContent = v ? 'Showing ' + n + ' of ' + cards.length : 'Showing all ' + cards.length;
   };
-  chips.forEach(c => c.addEventListener('click', () => { pick = c.dataset.d; chips.forEach(x => x.setAttribute('aria-pressed', x === c)); apply(); }));
   q.addEventListener('input', apply);
-  const h = location.hash.slice(1); const pre = chips.find(c => c.dataset.d === h); if (pre) pre.click();
 })();` + PASS_MOTION + SHARE_JS));
 
 /* ---------- ebm-<slug>.html ---------- */
@@ -310,5 +305,5 @@ ex.forEach((p, i) => {
 </main>` + foot(SHARE_JS));
 });
 
-await import('./build-share-pages.mjs').then(m => m.default({ ex, subs, team, esc, photoFor, initials }));
-console.log(`Built people.html, subeb.html and ${ex.length} executive pages (${subs.length} sub executives, ${data.teams.length} team tags, ${seniors.length} senior names), story.html and ${ex.length + subs.length} share links in p/.`);
+await import('./build-share-pages.mjs').then(m => m.default({ ex, subs, esc, photoFor, initials, subPic, icons: ICONS, term: data.term }));
+console.log(`Built people.html, subeb.html and ${ex.length} executive pages (${subs.length} sub executives, ${seniors.length} senior names), story.html, ${subs.length} personal pages and ${ex.length} share links in p/.`);

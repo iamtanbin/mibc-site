@@ -1,5 +1,6 @@
 // Turns story.html into the share pictures: share/<slug>.jpg (1080 x 1920 story) and share/<slug>-og.jpg (1200 x 630 link preview).
 // Run after node build-people.mjs, from this folder: node render-share.mjs
+// One or a few people only: node render-share.mjs sub-01 sub-02
 // Needs Chrome or Edge installed (set CHROME_PATH if it is somewhere unusual). Serves this folder itself on a spare port.
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, mkdtempSync, rmSync } from 'node:fs';
@@ -9,9 +10,9 @@ import { tmpdir } from 'node:os';
 
 const root = process.cwd();
 const slugs = [...readFileSync('story.html', 'utf8').matchAll(/<figure data-f="([^"]+)"/g)].map(m => m[1]);
-const only = process.argv[2];
-const todo = only ? slugs.filter(s => s === only) : slugs;
-if (!todo.length) throw new Error(only ? `No one called ${only} in story.html` : 'story.html has no people: run node build-people.mjs first');
+const only = process.argv.slice(2);
+const todo = only.length ? slugs.filter(s => only.includes(s)) : slugs;
+if (!todo.length) throw new Error(only.length ? `No one called ${only.join(', ')} in story.html` : 'story.html has no people: run node build-people.mjs first');
 
 const TYPES = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.woff2': 'font/woff2', '.svg': 'image/svg+xml' };
 const server = createServer((req, res) => {
