@@ -63,7 +63,7 @@ Newest first. Add a dated entry after each published batch, and keep only the la
 ### 2027-01-02: sub executive photo cards and personal pages
 
 - Sub executive cards are a full photo with the name, role and fiscal year on a soft dark fade (`.pass`, `.ph`, `.tx`, `.soft` in `a/people.css`), plus Facebook, LinkedIn, email and share. Numbers, team tags, the barcode and the team filter are gone; `subeb.html` searches by name. Add `facebook` next to `linkedin` in `people/people.json`; the fiscal year is `term`.
-- `p/sub-NN.html` is now that person's own page (`a/person.css`). Executives' links still go on to their card.
+- `p/sub-NN.html` is now that person's own page (`a/person.css`), all in one dark wine theme with cream text. It has no share button; sharing starts from the cards. Executives' links still go on to their card.
 - Sub executives' story pictures and link previews use the full photo (`.full` in `a/story.css`). After adding a name or photo run `node build-people.mjs`, then `node render-share.mjs sub-NN`.
 - Link previews use the test address (`SITE` in `build-share-pages.mjs`), because nsumibc.online does not have the pictures yet. Change it when the site moves. `public/robots.txt` lets Facebook, WhatsApp, LinkedIn and X read `/p/` and `/share/` only.
 

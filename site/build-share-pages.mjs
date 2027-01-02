@@ -58,7 +58,7 @@ export default ({ ex, subs, esc, photoFor, initials, subPic, icons, term: TERM }
 
   // A sub executive's own page.
   const ico = i => `<svg class="ico" aria-hidden="true"><use href="#${i}"/></svg>`;
-  const personal = p => `<body class="t-${p.color}">
+  const personal = p => `<body>
 ${icons}
 <main class="me">
   <div class="ph">${subPic(p, '../')}</div>
@@ -68,12 +68,11 @@ ${icons}
       <h1 style="--l:${longest(p.name)}">${esc(p.name)}</h1>
       <p class="role">${esc(p.badge)}</p>
       <p class="club">NSU MIBC, fiscal year ${esc(TERM)}</p>
-      <div class="go"><button class="main press" type="button" data-share="${p.slug}">${ico('share')}Share this card</button><a class="press" href="${esc(p.facebook)}">${ico('fb')}Facebook</a><a class="press" href="${esc(p.linkedin)}">${ico('in')}LinkedIn</a><a class="press" href="mailto:${esc(p.email)}">${ico('mail')}Email</a></div>
+      <div class="go"><a class="press" href="${esc(p.facebook)}">${ico('fb')}Facebook</a><a class="press" href="${esc(p.linkedin)}">${ico('in')}LinkedIn</a><a class="press" href="mailto:${esc(p.email)}">${ico('mail')}Email</a></div>
     </div>
     <a class="all" href="../people.html#sub-executives">Meet all our sub executives${ico('arrow')}</a>
   </div>
 </main>
-<script src="../people/share.js"></script>
 </body>`;
 
   writeFileSync('story.html', `<!doctype html>
@@ -127,7 +126,7 @@ if (f) { document.body.classList.add('one'); if (q.has('og')) document.body.clas
 <meta property="og:image:alt" content="${esc(p.name)}'s MIBC card">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../a/img/mibc-logo.webp">
-${p.sub ? `<meta name="theme-color" content="#240c15">
+${p.sub ? `<meta name="theme-color" content="#2a0d17">
 ${['base', 'lp', 'site', 'people', 'person'].map(c => `<link rel="stylesheet" href="../a/${c}.css">`).join('\n')}
 </head>
 ${personal(p)}` : `<meta http-equiv="refresh" content="0; url=${to}">
