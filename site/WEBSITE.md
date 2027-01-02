@@ -15,7 +15,7 @@ Nothing here is on nsumibc.online. Never deploy there without being told to.
 | `events.html` | `#story` globe story, then `#marxcellence`, `#innovade`, `#amelior`, `#intra-ignite` |
 | `event-<slug>.html` | one page per event, **generated**: edit `events/events.json`, run `node build-events.mjs` |
 | `people.html`, `subeb.html`, `hall-of-fame.html`, `ebm-*.html`, `story.html`, `p/*.html` | **generated**: edit `people/people.json`, run `node build-people.mjs` (then `node render-share.mjs` for share pictures) |
-| `journal.html`, `article.html?s=<slug>` | real stories come from Sanity through `worker/journal.mjs`; `a/journal.js` holds the samples and shared helpers |
+| `journal.html`, `article.html?s=<slug>` | articles live in `a/journal.js` |
 | `faculty-advisor.html` | current advisor, `#past` advisors |
 | `partners.html` | `#directory`, `#seasons`, `#partner-with-us`; partners live in `a/partners.js` |
 | `contact.html` | `#doors` four doors (partner, events, press, hi), `#room` the chosen door's form and thank-you. Messages go to `/api/contact/send` (`worker/contact.mjs`), show on the organizer Messages screen, and a copy goes to the club inbox. `contact.html#press` opens a door directly. |
@@ -49,14 +49,6 @@ Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist)
 ## Latest changes
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
-
-### 2027-01-02: Journal reads from Sanity
-
-- Stories are written at https://nsumibc.sanity.studio. Its code and instructions are in `studio-mibc/` (see `studio-mibc/README.md`).
-- `worker/journal.mjs` asks Sanity (project `vl34rg4k`, dataset `production`) for published stories and places them in `/journal` and `/article` before the page is sent. New stories show within a minute or two, with no deploy. The address is `SANITY_API` in `wrangler.jsonc`.
-- Each shared story link has its own title, summary and picture.
-- The sample stories show only while Sanity has no published story, and in previews that run without the Worker. The Most read list is hidden for real stories because reads are not counted.
-- A story whose date is in the future stays hidden until then.
 
 ### 2027-01-02: home page people section
 

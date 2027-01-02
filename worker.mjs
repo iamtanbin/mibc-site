@@ -1,7 +1,6 @@
 import { API_PREFIX, handleTicketApi, serveTicketPage } from './worker/ticketing.mjs';
 import { campaignGateway, serveAdmin } from './worker/campaigns/gateway.mjs';
 import { PUBLIC_CASE_API, handlePublicCaseApi, serveCasePage } from './worker/cases.mjs';
-import { isJournalPage, serveJournal } from './worker/journal.mjs';
 import { limitRequest } from './worker/protect.mjs';
 import { ADMIN_SUPPORT_PREFIX, PUBLIC_SUPPORT_API, handleAdminSupport, handlePublicSupportApi } from './worker/support.mjs';
 import { PUBLIC_CONTACT_API, handlePublicContact } from './worker/contact.mjs';
@@ -25,7 +24,6 @@ export default {
     if (url.pathname === '/case' || url.pathname.startsWith('/case/')) return serveCasePage(request, env, '/case/', ctx);
     if (url.pathname === '/casemanagement' || url.pathname.startsWith('/casemanagement/')) return serveCasePage(request, env, '/casemanagement/');
     if (url.pathname === '/ticketmanagement' || url.pathname.startsWith('/ticketmanagement/')) return serveTicketPage(request, env);
-    if (isJournalPage(url.pathname)) return serveJournal(request, env);
     return env.ASSETS.fetch(request);
   },
 

@@ -51,11 +51,6 @@
 .billboard .ad-slot { max-width: 970px; aspect-ratio: 970 / 250; }
 
 /* Stream and rail */
-.lead-row.solo { grid-template-columns: 1fr; }
-.lead-row.solo .side { display: none; }
-.down { padding: 6rem var(--gutter); text-align: center; }
-.down .hl { font-size: 2.4rem; margin-bottom: 1rem; }
-.down p { color: var(--mute); }
 .body { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 3.4rem; padding: clamp(2.6rem, 6vh, 3.6rem) var(--gutter) clamp(4rem, 9vh, 6rem); }
 .sh { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .9rem; border-bottom: 2px solid var(--cream); margin-bottom: .4rem; }
 .sh h2 { font: 400 2rem/1 var(--serif); letter-spacing: -.01em; }
@@ -162,7 +157,7 @@
   </div>
 
   <div class="body wrap">
-    <section aria-labelledby="list-h" id="latest">
+    <section aria-labelledby="list-h">
       <div class="sh"><h2 id="list-h">Latest</h2><span id="count"></span></div>
       <div class="list" id="list" aria-live="polite"></div>
       <div class="loadmore"><button class="btn ghost press" type="button" id="more">Load more stories</button></div>
@@ -173,8 +168,6 @@
       <aside class="ad" aria-label="Advertisement" data-ad-slot="journal-front-rail"><span class="ad-k">Advertisement</span><div class="ad-slot"><b>Partner placement · 300 × 250</b><a href="partners.html#partner-with-us">Advertise with MIBC</a></div></aside>
     </div>
   </div>
-
-  <div class="down wrap" id="down" hidden><h2 class="hl">The Journal cannot load right now.</h2><p>Please try again in a few minutes.</p></div>
 
   <section class="op wrap" id="op" aria-labelledby="op-h"></section>
 </main>
@@ -228,30 +221,22 @@
   $('#secs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; section = b.dataset.s; query = ''; $('#q').value = ''; shown = 4; render(true); });
 
   // Front page: lead, side stack and the opinion band come from the newest stories.
-  if (!all.length) { // Sanity could not be reached and there is no earlier copy.
-    document.querySelector('.body').hidden = $('#front').hidden = $('#op').hidden = $('#secs').hidden = $('#sf').hidden = true;
-    $('#down').hidden = false; return;
-  }
   const lead = all[0], side = all.filter(a => a !== lead && a.section !== 'Opinion').slice(0, 2), op = all.find(a => a.section === 'Opinion');
   $('#lead').innerHTML = leadHTML(lead);
   $('#side').innerHTML = side.map(sideHTML).join('');
-  $('.lead-row').classList.toggle('solo', !side.length);
-  if (op) $('#op').innerHTML = `<div><h2 class="hl" id="op-h"><a href="${J.url(op)}">${esc(op.title)}</a></h2><span class="sect">Opinion</span><p class="dek">${esc(op.dek)}</p><a class="btn press" href="${J.url(op)}">Read the column<svg class="ico"><use href="#arrow"/></svg></a></div><a class="story" href="${J.url(op)}" tabindex="-1" aria-hidden="true"><div class="ph img-line"><img src="${J.img(op, 500)}" alt="" loading="lazy"></div></a>`;
-  // Reads are not counted yet, so real stories get no Most read list.
-  if (J.live) $('.most').hidden = true;
-  else $('#most').innerHTML = [...J.articles].sort((a, b) => b.reads - a.reads).slice(0, 5).map((a, i) => `<li><a href="${J.url(a)}"><span class="n">${i + 1}</span><span class="hl">${esc(a.title)}</span></a></li>`).join('');
+  $('#op').innerHTML = `<div><h2 class="hl" id="op-h"><a href="${J.url(op)}">${esc(op.title)}</a></h2><span class="sect">Opinion</span><p class="dek">${esc(op.dek)}</p><a class="btn press" href="${J.url(op)}">Read the column<svg class="ico"><use href="#arrow"/></svg></a></div><a class="story" href="${J.url(op)}" tabindex="-1" aria-hidden="true"><div class="ph img-line"><img src="${J.img(op, 500)}" alt="" loading="lazy"></div></a>`;
+  $('#most').innerHTML = [...J.articles].sort((a, b) => b.reads - a.reads).slice(0, 5).map((a, i) => `<li><a href="${J.url(a)}"><span class="n">${i + 1}</span><span class="hl">${esc(a.title)}</span></a></li>`).join('');
 
   function render(push) {
     const q = query.trim().toLowerCase();
     const isFront = section === 'All' && !q;
-    $('#front').hidden = !isFront; $('#op').hidden = !isFront || !op;
+    $('#front').hidden = !isFront; $('#op').hidden = !isFront;
     document.querySelectorAll('#secs button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === section && !q));
     let items = all.filter(a => (section === 'All' || a.section === section) && (!q || (a.title + ' ' + a.dek + ' ' + a.tags.join(' ') + ' ' + a.section).toLowerCase().includes(q)));
     if (isFront) items = items.filter(a => a !== lead);
-    $('#latest').hidden = isFront && !items.length;
     $('#list-h').textContent = q ? `Results for “${query.trim()}”` : section === 'All' ? 'Latest' : section;
     $('#count').textContent = `${items.length} ${items.length === 1 ? 'story' : 'stories'}`;
-    $('#list').innerHTML = items.length ? items.slice(0, shown).map(rowHTML).join('') : `<div class="empty">${!q ? `<b>No stories in ${esc(section)} yet.</b>Every published story is on the front page.` : `<b>No stories match “${esc(query.trim())}”.</b>Try an event name such as MarXcellence, or a topic such as presenting.`}</div>`;
+    $('#list').innerHTML = items.length ? items.slice(0, shown).map(rowHTML).join('') : `<div class="empty"><b>No stories match “${esc(query.trim())}”.</b>Try an event name such as MarXcellence, or a topic such as presenting.</div>`;
     $('#more').parentElement.hidden = items.length <= shown;
     $('#clear').hidden = !q;
     if (push) { const p = new URLSearchParams(); if (section !== 'All') p.set('section', section); if (q) p.set('q', query.trim()); history.replaceState(null, '', p.toString() ? `?${p}` : location.pathname); }
