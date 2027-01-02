@@ -76,12 +76,12 @@ body.one.show-og .og { display: grid; }
 .story.full .soft { --k: 3; }
 .story.full .r { margin-top: 40px; font-size: 62px; }
 .story.full .y { margin-top: 8px; font-size: 44px; color: #e6dad6; }
-.og.full { background: var(--c); color: var(--on); padding: 0; }
+/* The link preview matches the personal page it opens (a/person.css): dark wine, cream and rose, whatever the card colour. */
+.og.full { --c: #2a0d17; --on: #f4efe4; --deep: #8a222c; background: var(--c); color: var(--on); padding: 0; }
 .og.full .ph { inset: 0 0 0 auto; width: 560px; background: var(--deep); color: color-mix(in oklab, var(--on) 30%, var(--deep)); }
 .og.full .ph img { scale: 1.45; transform-origin: 46% 24%; }
 .og.full .who { position: absolute; inset: 52px 600px 52px 56px; display: flex; flex-direction: column; }
 .og.full .logo { height: 96px; align-self: flex-start; }
-.og.full:is(.t-amber, .t-rose, .t-coral, .t-cream, .t-sand) .logo { filter: brightness(0); }
 .og.full .big { margin-top: auto; }
-.og.full .r { margin-top: 26px; font-size: 40px; }
+.og.full .r { color: var(--rose); margin-top: 26px; font-size: 40px; }
 .og.full .y { margin-top: 4px; font-size: 29px; }
