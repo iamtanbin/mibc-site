@@ -9,11 +9,11 @@ Everything runs on your own Cloudflare account (the one behind tanbinislam35.wor
 | Club website and organizer tools | Worker `mibc-site` | https://mibc-site.tanbinislam35.workers.dev |
 | Campaign backend (only the site talks to it) | Worker `mibc-site-campaigns` | private |
 | Usage dashboard | Worker `mibc-usage-dashboard` | https://mibc-usage-dashboard.tanbinislam35.workers.dev |
-| Tickets, mail queue, cases, help desk | D1 `mibc-site-db` | |
+| Tickets, mail queue, cases, help desk, Journal stories | D1 `mibc-site-db` | |
 | Campaign lists and sends | D1 `mibc-site-campaigns` | |
-| Ticket pictures | KV `mibc-site-ticket-images` | |
+| Ticket, email and Journal pictures | KV `mibc-site-ticket-images` | |
 
-Organizer pages: `/ticketmanagement/`, `/admin/`, `/casemanagement/`, and `/case/` for teams.
+Organizer pages: `/organizer/` (emails, newsletter, Journal, messages, team), `/ticketmanagement/`, `/admin/`, `/casemanagement/`, and `/case/` for teams.
 
 ## First-time setup (do once)
 

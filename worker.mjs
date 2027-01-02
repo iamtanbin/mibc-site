@@ -4,6 +4,7 @@ import { PUBLIC_CASE_API, handlePublicCaseApi, serveCasePage } from './worker/ca
 import { limitRequest } from './worker/protect.mjs';
 import { ADMIN_SUPPORT_PREFIX, PUBLIC_SUPPORT_API, handleAdminSupport, handlePublicSupportApi } from './worker/support.mjs';
 import { PUBLIC_CONTACT_API, handlePublicContact } from './worker/contact.mjs';
+import { isJournalPage, serveJournal } from './worker/journal.mjs';
 import { PUBLIC_NEWSLETTER_API, TRACK_PREFIX, handlePublicNewsletter, startDueNewsletters } from './worker/newsletter.mjs';
 
 export default {
@@ -24,6 +25,7 @@ export default {
     if (url.pathname === '/case' || url.pathname.startsWith('/case/')) return serveCasePage(request, env, '/case/', ctx);
     if (url.pathname === '/casemanagement' || url.pathname.startsWith('/casemanagement/')) return serveCasePage(request, env, '/casemanagement/');
     if (url.pathname === '/ticketmanagement' || url.pathname.startsWith('/ticketmanagement/')) return serveTicketPage(request, env);
+    if (isJournalPage(url.pathname)) return serveJournal(request, env);
     return env.ASSETS.fetch(request);
   },
 

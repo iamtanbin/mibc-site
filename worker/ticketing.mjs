@@ -9,6 +9,7 @@ import { ensureTicketSchema } from './ticketing-schema.mjs';
 import { CaseError, handleCaseAdminApi } from './cases.mjs';
 import { SupportError, handleSupportAdminApi, supportSummary } from './support.mjs';
 import { ContactError, handleContactAdmin } from './contact.mjs';
+import { JournalError, handleJournalAdmin } from './journal.mjs';
 
 export const API_PREFIX = '/api/tm/';
 const DEFAULT_EVENT = 1;
@@ -470,6 +471,12 @@ async function route(request, env, ctx) {
     if (response) return response;
   }
 
+  if (path.startsWith('journal/')) {
+    if (user.role !== 'super') throw new HttpError(403, SUPER_ONLY);
+    const response = await handleJournalAdmin(request, env, path, username);
+    if (response) return response;
+  }
+
   if (path.startsWith('mail/') || path === 'emails' || path.startsWith('emails/')) {
     const response = await handleMailApi(request, env, path, username, ev);
     if (response) return response;
@@ -505,7 +512,7 @@ export async function handleTicketApi(request, env, ctx) {
     await ensureTicketSchema(env);
     return await route(request, env, ctx);
   } catch (error) {
-    if (error instanceof HttpError || error instanceof MailError || error instanceof CaseError || error instanceof SupportError || error instanceof ContactError || error instanceof AccountError) return json({ error: error.message }, error.status);
+    if (error instanceof HttpError || error instanceof MailError || error instanceof CaseError || error instanceof SupportError || error instanceof ContactError || error instanceof JournalError || error instanceof AccountError) return json({ error: error.message }, error.status);
     console.error('Ticket API error', error);
     return json({ error: 'Something went wrong. Try again.' }, 500);
   }

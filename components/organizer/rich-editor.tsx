@@ -6,7 +6,7 @@ import desk from '@/components/ticketing/ticketing.module.css';
 import { cleanUrl, fromEditor, fromPaste, fromText, type Spacing } from './email-format';
 import styles from './rich-editor.module.css';
 
-// The writing box for every email: works like Gmail and keeps the formatting of
+// The writing box for every email and Journal story: works like Gmail and keeps the formatting of
 // text pasted from Google Docs. What it holds is always the clean set of
 // formatting from email-format.ts.
 
@@ -21,6 +21,8 @@ type Props = {
   starter?: string;
   fields?: [string, string][];
   disabled?: boolean;
+  /** For Journal stories: only the formatting the story page shows. */
+  story?: boolean;
   onChange: (html: string) => void;
 };
 
@@ -66,7 +68,7 @@ async function shrink(file: Blob): Promise<Blob> {
   return new Promise((resolve, reject) => { canvas.toBlob(blob => (blob ? resolve(blob) : reject(new Error('The picture could not be read'))), 'image/jpeg', 0.86); });
 }
 
-async function upload(file: Blob): Promise<string> {
+export async function upload(file: Blob): Promise<string> {
   const small = await shrink(file);
   const response = await fetch('/api/tm/emails/image', { method: 'POST', credentials: 'same-origin', headers: { ...eventHeaders(), 'content-type': small.type }, body: small });
   const data = await response.json().catch(() => ({}));
@@ -74,7 +76,10 @@ async function upload(file: Blob): Promise<string> {
   return data.url;
 }
 
-export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ docKey, initial, spacing, label, starter, fields, disabled, onChange }, handle) {
+/** The story page has its own colours, sizes and alignment. */
+const storyOnly = (html: string) => html.replace(/ style="[^"]*"/g, '').replace(/<(\/?)h1\b/g, '<$1h2');
+
+export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ docKey, initial, spacing, label, starter, fields, disabled, story, onChange }, handle) {
   const paper = useRef<HTMLDivElement>(null);
   const range = useRef<Range | null>(null);
   const target = useRef<HTMLAnchorElement | null>(null);
@@ -87,7 +92,7 @@ export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ 
   const [note, setNote] = useState('');
   const [error, setError] = useState('');
 
-  const emit = useCallback(() => { if (paper.current) onChange(fromEditor(paper.current, spacing)); }, [onChange, spacing]);
+  const emit = useCallback(() => { if (paper.current) { const html = fromEditor(paper.current, spacing); onChange(story ? storyOnly(html) : html); } }, [onChange, spacing, story]);
 
   // The message is put in when it is first shown or replaced, never while typing.
   const first = useRef(initial);
@@ -205,28 +210,28 @@ export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ 
             {tool('undo', 'Undo', <Icon name="undo" />)}
             {tool('redo', 'Redo', <Icon name="redo" />)}
             <span className={styles.sep} />
-            {pick('Text style', block, [['p', 'Normal text'], ['h1', 'Title'], ['h2', 'Heading'], ['h3', 'Small heading']], value => command('formatBlock', value))}
-            {pick('Text size', '', [['', 'Size'], ['2', 'Small'], ['3', 'Normal'], ['5', 'Large'], ['6', 'Huge']], value => value && command('fontSize', value))}
+            {pick('Text style', block, [['p', 'Normal text'], ...(story ? [] : [['h1', 'Title']] as [string, string][]), ['h2', 'Heading'], ['h3', 'Small heading']], value => command('formatBlock', value))}
+            {!story && pick('Text size', '', [['', 'Size'], ['2', 'Small'], ['3', 'Normal'], ['5', 'Large'], ['6', 'Huge']], value => value && command('fontSize', value))}
             <span className={styles.sep} />
             {tool('bold', 'Bold (Ctrl+B)', <b>B</b>)}
             {tool('italic', 'Italic (Ctrl+I)', <i>I</i>)}
-            {tool('underline', 'Underline (Ctrl+U)', <u>U</u>)}
-            {tool('strikeThrough', 'Strikethrough', <s>S</s>)}
-            <button type="button" title="Text colour" aria-label="Text colour" aria-expanded={menu === 'colour'} onMouseDown={event => event.preventDefault()} onClick={() => setMenu(menu === 'colour' ? '' : 'colour')}><span className={styles.colour}>A</span></button>
+            {!story && tool('underline', 'Underline (Ctrl+U)', <u>U</u>)}
+            {!story && tool('strikeThrough', 'Strikethrough', <s>S</s>)}
+            {!story && <button type="button" title="Text colour" aria-label="Text colour" aria-expanded={menu === 'colour'} onMouseDown={event => event.preventDefault()} onClick={() => setMenu(menu === 'colour' ? '' : 'colour')}><span className={styles.colour}>A</span></button>}
             <span className={styles.sep} />
             {tool('insertUnorderedList', 'Bulleted list', <Icon name="bullets" />)}
             {tool('insertOrderedList', 'Numbered list', <Icon name="numbers" />)}
             {(on.insertUnorderedList || on.insertOrderedList) && tool('outdent', 'Indent less', <Icon name="less" />)}
             {(on.insertUnorderedList || on.insertOrderedList) && tool('indent', 'Indent more', <Icon name="more" />)}
-            {tool('justifyLeft', 'Align left', <Icon name="left" />)}
-            {tool('justifyCenter', 'Align centre', <Icon name="center" />)}
-            {tool('justifyRight', 'Align right', <Icon name="right" />)}
+            {!story && tool('justifyLeft', 'Align left', <Icon name="left" />)}
+            {!story && tool('justifyCenter', 'Align centre', <Icon name="center" />)}
+            {!story && tool('justifyRight', 'Align right', <Icon name="right" />)}
             <span className={styles.sep} />
             {tool('link', 'Link (Ctrl+K)', <Icon name="link" />, () => openLink('link'))}
-            {tool('button', 'Add a button', <Icon name="button" />, () => openLink('button'))}
+            {!story && tool('button', 'Add a button', <Icon name="button" />, () => openLink('button'))}
             {tool('picture', 'Add a picture', <Icon name="picture" />, () => picker.current?.click())}
             {tool('quote', 'Quote', <Icon name="quote" />, () => command('formatBlock', 'blockquote'))}
-            {tool('insertHorizontalRule', 'Dividing line', <Icon name="line" />)}
+            {!story && tool('insertHorizontalRule', 'Dividing line', <Icon name="line" />)}
             {tool('clear', 'Remove formatting', <Icon name="clear" />, () => { command('removeFormat'); command('formatBlock', 'p'); })}
             {fields && pick('Fill in for each person', '', [['', 'Insert detail'], ...fields], value => value && insert(value))}
           </div>
@@ -260,6 +265,7 @@ export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ 
         ref={paper}
         className={styles.paper}
         data-spacing={spacing}
+        data-story={story || undefined}
         data-locked={disabled || undefined}
         contentEditable={!disabled}
         suppressContentEditableWarning
@@ -285,7 +291,8 @@ export const RichEditor = forwardRef<EditorHandle, Props>(function RichEditor({ 
           const plain = data.getData('text/plain');
           const file = [...data.files].find(item => item.type.startsWith('image/'));
           if (file && !plain.trim()) { void addPicture(file); return; }
-          const html = rich ? fromPaste(rich, spacing) : fromText(plain, spacing);
+          const pasted = rich ? fromPaste(rich, spacing) : fromText(plain, spacing);
+          const html = story ? storyOnly(pasted) : pasted;
           if (!html) return;
           // A whole draft pasted over the untouched starting text replaces it.
           const whole = /<\/(p|h[1-3]|ul|ol|table)>[\s\S]*<(p|h[1-3]|ul|ol|table)\b/.test(html);

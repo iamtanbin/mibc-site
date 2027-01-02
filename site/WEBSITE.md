@@ -15,7 +15,7 @@ Nothing here is on nsumibc.online. Never deploy there without being told to.
 | `events.html` | `#story` globe story, then `#marxcellence`, `#innovade`, `#amelior`, `#intra-ignite` |
 | `event-<slug>.html` | one page per event, **generated**: edit `events/events.json`, run `node build-events.mjs` |
 | `people.html`, `subeb.html`, `hall-of-fame.html`, `ebm-*.html`, `story.html`, `p/*.html` | **generated**: edit `people/people.json`, run `node build-people.mjs` (then `node render-share.mjs` for share pictures) |
-| `journal.html`, `article.html?s=<slug>` | articles live in `a/journal.js` |
+| `journal.html` (`/journal`), `article.html` (`/journal/<slug>`) | stories are written on `/organizer/journal/`, see "Journal" below. Samples live in `a/journal.js` |
 | `faculty-advisor.html` | current advisor, `#past` advisors |
 | `partners.html` | `#directory`, `#seasons`, `#partner-with-us`; partners live in `a/partners.js` |
 | `contact.html` | `#doors` four doors (partner, events, press, hi), `#room` the chosen door's form and thank-you. Messages go to `/api/contact/send` (`worker/contact.mjs`), show on the organizer Messages screen, and a copy goes to the club inbox. `contact.html#press` opens a door directly. |
@@ -44,11 +44,16 @@ Shared styles: `a/lp.css`, `a/base.css`, `a/site.css` (header and footer), `a/na
 
 ## Still placeholder
 
-Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist), partner names and logos, event dates and winners, history years, journal articles, faculty advisor details, and all photographs (Wikimedia Commons stand-ins). The newsletter Join boxes save real subscribers (see "Newsletter" below).
+Member names and photos (only `a/people/president.webp` and `sub-02.webp` exist), partner names and logos, event dates and winners, history years, the sample Journal stories (they show until the first real story is published), faculty advisor details, and all photographs (Wikimedia Commons stand-ins). The newsletter Join boxes save real subscribers (see "Newsletter" below).
 
 ## Latest changes
 
 Newest first. Add a dated entry after each published batch, and keep only the last few.
+
+### 2027-01-02: Journal stories from the organizer portal
+
+- Super admins write, arrange and publish stories on `/organizer/journal/`. Each story has its own address, `/journal/<slug>`, and its own title, summary and picture when shared.
+- Old `article.html?s=<slug>` links forward to the new address. Most read is hidden for real stories, because reads are not counted.
 
 ### 2027-01-02: review fixes
 
@@ -121,6 +126,13 @@ Newest first. Add a dated entry after each published batch, and keep only the la
 - Footer column headings in `a/site.css` are normal case at 0.95rem.
 
 Still to do: 10-home.html and events.html keep their own copy of the footer styles (footer headings still uppercase there) and still show the `.concepts` bar. Space Grotesk is flagged as an overused font. It is used site-wide and has not been decided.
+
+## Journal
+
+- Write on `/organizer/journal/` (super admins only). A newly published story goes to the top; the arrows change the order readers see. Saving a published story updates it straight away.
+- `worker/journal.mjs` cleans the text, stores stories in the `journal_stories` table and places them in the page as `JOURNAL_LIVE` before it is sent. `a/journal.js` turns them into what `journal.html` and `article.html` draw.
+- The address is made from the headline at the first publish and never changes after that. Unpublish a story before deleting it.
+- While nothing is published, the pages show the sample stories. They also show in previews that run without the Worker.
 
 ## Newsletter
 

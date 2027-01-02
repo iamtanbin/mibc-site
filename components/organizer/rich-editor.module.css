@@ -63,3 +63,6 @@
   .toolbar > * { flex: none; }
   .toolbar button { min-width: 44px; min-height: 44px; }
 }
+
+/* Journal stories: quotes stand alone, as on the story page. */
+.paper[data-story] blockquote { margin: 24px 0; padding: 14px 8px; border: 1px solid #a52c35; border-width: 1px 0; font-size: 19px; text-align: center; }
