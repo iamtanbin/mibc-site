@@ -1,6 +1,7 @@
 // The MIBC Journal: article data and shared helpers for journal.html and article.html.
-// CONTENT NOTE: these are sample articles written from public facts about the four events; dates and bylines are
-// placeholders until the club publishes through the CMS. Each article becomes its own page at article.html?s=<slug>.
+// Real stories are written in Sanity (studio-mibc/) and placed in the page by worker/journal.mjs as JOURNAL_LIVE.
+// CONTENT NOTE: the articles below are samples written from public facts about the four events; dates and bylines are
+// placeholders. They show only until the first story is published, and in previews that run without the Worker. Each article becomes its own page at article.html?s=<slug>.
 window.JOURNAL = {
   sections: ['News', 'Features', 'Guides', 'Opinion'],
   articles: [
@@ -128,11 +129,16 @@ window.JOURNAL = {
 };
 
 (() => {
-  const J = window.JOURNAL;
+  const J = window.JOURNAL, live = window.JOURNAL_LIVE;
+  J.live = !!live;
+  J.failed = !!live?.failed;
+  if (live) J.articles = live.articles;
   const words = a => a.body.map(b => b.p || b.h || b.q || (b.ul || []).join(' ')).join(' ').split(/\s+/).length;
-  J.articles.forEach((a, i) => { a.minutes = Math.max(2, Math.round(words(a) / 200)); a.reads = [9, 7, 6, 5, 4, 3][i] || 1; });
+  if (!live) J.articles.forEach((a, i) => { a.minutes = Math.max(2, Math.round(words(a) / 200)); a.reads = [9, 7, 6, 5, 4, 3][i] || 1; });
   J.bySlug = s => J.articles.find(a => a.slug === s);
   J.fmt = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-  J.url = a => `article.html?s=${a.slug}`;
-  J.img = (a, size = 960) => `a/photos/${a.image.replace(/-960$/, size === 960 ? '-960' : '-500')}.jpg`;
+  J.url = a => `article.html?s=${encodeURIComponent(a.slug)}`;
+  // The note about sample articles only belongs under sample articles.
+  if (live) document.querySelector('.credits').hidden = true;
+  J.img = (a, size = 960) => J.live ? (a.photo ? `${a.photo}?w=${size === 960 ? 1600 : 800}&fit=max&auto=format` : 'a/img/mibc-logo.webp') : `a/photos/${a.image.replace(/-960$/, size === 960 ? '-960' : '-500')}.jpg`;
 })();
