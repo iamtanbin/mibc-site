@@ -8,6 +8,7 @@ Everything runs on your own Cloudflare account (the one behind tanbinislam35.wor
 | --- | --- | --- |
 | Club website and organizer tools | Worker `mibc-site` | https://mibc-site.tanbinislam35.workers.dev |
 | Campaign backend (only the site talks to it) | Worker `mibc-site-campaigns` | private |
+| Journal editor (Sanity project `vl34rg4k`, code in `studio-mibc/`) | Hosted by Sanity | https://nsumibc.sanity.studio |
 | Usage dashboard | Worker `mibc-usage-dashboard` | https://mibc-usage-dashboard.tanbinislam35.workers.dev |
 | Tickets, mail queue, cases, help desk | D1 `mibc-site-db` | |
 | Campaign lists and sends | D1 `mibc-site-campaigns` | |

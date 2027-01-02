@@ -52,6 +52,7 @@ Newest first. Add a dated entry after each published batch, and keep only the la
 
 ### 2027-01-02: Journal reads from Sanity
 
+- Stories are written at https://nsumibc.sanity.studio. Its code and instructions are in `studio-mibc/` (see `studio-mibc/README.md`).
 - `worker/journal.mjs` asks Sanity (project `vl34rg4k`, dataset `production`) for published stories and places them in `/journal` and `/article` before the page is sent. New stories show within a minute or two, with no deploy. The address is `SANITY_API` in `wrangler.jsonc`.
 - Each shared story link has its own title, summary and picture.
 - The sample stories show only while Sanity has no published story, and in previews that run without the Worker. The Most read list is hidden for real stories because reads are not counted.
